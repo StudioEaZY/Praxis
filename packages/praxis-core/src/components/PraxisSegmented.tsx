@@ -28,7 +28,7 @@ const styles = stylex.create({
     fontWeight: 500,
     paddingInline: '10px',
     height: '24px',
-    borderRadius: '4px',
+    borderRadius: praxisVars.radiusInner,
     cursor: 'pointer',
     transitionProperty: 'background-color, color, box-shadow',
     transitionDuration: '140ms',
@@ -36,7 +36,7 @@ const styles = stylex.create({
   itemTouch: {
     height: '36px',
     paddingInline: '14px',
-    borderRadius: '10px',
+    borderRadius: praxisVars.radiusControl,
     fontSize: '13px',
   },
   itemActive: {

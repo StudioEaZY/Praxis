@@ -128,7 +128,7 @@ const styles = stylex.create({
     display: 'inline-flex',
     gap: '2px',
     padding: '2px',
-    borderRadius: '7px',
+    borderRadius: praxisVars.radiusControl,
     backgroundColor: praxisVars.surfaceInset,
     borderWidth: '1px',
     borderStyle: 'solid',
@@ -143,7 +143,7 @@ const styles = stylex.create({
     fontFamily: praxisVars.fontMono,
     paddingInline: '8px',
     paddingBlock: '4px',
-    borderRadius: '5px',
+    borderRadius: praxisVars.radiusInner,
     cursor: 'pointer',
   },
   tabBtnActive: {

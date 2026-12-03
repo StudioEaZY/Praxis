@@ -7,11 +7,11 @@ import { praxisVars } from '@praxis/themes/tokens.stylex';
 
 const styles = stylex.create({
   outer: {
-    borderRadius: '14px',
+    borderRadius: praxisVars.radiusPanel,
     borderWidth: '1px',
     borderStyle: 'solid',
     borderColor: praxisVars.borderSubtle,
-    backgroundColor: praxisVars.surfaceCanvas,
+    backgroundColor: praxisVars.surfaceStage,
     overflow: 'hidden',
     boxShadow: praxisVars.panelShadow,
   },
@@ -20,12 +20,13 @@ const styles = stylex.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     gap: '8px',
-    paddingInline: '12px',
+    paddingInline: '14px',
     paddingBlock: '8px',
     borderBottomWidth: '1px',
     borderBottomStyle: 'solid',
     borderBottomColor: praxisVars.borderSubtle,
     backgroundColor: praxisVars.surfacePanel,
+    backdropFilter: praxisVars.backdropFilter,
   },
   dots: {
     display: 'flex',
@@ -46,16 +47,16 @@ const styles = stylex.create({
     gap: '6px',
   },
   stage: {
-    padding: '16px',
+    padding: '18px',
     display: 'flex',
     justifyContent: 'center',
-    backgroundColor: praxisVars.surfaceCanvas,
+    backgroundColor: praxisVars.surfaceStage,
   },
   mobileShell: {
     width: '100%',
-    maxWidth: '390px',
-    borderRadius: '30px',
-    borderWidth: '4px',
+    maxWidth: '400px',
+    borderRadius: '28px',
+    borderWidth: '3px',
     borderStyle: 'solid',
     borderColor: praxisVars.borderStrong,
     backgroundColor: praxisVars.surfaceCanvas,
@@ -64,9 +65,9 @@ const styles = stylex.create({
   },
   foldableShell: {
     width: '100%',
-    maxWidth: '720px',
-    borderRadius: '24px',
-    borderWidth: '3px',
+    maxWidth: '760px',
+    borderRadius: '22px',
+    borderWidth: '2px',
     borderStyle: 'solid',
     borderColor: praxisVars.borderStrong,
     backgroundColor: praxisVars.surfaceCanvas,
@@ -84,6 +85,7 @@ export interface DeviceFrameProps {
   posture: PraxisPosture;
   touchCapable?: boolean;
   title?: string;
+  headerRight?: React.ReactNode;
   children: React.ReactNode;
 }
 
@@ -93,6 +95,7 @@ export function DeviceFrame({
   posture,
   touchCapable,
   title,
+  headerRight,
   children,
 }: DeviceFrameProps) {
   const Icon =
@@ -129,12 +132,19 @@ export function DeviceFrame({
               {posture === 'foldable' ? ' · foldable' : ''}
             </span>
           </span>
-          <span style={{ fontSize: 10.5, fontFamily: 'var(--praxis-font-mono)', color: 'var(--praxis-text-muted)' }}>
-            {platform === 'mobile' ? '390px Touch' : posture === 'foldable' ? 'Dual Hinge' : 'Studio'}
-          </span>
+          {headerRight ?? (
+            <span style={{ fontSize: 10.5, fontFamily: 'var(--praxis-font-mono)', color: 'var(--praxis-text-muted)' }}>
+              {platform === 'mobile' ? 'M3 Expressive' : platform === 'desktop' ? 'Fluent 2 × Glass' : 'Toolcraft Web'}
+            </span>
+          )}
         </div>
 
-        <div {...mergeSx(stylex.props(styles.stage), platform === 'desktop' ? 'praxis-grid-pattern' : undefined)}>
+        <div
+          {...mergeSx(
+            stylex.props(styles.stage),
+            platform === 'desktop' ? 'praxis-grid-pattern' : 'praxis-dot-matrix',
+          )}
+        >
           <div
             {...stylex.props(
               isMobileBezel

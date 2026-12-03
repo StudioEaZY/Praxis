@@ -52,7 +52,14 @@ export {
   type GradientType,
   type GradientValue,
 } from './components/GradientPicker.tsx';
-export { ColorPicker, type ColorModel, type ColorPickerProps } from './components/ColorPicker.tsx';
+export {
+  ColorPicker,
+  ColorSwatchTrigger,
+  type ColorModel,
+  type ColorPickerProps,
+  type ColorPickerView,
+  type ColorSwatchTriggerProps,
+} from './components/ColorPicker.tsx';
 export { ColorPalette, type ColorPaletteProps } from './components/ColorPalette.tsx';
 export { AnchorGrid, type AnchorGridProps, type AnchorPoint } from './components/AnchorGrid.tsx';
 

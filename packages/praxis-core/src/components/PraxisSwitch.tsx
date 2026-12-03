@@ -1,5 +1,6 @@
 import React from 'react';
 import * as stylex from '@stylexjs/stylex';
+import { Check } from 'lucide-react';
 import { praxisVars } from '@praxis/themes/tokens.stylex';
 import { usePraxisBehavior } from '../behavior/usePraxisBehavior.ts';
 
@@ -13,9 +14,9 @@ const styles = stylex.create({
   },
   track: {
     position: 'relative',
-    width: '40px',
-    height: '22px',
-    borderRadius: '9999px',
+    width: '36px',
+    height: '20px',
+    borderRadius: praxisVars.radiusPill,
     backgroundColor: praxisVars.surfaceInset,
     borderWidth: '1px',
     borderStyle: 'solid',
@@ -26,14 +27,15 @@ const styles = stylex.create({
     cursor: 'pointer',
   },
   trackDesktop: {
-    width: '32px',
+    width: '34px',
     height: '18px',
-    borderRadius: '4px',
+    borderRadius: praxisVars.radiusPill,
   },
   trackMobile: {
-    width: '50px',
-    height: '28px',
-    borderRadius: '9999px',
+    width: '52px',
+    height: '32px',
+    borderRadius: praxisVars.radiusPill,
+    borderWidth: '2px',
   },
   trackOn: {
     backgroundColor: praxisVars.accentPrimary,
@@ -41,24 +43,34 @@ const styles = stylex.create({
   },
   thumb: {
     position: 'absolute',
-    top: '2px',
+    top: '50%',
     left: '2px',
-    width: '16px',
-    height: '16px',
-    borderRadius: '9999px',
+    width: '14px',
+    height: '14px',
+    borderRadius: praxisVars.radiusPill,
     backgroundColor: '#ffffff',
-    boxShadow: '0 1px 3px rgba(0,0,0,0.28)',
-    transitionProperty: 'transform',
+    boxShadow: '0 1px 3px rgba(0,0,0,0.32)',
+    transitionProperty: 'transform, width, height, background-color',
     transitionDuration: '160ms',
+    display: 'grid',
+    placeItems: 'center',
   },
   thumbDesktop: {
     width: '12px',
     height: '12px',
-    borderRadius: '2px',
   },
-  thumbMobile: {
-    width: '22px',
-    height: '22px',
+  thumbMobileOff: {
+    left: '6px',
+    width: '16px',
+    height: '16px',
+    backgroundColor: praxisVars.textSecondary,
+  },
+  thumbMobileOn: {
+    left: '4px',
+    width: '24px',
+    height: '24px',
+    backgroundColor: praxisVars.accentContrast,
+    color: praxisVars.accentPrimary,
   },
   label: {
     fontSize: '12.5px',
@@ -74,15 +86,17 @@ export interface PraxisSwitchProps {
 }
 
 /**
- * Behavioral Switch: crisp rectangular pro toggle on Desktop,
- * spring-feel Material You / iOS pill on Mobile, and balanced capsule on Web.
+ * Behavioral Switch:
+ * - Desktop: Fluent 2 × Liquid Glass 34×18 stadium toggle
+ * - Mobile: Material Design 3 Expressive 52×32 toggle with expanding thumb + check mark
+ * - Web: Toolcraft × shadcn/ui 36×20 crisp switch
  */
 export function PraxisSwitch({ label, checked, onChange }: PraxisSwitchProps) {
   const { platform, touchCapable } = usePraxisBehavior();
   const isMobile = platform === 'mobile' || touchCapable;
   const isDesktop = platform === 'desktop' && !touchCapable;
 
-  const translateX = isDesktop ? (checked ? 14 : 0) : isMobile ? (checked ? 22 : 0) : checked ? 18 : 0;
+  const translateX = isDesktop ? (checked ? 16 : 0) : isMobile ? (checked ? 20 : 0) : checked ? 16 : 0;
 
   return (
     <label {...stylex.props(styles.row)}>
@@ -103,10 +117,12 @@ export function PraxisSwitch({ label, checked, onChange }: PraxisSwitchProps) {
           {...stylex.props(
             styles.thumb,
             isDesktop && styles.thumbDesktop,
-            isMobile && styles.thumbMobile,
+            isMobile && (checked ? styles.thumbMobileOn : styles.thumbMobileOff),
           )}
-          style={{ transform: `translateX(${translateX}px)` }}
-        />
+          style={{ transform: `translate(${translateX}px, -50%)` }}
+        >
+          {isMobile && checked && <Check size={13} strokeWidth={3} />}
+        </span>
       </button>
       <span {...stylex.props(styles.label)}>{label}</span>
     </label>

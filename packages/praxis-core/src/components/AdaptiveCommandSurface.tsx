@@ -12,6 +12,7 @@ const styles = stylex.create({
     flexDirection: 'column',
     borderRadius: praxisVars.radiusPanel,
     backgroundColor: praxisVars.surfacePanel,
+    backdropFilter: praxisVars.backdropFilter,
     borderWidth: '1px',
     borderStyle: 'solid',
     borderColor: praxisVars.borderSubtle,
@@ -143,11 +144,12 @@ const styles = stylex.create({
     alignItems: 'center',
     gap: '5px',
     paddingInline: '10px',
-    paddingBlock: '6px',
+    paddingBlock: '5px',
     borderRadius: praxisVars.radiusControl,
     borderWidth: 0,
-    backgroundColor: praxisVars.accentPrimary,
-    color: praxisVars.accentContrast,
+    backgroundColor: praxisVars.buttonPrimaryBg,
+    backgroundImage: 'linear-gradient(180deg, rgba(255, 255, 255, 0.12) 0%, rgba(255, 255, 255, 0) 100%)',
+    color: praxisVars.buttonPrimaryText,
     fontSize: '11.5px',
     fontWeight: 600,
     cursor: 'pointer',
@@ -159,7 +161,7 @@ const styles = stylex.create({
     width: '100%',
     paddingInline: '10px',
     paddingBlock: '7px',
-    borderRadius: '10px',
+    borderRadius: praxisVars.radiusControl,
     borderWidth: '1px',
     borderStyle: 'dashed',
     borderColor: praxisVars.borderStrong,
@@ -350,7 +352,7 @@ export function AdaptiveCommandSurface({ onApplyCommand }: AdaptiveCommandSurfac
           <button type="button" onClick={runScript} {...stylex.props(styles.runBtn)}>
             <Play size={11} />
             <span>Run</span>
-            <PraxisKbd keys="mod+enter" />
+            <PraxisKbd keys="mod+enter" tone="onPrimary" />
           </button>
         </div>
       </div>

@@ -7,6 +7,7 @@ import {
   ColorPalette,
   ColorPicker,
   ColorSwatchPicker,
+  ColorSwatchTrigger,
   CurveEditor,
   DEFAULT_CURVES_VALUE,
   DEFAULT_GRADIENT_VALUE,
@@ -249,15 +250,17 @@ export function TemplatesPage() {
                       ]}
                     />
 
-                    {/* Material sphere preview over checkerboard */}
+                    {/* Material sphere preview over checkerboard — click swatch to summon Color Wheel */}
                     <div
                       className="praxis-checkerboard"
                       style={{
                         height: 82,
-                        borderRadius: 6,
+                        borderRadius: 'var(--praxis-radius-control)',
                         border: '1px solid var(--praxis-border-subtle)',
-                        display: 'grid',
-                        placeItems: 'center',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'space-between',
+                        paddingInline: 14,
                       }}
                     >
                       <div
@@ -269,14 +272,19 @@ export function TemplatesPage() {
                           boxShadow: '0 8px 18px rgba(0,0,0,0.45)',
                         }}
                       />
+                      <ColorSwatchTrigger
+                        value={matColor}
+                        ariaLabel="Summon Material Color Wheel"
+                        onChange={(hex) => setMatColor(hex)}
+                      />
                     </div>
 
                     <ColorSwatchPicker value={matColor} onChange={setMatColor} />
 
                     <div {...stylex.props(styles.leaderRow)}>
-                      <span>Brightness</span>
+                      <span>Model</span>
                       <span className="praxis-leader-dots" />
-                      <span style={{ fontFamily: 'var(--praxis-font-mono)' }}>{brightness}%</span>
+                      <span style={{ fontFamily: 'var(--praxis-font-mono)' }}>Lambertian</span>
                     </div>
                     <PraxisSlider label="Brightness" value={brightness} defaultValue={100} onChange={setBrightness} />
                     <PraxisSlider label="Roughness" value={roughness} defaultValue={35} onChange={setRoughness} />
@@ -386,9 +394,10 @@ export function TemplatesPage() {
             <InspectorPanel
               title="Color Picker"
               pattern="noise"
-              onReset={() => setMatColor('#0076FF')}
+              headerExtra={<ColorSwatchTrigger value={matColor} showLabel={false} onChange={(h) => setMatColor(h)} />}
+              onReset={() => setMatColor('#0C8CE9')}
             >
-              <ColorPicker value={matColor} onChange={(hex) => setMatColor(hex)} />
+              <ColorPicker value={matColor} defaultView="wheel" onChange={(hex) => setMatColor(hex)} />
             </InspectorPanel>
 
             {/* Tactile Mobile Card (Image 1) */}

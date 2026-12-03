@@ -1,144 +1,164 @@
 /* ============================================================================
  * Praxis Design System — Scoped Platform Variables & Tactile Textures
- * Noise grain, micro-dot matrices, viewport grids, material checkerboards,
- * and dotted parameter leaders inspired by tactile hardware & 3D studio UIs.
+ * Fixed high-visibility SVG fractalNoise, brushed metallic dial grain,
+ * Toolcraft micro-dot matrices, dual-scale 3D viewport grids, checkerboards,
+ * and Fluent 2 × Liquid Glass frosted surface helper.
  * ============================================================================ */
 
 [data-praxis-platform='desktop'][data-praxis-mode='light'] {
-  --praxis-surface-canvas: #e2e5ea;
-  --praxis-surface-panel: #eceef2;
-  --praxis-surface-inset: #dfe3e9;
-  --praxis-surface-elevated: #f8f9fb;
-  --praxis-border-subtle: rgba(20, 24, 34, 0.13);
-  --praxis-border-strong: rgba(20, 24, 34, 0.26);
-  --praxis-text-primary: #181b20;
-  --praxis-text-secondary: #525866;
-  --praxis-text-muted: #7b8394;
-  --praxis-accent-primary: #0076ff;
-  --praxis-accent-soft: rgba(0, 118, 255, 0.14);
+  --praxis-surface-canvas: #eef1f6;
+  --praxis-surface-panel: rgba(255, 255, 255, 0.78);
+  --praxis-surface-inset: #e5e9f0;
+  --praxis-surface-elevated: rgba(255, 255, 255, 0.94);
+  --praxis-border-subtle: rgba(15, 23, 42, 0.12);
+  --praxis-border-strong: rgba(15, 23, 42, 0.24);
+  --praxis-text-primary: #11141a;
+  --praxis-text-secondary: #475162;
+  --praxis-text-muted: #6b7588;
+  --praxis-accent-primary: #0067c0;
+  --praxis-accent-soft: rgba(0, 103, 192, 0.13);
   --praxis-accent-contrast: #ffffff;
-  --praxis-control-height: 26px;
-  --praxis-radius-control: 5px;
-  --praxis-radius-panel: 7px;
-  --praxis-panel-shadow: 0 1px 4px rgba(15, 23, 42, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.7);
-  --praxis-dot-color: rgba(30, 41, 59, 0.18);
-  --praxis-noise-opacity: 0.025;
+  --praxis-control-height: 28px;
+  --praxis-radius-control: 6px;
+  --praxis-radius-panel: 10px;
+  --praxis-dot-color: rgba(15, 23, 42, 0.18);
+  --praxis-grid-minor: rgba(15, 23, 42, 0.08);
+  --praxis-grid-major: rgba(15, 23, 42, 0.16);
+  --praxis-checker-a: #e2e5ec;
+  --praxis-checker-b: #f8f9fc;
+  --praxis-noise-opacity: 0.1;
   color-scheme: light;
 }
 
 [data-praxis-platform='desktop'][data-praxis-mode='dark'] {
-  --praxis-surface-canvas: #18191c;
-  --praxis-surface-panel: #222429;
-  --praxis-surface-inset: #1a1c20;
-  --praxis-surface-elevated: #2b2e35;
-  --praxis-border-subtle: rgba(255, 255, 255, 0.1);
+  --praxis-surface-canvas: #111318;
+  --praxis-surface-panel: rgba(28, 31, 38, 0.78);
+  --praxis-surface-inset: #161920;
+  --praxis-surface-elevated: rgba(42, 46, 56, 0.88);
+  --praxis-border-subtle: rgba(255, 255, 255, 0.11);
   --praxis-border-strong: rgba(255, 255, 255, 0.22);
-  --praxis-text-primary: #eceff4;
-  --praxis-text-secondary: #9aa2b1;
-  --praxis-text-muted: #6c7484;
-  --praxis-accent-primary: #3b82f6;
-  --praxis-accent-soft: rgba(59, 130, 246, 0.22);
+  --praxis-text-primary: #f0f3f8;
+  --praxis-text-secondary: #9ea8b8;
+  --praxis-text-muted: #6f7889;
+  --praxis-accent-primary: #3898ff;
+  --praxis-accent-soft: rgba(56, 152, 255, 0.18);
   --praxis-accent-contrast: #ffffff;
-  --praxis-control-height: 26px;
-  --praxis-radius-control: 5px;
-  --praxis-radius-panel: 7px;
-  --praxis-panel-shadow: 0 6px 20px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.06);
-  --praxis-dot-color: rgba(255, 255, 255, 0.14);
-  --praxis-noise-opacity: 0.03;
+  --praxis-control-height: 28px;
+  --praxis-radius-control: 6px;
+  --praxis-radius-panel: 10px;
+  --praxis-dot-color: rgba(255, 255, 255, 0.16);
+  --praxis-grid-minor: rgba(255, 255, 255, 0.06);
+  --praxis-grid-major: rgba(255, 255, 255, 0.13);
+  --praxis-checker-a: #222630;
+  --praxis-checker-b: #16181f;
+  --praxis-noise-opacity: 0.14;
   color-scheme: dark;
 }
 
 [data-praxis-platform='mobile'][data-praxis-mode='light'] {
-  --praxis-surface-canvas: #ecece9;
-  --praxis-surface-panel: #f7f7f5;
-  --praxis-surface-inset: #e4e4e0;
+  --praxis-surface-canvas: #fef7ff;
+  --praxis-surface-panel: #f3edf7;
+  --praxis-surface-inset: #ece6f0;
   --praxis-surface-elevated: #ffffff;
-  --praxis-border-subtle: rgba(24, 24, 28, 0.1);
-  --praxis-border-strong: rgba(24, 24, 28, 0.2);
-  --praxis-text-primary: #1b1b1e;
-  --praxis-text-secondary: #5f5f67;
-  --praxis-text-muted: #8a8a93;
-  --praxis-accent-primary: #d9468f;
-  --praxis-accent-soft: rgba(217, 70, 143, 0.15);
+  --praxis-border-subtle: rgba(73, 69, 79, 0.14);
+  --praxis-border-strong: rgba(73, 69, 79, 0.28);
+  --praxis-text-primary: #1d1b20;
+  --praxis-text-secondary: #49454f;
+  --praxis-text-muted: #79747e;
+  --praxis-accent-primary: #6750a4;
+  --praxis-accent-soft: rgba(103, 80, 164, 0.14);
   --praxis-accent-contrast: #ffffff;
   --praxis-control-height: 44px;
-  --praxis-radius-control: 14px;
-  --praxis-radius-panel: 22px;
-  --praxis-panel-shadow: 0 10px 28px rgba(15, 15, 20, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.85);
-  --praxis-dot-color: rgba(82, 82, 91, 0.24);
-  --praxis-noise-opacity: 0.055;
+  --praxis-radius-control: 16px;
+  --praxis-radius-panel: 24px;
+  --praxis-dot-color: rgba(73, 69, 79, 0.22);
+  --praxis-grid-minor: rgba(73, 69, 79, 0.08);
+  --praxis-grid-major: rgba(73, 69, 79, 0.16);
+  --praxis-checker-a: #e3dce9;
+  --praxis-checker-b: #f7f2fa;
+  --praxis-noise-opacity: 0.1;
   color-scheme: light;
 }
 
 [data-praxis-platform='mobile'][data-praxis-mode='dark'] {
-  --praxis-surface-canvas: #101115;
-  --praxis-surface-panel: #191b20;
-  --praxis-surface-inset: #14151a;
-  --praxis-surface-elevated: #23262e;
-  --praxis-border-subtle: rgba(255, 255, 255, 0.09);
-  --praxis-border-strong: rgba(255, 255, 255, 0.2);
-  --praxis-text-primary: #f5f4f8;
-  --praxis-text-secondary: #a1a1ad;
-  --praxis-text-muted: #71717d;
-  --praxis-accent-primary: #f472b6;
-  --praxis-accent-soft: rgba(244, 114, 182, 0.22);
-  --praxis-accent-contrast: #170d14;
+  --praxis-surface-canvas: #141218;
+  --praxis-surface-panel: #1d1b20;
+  --praxis-surface-inset: #18161b;
+  --praxis-surface-elevated: #26232c;
+  --praxis-border-subtle: rgba(230, 224, 233, 0.12);
+  --praxis-border-strong: rgba(230, 224, 233, 0.24);
+  --praxis-text-primary: #e6e0e9;
+  --praxis-text-secondary: #cac4d0;
+  --praxis-text-muted: #938f99;
+  --praxis-accent-primary: #d0bcff;
+  --praxis-accent-soft: rgba(208, 188, 255, 0.16);
+  --praxis-accent-contrast: #381e72;
   --praxis-control-height: 44px;
-  --praxis-radius-control: 14px;
-  --praxis-radius-panel: 22px;
-  --praxis-panel-shadow: 0 14px 32px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.08);
-  --praxis-dot-color: rgba(255, 255, 255, 0.16);
-  --praxis-noise-opacity: 0.06;
+  --praxis-radius-control: 16px;
+  --praxis-radius-panel: 24px;
+  --praxis-dot-color: rgba(230, 224, 233, 0.18);
+  --praxis-grid-minor: rgba(230, 224, 233, 0.07);
+  --praxis-grid-major: rgba(230, 224, 233, 0.14);
+  --praxis-checker-a: #292531;
+  --praxis-checker-b: #19171e;
+  --praxis-noise-opacity: 0.14;
   color-scheme: dark;
 }
 
 [data-praxis-platform='web'][data-praxis-mode='light'] {
-  --praxis-surface-canvas: #f4f4f6;
+  --praxis-surface-canvas: #f8f8fa;
   --praxis-surface-panel: #ffffff;
-  --praxis-surface-inset: #ececf0;
+  --praxis-surface-inset: #f1f1f4;
   --praxis-surface-elevated: #ffffff;
-  --praxis-border-subtle: rgba(17, 17, 20, 0.1);
-  --praxis-border-strong: rgba(17, 17, 20, 0.22);
-  --praxis-text-primary: #111114;
-  --praxis-text-secondary: #5c5c66;
-  --praxis-text-muted: #848490;
-  --praxis-accent-primary: #5b46f6;
-  --praxis-accent-soft: rgba(91, 70, 246, 0.12);
+  --praxis-border-subtle: rgba(9, 9, 11, 0.1);
+  --praxis-border-strong: rgba(9, 9, 11, 0.22);
+  --praxis-text-primary: #09090b;
+  --praxis-text-secondary: #52525b;
+  --praxis-text-muted: #71717a;
+  --praxis-accent-primary: #0c8ce9;
+  --praxis-accent-soft: rgba(12, 140, 233, 0.12);
   --praxis-accent-contrast: #ffffff;
-  --praxis-control-height: 34px;
-  --praxis-radius-control: 8px;
-  --praxis-radius-panel: 12px;
-  --praxis-panel-shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
-  --praxis-dot-color: rgba(82, 82, 91, 0.2);
-  --praxis-noise-opacity: 0.035;
+  --praxis-control-height: 32px;
+  --praxis-radius-control: 6px;
+  --praxis-radius-panel: 10px;
+  --praxis-dot-color: rgba(9, 9, 11, 0.17);
+  --praxis-grid-minor: rgba(9, 9, 11, 0.07);
+  --praxis-grid-major: rgba(9, 9, 11, 0.15);
+  --praxis-checker-a: #e4e4e9;
+  --praxis-checker-b: #fafafa;
+  --praxis-noise-opacity: 0.09;
   color-scheme: light;
 }
 
 [data-praxis-platform='web'][data-praxis-mode='dark'] {
-  --praxis-surface-canvas: #0b0b0d;
-  --praxis-surface-panel: #131316;
-  --praxis-surface-inset: #0e0e11;
-  --praxis-surface-elevated: #1b1b20;
-  --praxis-border-subtle: rgba(255, 255, 255, 0.09);
+  --praxis-surface-canvas: #000000;
+  --praxis-surface-panel: #141417;
+  --praxis-surface-inset: #0c0c0f;
+  --praxis-surface-elevated: #1d1d22;
+  --praxis-border-subtle: rgba(255, 255, 255, 0.1);
   --praxis-border-strong: rgba(255, 255, 255, 0.2);
-  --praxis-text-primary: #f4f4f6;
-  --praxis-text-secondary: #9a9aa6;
-  --praxis-text-muted: #696975;
-  --praxis-accent-primary: #c1ff00;
-  --praxis-accent-soft: rgba(193, 255, 0, 0.16);
-  --praxis-accent-contrast: #0b0b0d;
-  --praxis-control-height: 34px;
-  --praxis-radius-control: 8px;
-  --praxis-radius-panel: 12px;
-  --praxis-panel-shadow: 0 10px 28px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.05);
-  --praxis-dot-color: rgba(255, 255, 255, 0.15);
-  --praxis-noise-opacity: 0.04;
+  --praxis-text-primary: #fafafa;
+  --praxis-text-secondary: #a1a1aa;
+  --praxis-text-muted: #71717a;
+  --praxis-accent-primary: #0c8ce9;
+  --praxis-accent-soft: rgba(12, 140, 233, 0.16);
+  --praxis-accent-contrast: #ffffff;
+  --praxis-control-height: 32px;
+  --praxis-radius-control: 6px;
+  --praxis-radius-panel: 10px;
+  --praxis-dot-color: rgba(255, 255, 255, 0.18);
+  --praxis-grid-minor: rgba(255, 255, 255, 0.06);
+  --praxis-grid-major: rgba(255, 255, 255, 0.13);
+  --praxis-checker-a: #24242b;
+  --praxis-checker-b: #121216;
+  --praxis-noise-opacity: 0.14;
   color-scheme: dark;
 }
 
-/* Tactile SVG fractalNoise overlay */
+/* Tactile SVG fractalNoise overlay — visible on both dark obsidian & light ceramic surfaces */
 .praxis-noise-subtle {
   position: relative;
+  background-image: linear-gradient(155deg, rgba(255, 255, 255, 0.045) 0%, transparent 55%, rgba(0, 0, 0, 0.06) 100%);
 }
 
 .praxis-noise-subtle::after {
@@ -147,45 +167,49 @@
   inset: 0;
   pointer-events: none;
   border-radius: inherit;
-  opacity: var(--praxis-noise-opacity, 0.04);
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 160 160' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.88' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
-  mix-blend-mode: overlay;
+  opacity: var(--praxis-noise-opacity, 0.14);
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+  mix-blend-mode: soft-light;
 }
 
 /* Brushed metallic dial grain (used on RotaryKnob) */
 .praxis-noise-metallic {
   background-image:
-    radial-gradient(circle at 32% 28%, rgba(255, 255, 255, 0.75), rgba(200, 204, 212, 0.35) 55%, rgba(120, 126, 138, 0.45) 100%),
-    url("data:image/svg+xml,%3Csvg viewBox='0 0 140 140' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.15' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)' opacity='0.38'/%3E%3C/svg%3E");
+    radial-gradient(circle at 32% 28%, rgba(255, 255, 255, 0.78), rgba(196, 202, 212, 0.36) 55%, rgba(112, 118, 130, 0.48) 100%),
+    url("data:image/svg+xml,%3Csvg viewBox='0 0 140 140' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.15' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)' opacity='0.42'/%3E%3C/svg%3E");
   background-blend-mode: soft-light;
 }
 
-/* Micro-dot matrix pad (Images 1 & 2) */
+/* Toolcraft-style crisp micro-dot matrix (14px rhythm, 1.15px radius) */
 .praxis-dot-matrix {
-  background-image: radial-gradient(circle, var(--praxis-dot-color, rgba(130, 135, 148, 0.25)) 1.15px, transparent 1.15px);
-  background-size: 10px 10px;
+  background-image: radial-gradient(circle, var(--praxis-dot-color, rgba(255, 255, 255, 0.18)) 1.1px, transparent 1.1px);
+  background-size: 14px 14px;
+  background-position: 7px 7px;
 }
 
-/* Studio 3D viewport coordinate grid (Images 3 & 4) */
+/* Dual-scale 3D viewport coordinate grid (24px minor + 96px major lines) */
 .praxis-grid-pattern {
   background-image:
-    linear-gradient(to right, var(--praxis-border-subtle, rgba(128, 128, 140, 0.15)) 1px, transparent 1px),
-    linear-gradient(to bottom, var(--praxis-border-subtle, rgba(128, 128, 140, 0.15)) 1px, transparent 1px);
-  background-size: 28px 28px;
+    linear-gradient(to right, var(--praxis-grid-major, rgba(255, 255, 255, 0.13)) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--praxis-grid-major, rgba(255, 255, 255, 0.13)) 1px, transparent 1px),
+    linear-gradient(to right, var(--praxis-grid-minor, rgba(255, 255, 255, 0.06)) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--praxis-grid-minor, rgba(255, 255, 255, 0.06)) 1px, transparent 1px);
+  background-size: 96px 96px, 96px 96px, 24px 24px, 24px 24px;
 }
 
-/* Material preview checkerboard (Images 3 & 4) */
+/* High-contrast alpha & material preview checkerboard */
 .praxis-checkerboard {
+  background-color: var(--praxis-checker-b, #121216);
   background-image:
-    linear-gradient(45deg, rgba(128, 128, 138, 0.16) 25%, transparent 25%),
-    linear-gradient(-45deg, rgba(128, 128, 138, 0.16) 25%, transparent 25%),
-    linear-gradient(45deg, transparent 75%, rgba(128, 128, 138, 0.16) 75%),
-    linear-gradient(-45deg, transparent 75%, rgba(128, 128, 138, 0.16) 75%);
-  background-size: 16px 16px;
-  background-position: 0 0, 0 8px, 8px -8px, -8px 0;
+    linear-gradient(45deg, var(--praxis-checker-a, #24242b) 25%, transparent 25%),
+    linear-gradient(-45deg, var(--praxis-checker-a, #24242b) 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, var(--praxis-checker-a, #24242b) 75%),
+    linear-gradient(-45deg, transparent 75%, var(--praxis-checker-a, #24242b) 75%);
+  background-size: 14px 14px;
+  background-position: 0 0, 0 7px, 7px -7px, -7px 0;
 }
 
-/* Dotted parameter leader line (Images 3 & 4) */
+/* Dotted parameter leader line */
 .praxis-leader-dots {
   flex: 1;
   border-bottom: 1px dotted var(--praxis-border-strong, rgba(140, 145, 158, 0.35));

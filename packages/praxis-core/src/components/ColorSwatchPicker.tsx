@@ -3,6 +3,8 @@ import * as stylex from '@stylexjs/stylex';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { praxisVars } from '@praxis/themes/tokens.stylex';
 import { usePraxisBehavior } from '../behavior/usePraxisBehavior.ts';
+import { PraxisSlider } from './PraxisSlider.tsx';
+import { ColorSwatchTrigger } from './ColorPicker.tsx';
 
 const styles = stylex.create({
   mobileStrip: {
@@ -14,7 +16,7 @@ const styles = stylex.create({
   arrowBtn: {
     width: '32px',
     height: '32px',
-    borderRadius: '9999px',
+    borderRadius: praxisVars.radiusPill,
     borderWidth: 0,
     backgroundColor: 'transparent',
     color: praxisVars.textSecondary,
@@ -35,7 +37,7 @@ const styles = stylex.create({
   dotBtn: {
     width: '24px',
     height: '24px',
-    borderRadius: '9999px',
+    borderRadius: praxisVars.radiusPill,
     borderWidth: '2px',
     borderStyle: 'solid',
     cursor: 'pointer',
@@ -46,7 +48,7 @@ const styles = stylex.create({
   hexGrid: {
     display: 'grid',
     gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
-    gap: '8px',
+    gap: '6px',
   },
   hexPill: {
     display: 'flex',
@@ -72,7 +74,7 @@ const styles = stylex.create({
   hexChip: {
     width: '14px',
     height: '14px',
-    borderRadius: '4px',
+    borderRadius: praxisVars.radiusInner,
     flexShrink: 0,
   },
   desktopWrap: {
@@ -85,35 +87,6 @@ const styles = stylex.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     gap: '8px',
-  },
-  desktopSwatch: {
-    width: '44px',
-    height: '22px',
-    borderRadius: '4px',
-    borderWidth: '1px',
-    borderStyle: 'solid',
-    borderColor: praxisVars.borderStrong,
-  },
-  hexReadout: {
-    fontFamily: praxisVars.fontMono,
-    fontSize: '11.5px',
-    paddingInline: '7px',
-    paddingBlock: '3px',
-    borderRadius: '4px',
-    backgroundColor: praxisVars.surfaceInset,
-    borderWidth: '1px',
-    borderStyle: 'solid',
-    borderColor: praxisVars.borderSubtle,
-    color: praxisVars.textPrimary,
-  },
-  channelRow: {
-    display: 'grid',
-    gridTemplateColumns: '16px 36px 1fr',
-    alignItems: 'center',
-    gap: '6px',
-    fontSize: '11px',
-    fontFamily: praxisVars.fontMono,
-    color: praxisVars.textSecondary,
   },
 });
 
@@ -128,7 +101,7 @@ const DEFAULT_SWATCHES = [
   '#7FB3D5',
   '#5A6582',
   '#0076FF',
-  '#C1FF00',
+  '#0C8CE9',
   '#7C5CFF',
 ];
 
@@ -151,11 +124,10 @@ export interface ColorSwatchPickerProps {
 }
 
 /**
- * (NEW) Praxis ColorSwatchPicker:
- * Morphs presentation and interaction per platform:
- * - Mobile: scrollable pastel dot strip with < / > arrows (Image 1)
- * - Web: 2-column #HEX pill swatches (Image 2)
- * - Desktop: compact RGB channel sliders + hex inspector (Images 3 & 4)
+ * Adaptive ColorSwatchPicker:
+ * - Mobile: scrollable M3 tonal dot strip with < / > arrows + summonable Color Wheel trigger
+ * - Web: 2-column Toolcraft #HEX pill swatches + summonable Color Wheel trigger
+ * - Desktop: overhauled custom gradient RGB PraxisSliders (no native <input type="range">!) + summonable Color Wheel trigger
  */
 export function ColorSwatchPicker({
   value,
@@ -166,11 +138,12 @@ export function ColorSwatchPicker({
   const [page, setPage] = useState(0);
 
   if (colorPickerLayout === 'dot-carousel') {
-    const windowSize = 9;
+    const windowSize = 8;
     const maxPage = Math.max(0, swatches.length - windowSize);
     const visible = swatches.slice(page, page + windowSize);
     return (
       <div {...stylex.props(styles.mobileStrip)}>
+        <ColorSwatchTrigger value={value} showLabel={false} onChange={(hex) => onChange(hex)} />
         <button
           type="button"
           aria-label="Previous swatches"
@@ -213,21 +186,27 @@ export function ColorSwatchPicker({
   if (colorPickerLayout === 'hex-pills') {
     const visible = swatches.slice(0, 6);
     return (
-      <div {...stylex.props(styles.hexGrid)}>
-        {visible.map((hex) => {
-          const active = hex.toLowerCase() === value.toLowerCase();
-          return (
-            <button
-              key={hex}
-              type="button"
-              onClick={() => onChange(hex)}
-              {...stylex.props(styles.hexPill, active && styles.hexPillActive)}
-            >
-              <span {...stylex.props(styles.hexChip)} style={{ backgroundColor: hex }} />
-              <span>{hex.toUpperCase()}</span>
-            </button>
-          );
-        })}
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+          <span style={{ fontSize: 11.5, color: 'var(--praxis-text-secondary)' }}>Active Color</span>
+          <ColorSwatchTrigger value={value} onChange={(hex) => onChange(hex)} />
+        </div>
+        <div {...stylex.props(styles.hexGrid)}>
+          {visible.map((hex) => {
+            const active = hex.toLowerCase() === value.toLowerCase();
+            return (
+              <button
+                key={hex}
+                type="button"
+                onClick={() => onChange(hex)}
+                {...stylex.props(styles.hexPill, active && styles.hexPillActive)}
+              >
+                <span {...stylex.props(styles.hexChip)} style={{ backgroundColor: hex }} />
+                <span>{hex.toUpperCase()}</span>
+              </button>
+            );
+          })}
+        </div>
       </div>
     );
   }
@@ -236,47 +215,60 @@ export function ColorSwatchPicker({
   return (
     <div {...stylex.props(styles.desktopWrap)}>
       <div {...stylex.props(styles.desktopPreviewRow)}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-          <div {...stylex.props(styles.desktopSwatch)} style={{ backgroundColor: value }} />
-          <div style={{ display: 'flex', gap: 3 }}>
-            {swatches.slice(0, 5).map((hex) => (
-              <button
-                key={hex}
-                type="button"
-                aria-label={hex}
-                onClick={() => onChange(hex)}
-                style={{
-                  width: 14,
-                  height: 14,
-                  borderRadius: 3,
-                  border: '1px solid var(--praxis-border-strong)',
-                  background: hex,
-                  cursor: 'pointer',
-                }}
-              />
-            ))}
-          </div>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
+          {swatches.slice(0, 5).map((hex) => (
+            <button
+              key={hex}
+              type="button"
+              aria-label={hex}
+              onClick={() => onChange(hex)}
+              style={{
+                width: 16,
+                height: 16,
+                borderRadius: 4,
+                border:
+                  hex.toLowerCase() === value.toLowerCase()
+                    ? '2px solid var(--praxis-accent-primary)'
+                    : '1px solid var(--praxis-border-strong)',
+                background: hex,
+                cursor: 'pointer',
+              }}
+            />
+          ))}
         </div>
-        <span {...stylex.props(styles.hexReadout)}>{value.toUpperCase()}</span>
+        <ColorSwatchTrigger value={value} onChange={(hex) => onChange(hex)} />
       </div>
-      {[
-        { label: 'R', val: r, color: '#ef4444', update: (n: number) => onChange(rgbToHex(n, g, b)) },
-        { label: 'G', val: g, color: '#22c55e', update: (n: number) => onChange(rgbToHex(r, n, b)) },
-        { label: 'B', val: b, color: '#3b82f6', update: (n: number) => onChange(rgbToHex(r, g, n)) },
-      ].map((ch) => (
-        <label key={ch.label} {...stylex.props(styles.channelRow)}>
-          <span>{ch.label}</span>
-          <span>{ch.val}</span>
-          <input
-            type="range"
-            min={0}
-            max={255}
-            value={ch.val}
-            onChange={(e) => ch.update(Number(e.target.value))}
-            style={{ accentColor: ch.color, width: '100%', cursor: 'ew-resize' }}
-          />
-        </label>
-      ))}
+
+      <PraxisSlider
+        label="Red (R)"
+        min={0}
+        max={255}
+        value={r}
+        defaultValue={0}
+        unit=""
+        trackGradient={`linear-gradient(to right, rgb(0, ${g}, ${b}), rgb(255, ${g}, ${b}))`}
+        onChange={(n) => onChange(rgbToHex(n, g, b))}
+      />
+      <PraxisSlider
+        label="Green (G)"
+        min={0}
+        max={255}
+        value={g}
+        defaultValue={118}
+        unit=""
+        trackGradient={`linear-gradient(to right, rgb(${r}, 0, ${b}), rgb(${r}, 255, ${b}))`}
+        onChange={(n) => onChange(rgbToHex(r, n, b))}
+      />
+      <PraxisSlider
+        label="Blue (B)"
+        min={0}
+        max={255}
+        value={b}
+        defaultValue={255}
+        unit=""
+        trackGradient={`linear-gradient(to right, rgb(${r}, ${g}, 0), rgb(${r}, ${g}, 255))`}
+        onChange={(n) => onChange(rgbToHex(r, g, n))}
+      />
     </div>
   );
 }

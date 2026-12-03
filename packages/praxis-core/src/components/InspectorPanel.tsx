@@ -8,6 +8,7 @@ import { mergeSx } from '../utils/mergeSx.ts';
 const styles = stylex.create({
   panel: {
     backgroundColor: praxisVars.surfacePanel,
+    backdropFilter: praxisVars.backdropFilter,
     borderWidth: '1px',
     borderStyle: 'solid',
     borderColor: praxisVars.borderSubtle,
@@ -62,9 +63,9 @@ const styles = stylex.create({
     display: 'inline-flex',
     alignItems: 'center',
     justifyContent: 'center',
-    width: '26px',
-    height: '26px',
-    borderRadius: '6px',
+    width: '24px',
+    height: '24px',
+    borderRadius: praxisVars.radiusInner,
     borderWidth: 0,
     backgroundColor: 'transparent',
     color: praxisVars.textSecondary,

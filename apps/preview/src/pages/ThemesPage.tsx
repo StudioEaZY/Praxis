@@ -35,12 +35,14 @@ const styles = stylex.create({
     gap: '16px',
   },
   themeCard: {
-    borderRadius: '14px',
+    borderRadius: praxisVars.radiusPanel,
     padding: '16px',
     borderWidth: '1px',
     borderStyle: 'solid',
     borderColor: praxisVars.borderSubtle,
     backgroundColor: praxisVars.surfacePanel,
+    backdropFilter: praxisVars.backdropFilter,
+    boxShadow: praxisVars.panelShadow,
     display: 'flex',
     flexDirection: 'column',
     gap: '14px',
@@ -51,12 +53,12 @@ const styles = stylex.create({
     gap: '12px',
   },
   textureTile: {
-    height: '110px',
-    borderRadius: '10px',
+    height: '116px',
+    borderRadius: praxisVars.radiusPanel,
     borderWidth: '1px',
     borderStyle: 'solid',
-    borderColor: praxisVars.borderSubtle,
-    backgroundColor: praxisVars.surfaceInset,
+    borderColor: praxisVars.borderStrong,
+    backgroundColor: praxisVars.surfaceStage,
     padding: '12px',
     display: 'flex',
     alignItems: 'flex-end',
@@ -86,9 +88,8 @@ export function ThemesPage() {
           Three Platform Themes (Desktop · Mobile · Web)
         </h1>
         <p style={{ margin: 0, fontSize: 13.5, color: 'var(--praxis-text-secondary)', lineHeight: 1.55 }}>
-          Duplicated from <code>@astryxdesign/theme-neutral</code> and tailored with Light/Dark palettes, StyleX token
-          contracts, and physical texture layers. Notice all three cards below render side-by-side simultaneously via
-          scoped <code>&lt;PraxisProvider&gt;</code> trees!
+          Desktop pairs <strong>Windows Fluent 2 × Apple Liquid Glass (WWDC25)</strong>, Mobile embodies{' '}
+          <strong>Material Design 3 Expressive</strong>, and Web unifies <strong>Toolcraft × shadcn/ui</strong>.
         </p>
       </div>
 
@@ -120,6 +121,7 @@ export function ThemesPage() {
                 </div>
 
                 <PraxisSlider label="Contrast" value={val} defaultValue={60} onChange={setVal} />
+                <PraxisSlider label="Steps" variant="discrete" ticks={6} step={20} value={60} onChange={() => {}} />
 
                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
                   <PraxisSwitch label="Tactile Mode" checked={enabled} onChange={setEnabled} />

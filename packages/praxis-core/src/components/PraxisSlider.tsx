@@ -8,7 +8,7 @@ const styles = stylex.create({
   root: {
     display: 'flex',
     flexDirection: 'column',
-    gap: '5px',
+    gap: '4px',
     width: '100%',
     userSelect: 'none',
     touchAction: 'none',
@@ -32,7 +32,7 @@ const styles = stylex.create({
     borderWidth: '1px',
     borderStyle: 'solid',
     borderColor: 'transparent',
-    borderRadius: '4px',
+    borderRadius: praxisVars.radiusInner,
     backgroundColor: 'transparent',
     paddingInline: '5px',
     paddingBlock: '1px',
@@ -48,11 +48,11 @@ const styles = stylex.create({
     },
   },
   readoutInput: {
-    width: '74px',
+    width: '72px',
     borderWidth: '1px',
     borderStyle: 'solid',
     borderColor: praxisVars.accentPrimary,
-    borderRadius: '4px',
+    borderRadius: praxisVars.radiusInner,
     backgroundColor: praxisVars.surfaceInset,
     color: praxisVars.textPrimary,
     fontFamily: praxisVars.fontMono,
@@ -68,7 +68,7 @@ const styles = stylex.create({
     fontFamily: praxisVars.fontMono,
     paddingInline: '5px',
     paddingBlock: '1px',
-    borderRadius: '4px',
+    borderRadius: praxisVars.radiusInner,
     backgroundColor: praxisVars.accentSoft,
     color: praxisVars.accentPrimary,
   },
@@ -77,7 +77,7 @@ const styles = stylex.create({
     fontFamily: praxisVars.fontMono,
     paddingInline: '5px',
     paddingBlock: '1px',
-    borderRadius: '4px',
+    borderRadius: praxisVars.radiusInner,
     backgroundColor: praxisVars.surfaceInset,
     color: praxisVars.textPrimary,
     borderWidth: '1px',
@@ -88,70 +88,133 @@ const styles = stylex.create({
     position: 'relative',
     display: 'flex',
     alignItems: 'center',
-    height: '24px',
+    height: '22px',
     cursor: 'ew-resize',
   },
   trackWrapTouch: {
-    height: '38px',
+    height: '36px',
   },
-  trackRail: {
+  /* Web (Toolcraft): razor-clean 2px rail */
+  railWeb: {
     position: 'relative',
     width: '100%',
-    height: '3px',
+    height: '2px',
     borderRadius: '9999px',
-    backgroundColor: praxisVars.borderStrong,
+    backgroundColor: praxisVars.sliderTrackBg,
   },
-  trackFill: {
+  /* Desktop (Fluent 2 × Liquid Glass): 4px frosted groove */
+  railDesktop: {
+    position: 'relative',
+    width: '100%',
+    height: '4px',
+    borderRadius: '9999px',
+    backgroundColor: praxisVars.sliderTrackBg,
+  },
+  /* Mobile (M3 Expressive): thick 14px tonal track */
+  railMobile: {
+    position: 'relative',
+    width: '100%',
+    height: '14px',
+    borderRadius: '8px',
+    backgroundColor: praxisVars.sliderTrackBg,
+  },
+  railGradient: {
+    height: '8px',
+    borderRadius: '9999px',
+    borderWidth: '1px',
+    borderStyle: 'solid',
+    borderColor: praxisVars.borderStrong,
+  },
+  fillBar: {
     position: 'absolute',
     top: 0,
     bottom: 0,
-    borderRadius: '9999px',
-    backgroundColor: praxisVars.textPrimary,
+    borderRadius: 'inherit',
+    backgroundColor: praxisVars.sliderFillBg,
   },
-  thumb: {
+  /* Web handle: Toolcraft 8x14 rounded vertical bar */
+  thumbWeb: {
     position: 'absolute',
     top: '50%',
-    width: '10px',
-    height: '16px',
+    width: '8px',
+    height: '14px',
     borderRadius: '3px',
-    backgroundColor: '#f8fafc',
+    backgroundColor: '#fafafa',
     borderWidth: '1px',
     borderStyle: 'solid',
-    borderColor: 'rgba(0,0,0,0.35)',
-    boxShadow: '0 1px 4px rgba(0,0,0,0.45)',
+    borderColor: 'rgba(9, 9, 11, 0.45)',
+    boxShadow: '0 1px 3px rgba(0, 0, 0, 0.45)',
     transform: 'translate(-50%, -50%)',
     cursor: 'grab',
     outline: 'none',
+    transitionProperty: 'transform, box-shadow',
+    transitionDuration: '120ms',
     ':focus-visible': {
-      boxShadow: '0 0 0 3px rgba(59, 130, 246, 0.55)',
+      boxShadow: '0 0 0 3px rgba(12, 140, 233, 0.5)',
     },
   },
-  thumbMobile: {
-    width: '18px',
-    height: '32px',
+  /* Desktop handle: Fluent 2 × Liquid Glass 14px specular circle */
+  thumbDesktop: {
+    position: 'absolute',
+    top: '50%',
+    width: '14px',
+    height: '14px',
     borderRadius: '9999px',
     backgroundColor: '#ffffff',
-    boxShadow: '0 2px 8px rgba(0,0,0,0.28)',
+    borderWidth: '2px',
+    borderStyle: 'solid',
+    borderColor: praxisVars.accentPrimary,
+    boxShadow: '0 2px 6px rgba(0, 0, 0, 0.38), inset 0 1px 1px rgba(255, 255, 255, 0.85)',
+    transform: 'translate(-50%, -50%)',
+    cursor: 'grab',
+    outline: 'none',
+    transitionProperty: 'transform, box-shadow',
+    transitionDuration: '120ms',
+    ':focus-visible': {
+      boxShadow: '0 0 0 4px rgba(56, 152, 255, 0.45)',
+    },
+  },
+  /* Mobile handle: M3 Expressive 4x28 vertical pill with visual track gap */
+  thumbMobile: {
+    position: 'absolute',
+    top: '50%',
+    width: '5px',
+    height: '28px',
+    borderRadius: '9999px',
+    backgroundColor: praxisVars.accentPrimary,
+    boxShadow: '0 0 0 3px var(--praxis-surface-panel, #1d1b20)',
+    transform: 'translate(-50%, -50%)',
+    cursor: 'grab',
+    outline: 'none',
+    transitionProperty: 'width, box-shadow',
+    transitionDuration: '120ms',
   },
   thumbReset: {
-    boxShadow: '0 0 0 4px rgba(59, 130, 246, 0.45)',
+    boxShadow: '0 0 0 4px rgba(12, 140, 233, 0.45)',
   },
   tickRow: {
     position: 'absolute',
-    insetInline: 0,
+    insetInline: '4px',
     top: '50%',
     transform: 'translateY(-50%)',
     pointerEvents: 'none',
     display: 'flex',
     justifyContent: 'space-between',
+    alignItems: 'center',
   },
-  tick: {
+  tickLine: {
     width: '1px',
-    height: '7px',
+    height: '6px',
     backgroundColor: praxisVars.borderStrong,
   },
+  tickDot: {
+    width: '4px',
+    height: '4px',
+    borderRadius: '9999px',
+    backgroundColor: praxisVars.textMuted,
+  },
   tickActive: {
-    backgroundColor: praxisVars.textPrimary,
+    backgroundColor: praxisVars.sliderFillBg,
   },
 });
 
@@ -162,7 +225,6 @@ export interface PraxisSliderProps {
   min?: number;
   max?: number;
   step?: number;
-  /** Toolcraft-style discrete tick count (`variant="discrete"` also enables ticks automatically) */
   ticks?: number;
   variant?: 'continuous' | 'discrete';
   bipolar?: boolean;
@@ -170,16 +232,17 @@ export interface PraxisSliderProps {
   unit?: string;
   waveTrack?: boolean;
   showFill?: boolean;
+  /** Optional custom CSS gradient for color-channel sliders (R/G/B, Hue, Alpha) */
+  trackGradient?: string;
   formatValue?: (val: number | [number, number]) => string;
   onChange: (val: any) => void;
 }
 
 /**
- * Toolcraft-grade Behavioral Slider:
- * - Supports continuous, discrete (tick markers), dual-handle range, bipolar centered, & Mobile sinusoidal wave
- * - Inline click-to-edit numeric readout with ArrowUp/Down stepping & tabular-nums
- * - Full keyboard navigation on thumbs (Arrow, Shift+Arrow fine, Home/End, Delete/Backspace reset)
- * - Double-click / Double-tap / Alt+Click resets to defaultValue; Shift+Drag enables 10× fine scrub
+ * Toolcraft-grade Behavioral Slider with platform-distinct handles:
+ * - Web (Toolcraft): 2px hairline rail + 8×14px vertical rounded handle + 1px discrete ticks
+ * - Desktop (Fluent 2 × Liquid Glass): 4px groove + 14px circular specular glass thumb
+ * - Mobile (M3 Expressive): 14px tonal track + 5×28px gapped vertical pill handle + stop dots (or optional waveTrack)
  */
 export function PraxisSlider({
   label,
@@ -193,8 +256,9 @@ export function PraxisSlider({
   bipolar = false,
   baseValue,
   unit = '%',
-  waveTrack,
+  waveTrack = false,
   showFill = true,
+  trackGradient,
   formatValue,
   onChange,
 }: PraxisSliderProps) {
@@ -208,8 +272,9 @@ export function PraxisSlider({
   const isRange = Array.isArray(value);
   const fallbackDefault =
     defaultValue ?? (isRange ? [25, 75] : typeof baseValue === 'number' ? baseValue : Math.round((min + max) / 2));
-  const useWave = waveTrack ?? (platform === 'mobile' && !isRange && variant !== 'discrete');
-  const effectiveTicks = ticks > 1 ? ticks : variant === 'discrete' ? Math.min(13, Math.max(3, Math.round((max - min) / step) + 1)) : 0;
+  const useWave = waveTrack && !isRange && variant !== 'discrete' && !trackGradient;
+  const effectiveTicks =
+    ticks > 1 ? ticks : variant === 'discrete' ? Math.min(13, Math.max(3, Math.round((max - min) / step) + 1)) : 0;
 
   const { justReset, triggerReset, resetHandlers } = useDoubleClickReset(fallbackDefault, onChange);
 
@@ -347,6 +412,20 @@ export function PraxisSlider({
   const fillLeft = isRange ? pct0 : bipolar ? Math.min(centerPct, pct0) : 0;
   const fillWidth = isRange ? pct1 - pct0 : bipolar ? Math.abs(pct0 - centerPct) : pct0;
 
+  const railStyle =
+    platform === 'mobile'
+      ? styles.railMobile
+      : platform === 'desktop'
+        ? styles.railDesktop
+        : styles.railWeb;
+
+  const thumbStyle =
+    platform === 'mobile'
+      ? styles.thumbMobile
+      : platform === 'desktop'
+        ? styles.thumbDesktop
+        : styles.thumbWeb;
+
   const waveId = `wave-clip-${label.replace(/[^a-zA-Z0-9_-]/g, '-')}`;
   const wavePath =
     'M 0 12 Q 8 2 16 12 T 32 12 T 48 12 T 64 12 T 80 12 T 96 12 T 112 12 T 128 12 T 144 12 T 160 12 T 176 12 T 192 12 T 208 12 T 224 12 T 240 12';
@@ -417,7 +496,7 @@ export function PraxisSlider({
                 d={wavePath}
                 fill="none"
                 stroke="var(--praxis-border-strong)"
-                strokeWidth="3.2"
+                strokeWidth="3.5"
                 strokeLinecap="round"
               />
               <defs>
@@ -429,7 +508,7 @@ export function PraxisSlider({
                 d={wavePath}
                 fill="none"
                 stroke="var(--praxis-accent-primary)"
-                strokeWidth="3.4"
+                strokeWidth="3.8"
                 strokeLinecap="round"
                 clipPath={`url(#${waveId})`}
               />
@@ -442,23 +521,34 @@ export function PraxisSlider({
               aria-valuemax={max}
               aria-valuenow={isRange ? value[0] : value}
               onKeyDown={handleThumbKeyDown(0)}
-              {...stylex.props(styles.thumb, styles.thumbMobile, justReset && styles.thumbReset)}
+              {...stylex.props(styles.thumbMobile, justReset && styles.thumbReset)}
               style={{ left: `${pct0}%` }}
             />
           </div>
         ) : (
-          <div {...stylex.props(styles.trackRail)}>
-            {effectiveTicks > 1 && (
+          <div
+            {...stylex.props(railStyle, Boolean(trackGradient) && styles.railGradient)}
+            style={trackGradient ? { backgroundImage: trackGradient } : undefined}
+          >
+            {showFill && !trackGradient && (
+              <div {...stylex.props(styles.fillBar)} style={{ left: `${fillLeft}%`, width: `${fillWidth}%` }} />
+            )}
+            {effectiveTicks > 1 && !trackGradient && (
               <div {...stylex.props(styles.tickRow)}>
                 {Array.from({ length: effectiveTicks }).map((_, idx) => {
                   const tickPct = (idx / (effectiveTicks - 1)) * 100;
                   const inFill = tickPct >= fillLeft && tickPct <= fillLeft + fillWidth;
-                  return <span key={idx} {...stylex.props(styles.tick, inFill && styles.tickActive)} />;
+                  return (
+                    <span
+                      key={idx}
+                      {...stylex.props(
+                        platform === 'mobile' ? styles.tickDot : styles.tickLine,
+                        inFill && platform !== 'mobile' && styles.tickActive,
+                      )}
+                    />
+                  );
                 })}
               </div>
-            )}
-            {showFill && (
-              <div {...stylex.props(styles.trackFill)} style={{ left: `${fillLeft}%`, width: `${fillWidth}%` }} />
             )}
             <div
               role="slider"
@@ -468,7 +558,7 @@ export function PraxisSlider({
               aria-valuemax={isRange ? value[1] : max}
               aria-valuenow={isRange ? value[0] : value}
               onKeyDown={handleThumbKeyDown(0)}
-              {...stylex.props(styles.thumb, touchCapable && styles.thumbMobile, justReset && styles.thumbReset)}
+              {...stylex.props(thumbStyle, justReset && styles.thumbReset)}
               style={{ left: `${pct0}%` }}
             />
             {isRange && (
@@ -480,7 +570,7 @@ export function PraxisSlider({
                 aria-valuemax={max}
                 aria-valuenow={value[1]}
                 onKeyDown={handleThumbKeyDown(1)}
-                {...stylex.props(styles.thumb, touchCapable && styles.thumbMobile, justReset && styles.thumbReset)}
+                {...stylex.props(thumbStyle, justReset && styles.thumbReset)}
                 style={{ left: `${pct1}%` }}
               />
             )}

@@ -3,6 +3,7 @@ import * as stylex from '@stylexjs/stylex';
 import { Minus, Plus } from 'lucide-react';
 import { praxisVars } from '@praxis/themes/tokens.stylex';
 import { mergeSx } from '../utils/mergeSx.ts';
+import { ColorSwatchTrigger } from './ColorPicker.tsx';
 
 export type GradientType = 'linear' | 'radial' | 'conic';
 
@@ -50,11 +51,11 @@ const styles = stylex.create({
   root: {
     display: 'flex',
     flexDirection: 'column',
-    gap: '12px',
+    gap: '10px',
   },
   topRow: {
     display: 'grid',
-    gridTemplateColumns: '1fr 90px',
+    gridTemplateColumns: '1fr 84px',
     gap: '8px',
   },
   fieldCol: {
@@ -68,7 +69,7 @@ const styles = stylex.create({
     fontWeight: 500,
   },
   select: {
-    height: '30px',
+    height: '28px',
     borderRadius: praxisVars.radiusControl,
     borderWidth: '1px',
     borderStyle: 'solid',
@@ -82,7 +83,7 @@ const styles = stylex.create({
   angleWrap: {
     display: 'flex',
     alignItems: 'center',
-    height: '30px',
+    height: '28px',
     borderRadius: praxisVars.radiusControl,
     borderWidth: '1px',
     borderStyle: 'solid',
@@ -101,8 +102,8 @@ const styles = stylex.create({
   },
   trackOuter: {
     position: 'relative',
-    height: '28px',
-    borderRadius: '8px',
+    height: '26px',
+    borderRadius: praxisVars.radiusControl,
     borderWidth: '1px',
     borderStyle: 'solid',
     borderColor: praxisVars.borderStrong,
@@ -112,14 +113,14 @@ const styles = stylex.create({
   trackGradient: {
     position: 'absolute',
     inset: 0,
-    borderRadius: '7px',
+    borderRadius: 'inherit',
   },
   stopPin: {
     position: 'absolute',
     top: '50%',
-    width: '14px',
-    height: '22px',
-    borderRadius: '5px',
+    width: '13px',
+    height: '20px',
+    borderRadius: praxisVars.radiusInner,
     borderWidth: '2px',
     borderStyle: 'solid',
     borderColor: '#ffffff',
@@ -140,9 +141,9 @@ const styles = stylex.create({
     color: praxisVars.textSecondary,
   },
   iconAction: {
-    width: '24px',
-    height: '24px',
-    borderRadius: '5px',
+    width: '22px',
+    height: '22px',
+    borderRadius: praxisVars.radiusInner,
     borderWidth: 0,
     backgroundColor: 'transparent',
     color: praxisVars.textSecondary,
@@ -156,11 +157,11 @@ const styles = stylex.create({
   },
   stopRow: {
     display: 'grid',
-    gridTemplateColumns: '48px minmax(80px, 1fr) 48px 22px',
+    gridTemplateColumns: '44px minmax(88px, 1fr) 52px 22px',
     gap: '4px',
     alignItems: 'center',
-    padding: '4px 6px',
-    borderRadius: '7px',
+    padding: '3px 6px',
+    borderRadius: praxisVars.radiusControl,
     borderWidth: '1px',
     borderStyle: 'solid',
     borderColor: 'transparent',
@@ -188,10 +189,7 @@ export interface GradientPickerProps {
 }
 
 /**
- * (NEW) Praxis GradientPicker (modeled on Toolcraft GradientControl + Image 2):
- * - Linear / Radial / Conic selector + Angle field
- * - Interactive checkerboard gradient track with draggable & keyboard-accessible stop pins
- * - Click track to insert stops; double-click or Delete to remove (>2 stops)
+ * Toolcraft-grade GradientPicker with summonable Color Wheel popovers on every stop row.
  */
 export function GradientPicker({ value, onChange }: GradientPickerProps) {
   const [internal, setInternal] = useState<GradientValue>(DEFAULT_GRADIENT_VALUE);
@@ -262,7 +260,7 @@ export function GradientPicker({ value, onChange }: GradientPickerProps) {
         ref={trackRef}
         onPointerDown={(e) => {
           const pos = posFromClientX(e.clientX);
-          const nextStops = [...grad.stops, { color: '#7C5CFF', position: pos, opacity: 100 }];
+          const nextStops = [...grad.stops, { color: '#0C8CE9', position: pos, opacity: 100 }];
           update({ ...grad, stops: nextStops });
           setSelectedIdx(nextStops.length - 1);
           setDraggingIdx(nextStops.length - 1);
@@ -331,14 +329,14 @@ export function GradientPicker({ value, onChange }: GradientPickerProps) {
         </button>
       </div>
 
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 5 }}>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
         {grad.stops.map((stop, idx) => (
           <div
             key={idx}
             onClick={() => setSelectedIdx(idx)}
             {...stylex.props(styles.stopRow, selectedIdx === idx && styles.stopRowSelected)}
           >
-            <div style={{ display: 'flex', alignItems: 'center', gap: 3 }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 2 }}>
               <input
                 type="number"
                 aria-label={`Stop ${idx + 1} position`}
@@ -351,13 +349,15 @@ export function GradientPicker({ value, onChange }: GradientPickerProps) {
               <span style={{ fontSize: 10, color: 'var(--praxis-text-muted)' }}>%</span>
             </div>
 
-            <div style={{ display: 'flex', alignItems: 'center', gap: 6, minWidth: 0 }}>
-              <input
-                type="color"
-                aria-label={`Stop ${idx + 1} color`}
+            <div style={{ display: 'flex', alignItems: 'center', gap: 5, minWidth: 0 }}>
+              <ColorSwatchTrigger
                 value={stop.color}
-                onChange={(e) => updateStop(idx, { color: e.target.value.toUpperCase() })}
-                style={{ width: 18, height: 18, border: 'none', padding: 0, background: 'transparent', cursor: 'pointer', flexShrink: 0 }}
+                opacity={stop.opacity}
+                showLabel={false}
+                ariaLabel={`Pick stop ${idx + 1} color`}
+                onChange={(nextHex, nextOp) =>
+                  updateStop(idx, { color: nextHex, opacity: nextOp ?? stop.opacity })
+                }
               />
               <input
                 type="text"
@@ -368,7 +368,7 @@ export function GradientPicker({ value, onChange }: GradientPickerProps) {
               />
             </div>
 
-            <div style={{ display: 'flex', alignItems: 'center', gap: 3 }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 2 }}>
               <input
                 type="number"
                 aria-label={`Stop ${idx + 1} opacity`}

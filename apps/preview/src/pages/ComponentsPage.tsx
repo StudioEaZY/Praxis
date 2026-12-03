@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import * as stylex from '@stylexjs/stylex';
-import { Check, Copy, Search, Sparkles } from 'lucide-react';
+import { Check, Copy, LayoutGrid, Search, Sparkles } from 'lucide-react';
 import * as AstryxCore from '@praxis/core';
 import {
   AdaptiveCommandSurface,
@@ -8,6 +8,7 @@ import {
   ColorPalette,
   ColorPicker,
   ColorSwatchPicker,
+  ColorSwatchTrigger,
   CurveEditor,
   GradientPicker,
   InspectorPanel,
@@ -22,8 +23,12 @@ import {
   ScrubNumberField,
   VectorPad,
   getComponentStats,
+  mergeSx,
   usePraxisBehavior,
   type AnchorPoint,
+  type ColorPickerView,
+  type CurveInterpolation,
+  type GradientType,
   type PraxisComponentRecord,
   type PraxisReadinessStatus,
   type VectorValue,
@@ -44,8 +49,9 @@ const styles = stylex.create({
   },
   progressCard: {
     padding: '14px 16px',
-    borderRadius: '12px',
+    borderRadius: praxisVars.radiusPanel,
     backgroundColor: praxisVars.surfacePanel,
+    backdropFilter: praxisVars.backdropFilter,
     borderWidth: '1px',
     borderStyle: 'solid',
     borderColor: praxisVars.borderSubtle,
@@ -57,8 +63,8 @@ const styles = stylex.create({
   },
   layout: {
     display: 'grid',
-    gridTemplateColumns: '300px minmax(0, 1fr)',
-    gap: '18px',
+    gridTemplateColumns: '280px minmax(0, 1fr)',
+    gap: '20px',
     alignItems: 'start',
   },
   sidebar: {
@@ -66,8 +72,9 @@ const styles = stylex.create({
     flexDirection: 'column',
     gap: '10px',
     padding: '12px',
-    borderRadius: '12px',
+    borderRadius: praxisVars.radiusPanel,
     backgroundColor: praxisVars.surfacePanel,
+    backdropFilter: praxisVars.backdropFilter,
     borderWidth: '1px',
     borderStyle: 'solid',
     borderColor: praxisVars.borderSubtle,
@@ -80,8 +87,8 @@ const styles = stylex.create({
     alignItems: 'center',
     gap: '7px',
     paddingInline: '10px',
-    height: '34px',
-    borderRadius: '8px',
+    height: '32px',
+    borderRadius: praxisVars.radiusControl,
     backgroundColor: praxisVars.surfaceInset,
     borderWidth: '1px',
     borderStyle: 'solid',
@@ -104,7 +111,7 @@ const styles = stylex.create({
   filterPill: {
     paddingInline: '8px',
     paddingBlock: '4px',
-    borderRadius: '6px',
+    borderRadius: praxisVars.radiusInner,
     borderWidth: '1px',
     borderStyle: 'solid',
     borderColor: praxisVars.borderSubtle,
@@ -123,7 +130,7 @@ const styles = stylex.create({
     overflowY: 'auto',
     display: 'flex',
     flexDirection: 'column',
-    gap: '3px',
+    gap: '2px',
     paddingRight: '4px',
   },
   listItem: {
@@ -132,14 +139,18 @@ const styles = stylex.create({
     justifyContent: 'space-between',
     gap: '8px',
     paddingInline: '9px',
-    paddingBlock: '7px',
-    borderRadius: '7px',
+    paddingBlock: '6px',
+    borderRadius: praxisVars.radiusInner,
     borderWidth: 0,
     backgroundColor: 'transparent',
     color: praxisVars.textSecondary,
     fontSize: '12.5px',
     textAlign: 'left',
     cursor: 'pointer',
+    ':hover': {
+      backgroundColor: praxisVars.surfaceInset,
+      color: praxisVars.textPrimary,
+    },
   },
   listItemActive: {
     backgroundColor: praxisVars.surfaceElevated,
@@ -171,25 +182,93 @@ const styles = stylex.create({
     fontSize: '10px',
     fontFamily: praxisVars.fontMono,
     fontWeight: 700,
-    paddingInline: '6px',
+    paddingInline: '7px',
     paddingBlock: '2px',
-    borderRadius: '9999px',
+    borderRadius: praxisVars.radiusPill,
   },
   workbench: {
     display: 'flex',
     flexDirection: 'column',
     gap: '16px',
   },
-  metaHeader: {
-    padding: '18px',
-    borderRadius: '12px',
+  /* Astryx-style Library Grid */
+  libraryHeader: {
+    textAlign: 'center',
+    paddingBlock: '12px',
+    display: 'flex',
+    flexDirection: 'column',
+    alignItems: 'center',
+    gap: '8px',
+  },
+  libraryGrid: {
+    display: 'grid',
+    gridTemplateColumns: 'repeat(auto-fill, minmax(230px, 1fr))',
+    gap: '14px',
+  },
+  libraryTile: {
+    display: 'flex',
+    flexDirection: 'column',
+    gap: '8px',
+    textAlign: 'left',
+    backgroundColor: 'transparent',
+    borderWidth: 0,
+    padding: 0,
+    cursor: 'pointer',
+  },
+  libraryPreview: {
+    height: '132px',
+    borderRadius: praxisVars.radiusPanel,
     backgroundColor: praxisVars.surfacePanel,
     borderWidth: '1px',
     borderStyle: 'solid',
     borderColor: praxisVars.borderSubtle,
+    display: 'grid',
+    placeItems: 'center',
+    padding: '14px',
+    overflow: 'hidden',
+    transitionProperty: 'border-color, transform',
+    transitionDuration: '140ms',
+    ':hover': {
+      borderColor: praxisVars.accentPrimary,
+    },
+  },
+  /* Toolcraft-style Tabbed Stage */
+  toolcraftStage: {
+    borderRadius: praxisVars.radiusPanel,
+    borderWidth: '1px',
+    borderStyle: 'solid',
+    borderColor: praxisVars.borderSubtle,
+    backgroundColor: praxisVars.surfaceStage,
+    overflow: 'hidden',
+  },
+  variantTabBar: {
     display: 'flex',
-    flexDirection: 'column',
-    gap: '8px',
+    alignItems: 'center',
+    gap: '14px',
+    paddingInline: '16px',
+    borderBottomWidth: '1px',
+    borderBottomStyle: 'solid',
+    borderBottomColor: praxisVars.borderSubtle,
+    backgroundColor: praxisVars.surfacePanel,
+    overflowX: 'auto',
+  },
+  variantTab: {
+    position: 'relative',
+    paddingBlock: '10px',
+    borderWidth: 0,
+    borderBottomWidth: '2px',
+    borderBottomStyle: 'solid',
+    borderBottomColor: 'transparent',
+    backgroundColor: 'transparent',
+    color: praxisVars.textSecondary,
+    fontSize: '12.5px',
+    fontWeight: 500,
+    cursor: 'pointer',
+    whiteSpace: 'nowrap',
+  },
+  variantTabActive: {
+    color: praxisVars.textPrimary,
+    borderBottomColor: praxisVars.accentPrimary,
   },
   behaviorGrid: {
     display: 'grid',
@@ -198,7 +277,7 @@ const styles = stylex.create({
   },
   behaviorBox: {
     padding: '12px',
-    borderRadius: '10px',
+    borderRadius: praxisVars.radiusPanel,
     backgroundColor: praxisVars.surfacePanel,
     borderWidth: '1px',
     borderStyle: 'solid',
@@ -208,7 +287,7 @@ const styles = stylex.create({
   },
   codeBox: {
     padding: '12px 14px',
-    borderRadius: '10px',
+    borderRadius: praxisVars.radiusPanel,
     backgroundColor: praxisVars.surfacePanel,
     borderWidth: '1px',
     borderStyle: 'solid',
@@ -234,7 +313,21 @@ function StatusPill({ status }: { status: PraxisReadinessStatus }) {
   );
 }
 
-function ComponentLiveDemo({ record }: { record: PraxisComponentRecord }) {
+const COMPONENT_VARIANTS: Record<string, string[]> = {
+  Slider: ['Default', 'Discrete', 'Input range', 'Band pass', 'Bipolar', 'Wave'],
+  ColorPicker: ['Color Wheel', 'SV Square'],
+  CurveEditor: ['RGB Smooth', 'RGB Linear', 'Single'],
+  GradientPicker: ['Linear', 'Radial', 'Conic'],
+  Button: ['All Variants', 'With Shortcuts'],
+};
+
+function ComponentLiveDemo({
+  record,
+  variantTab,
+}: {
+  record: PraxisComponentRecord;
+  variantTab: string;
+}) {
   const [sliderVal, setSliderVal] = useState(75);
   const [thresholdVal, setThresholdVal] = useState(70);
   const [rangeVal, setRangeVal] = useState<[number, number]>([25, 50]);
@@ -243,7 +336,7 @@ function ComponentLiveDemo({ record }: { record: PraxisComponentRecord }) {
   const [knobVal, setKnobVal] = useState(55);
   const [vecVal, setVecVal] = useState<VectorValue>({ x: 0.2, y: -0.25 });
   const [numVal, setNumVal] = useState(12);
-  const [colorVal, setColorVal] = useState('#0076FF');
+  const [colorVal, setColorVal] = useState('#0C8CE9');
   const [paletteVal, setPaletteVal] = useState('#DF9D38');
   const [anchorVal, setAnchorVal] = useState<AnchorPoint>('center');
   const [switchVal, setSwitchVal] = useState(true);
@@ -253,146 +346,261 @@ function ComponentLiveDemo({ record }: { record: PraxisComponentRecord }) {
   switch (record.name) {
     case 'Button':
       return (
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, alignItems: 'center' }}>
-          <PraxisButton label="Apply Material" variant="primary" shortcut={['mod', 'enter']} touchHint="Tap" />
-          <PraxisButton label="Duplicate" variant="secondary" shortcut={['mod', 'd']} />
-          <PraxisButton label="Reset" variant="ghost" />
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, alignItems: 'center', justifyContent: 'center' }}>
+          <PraxisButton
+            label="Primary"
+            variant="primary"
+            shortcut={variantTab === 'With Shortcuts' ? ['mod', 'enter'] : undefined}
+            touchHint="Tap"
+          />
+          <PraxisButton
+            label="Secondary"
+            variant="secondary"
+            shortcut={variantTab === 'With Shortcuts' ? ['mod', 'd'] : undefined}
+          />
+          <PraxisButton label="Ghost" variant="ghost" />
         </div>
       );
+
     case 'Slider':
       return (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-          <PraxisSlider label="Opacity (Continuous)" value={sliderVal} defaultValue={75} onChange={setSliderVal} />
-          <PraxisSlider label="Threshold (Discrete)" variant="discrete" ticks={11} step={10} value={thresholdVal} defaultValue={70} onChange={setThresholdVal} />
-          <PraxisSlider label="Input range (Dual)" value={rangeVal} defaultValue={[25, 50]} onChange={setRangeVal} />
-          <PraxisSlider label="Band pass (Discrete Dual)" variant="discrete" ticks={11} step={10} value={bandPassVal} defaultValue={[20, 80]} onChange={setBandPassVal} />
-          <PraxisSlider
-            label="Letter spacing (Bipolar)"
-            min={-50}
-            max={50}
-            baseValue={0}
-            bipolar
-            unit="px"
-            value={bipolarVal}
-            defaultValue={0}
-            formatValue={(v) => (v === 0 ? 'Normal' : `${Number(v) > 0 ? '+' : ''}${v}px`)}
-            onChange={setBipolarVal}
-          />
+        <div style={{ maxWidth: 320, marginInline: 'auto' }}>
+          <InspectorPanel
+            title="Master Controls"
+            pattern="none"
+            onReset={() => {
+              setSliderVal(75);
+              setThresholdVal(70);
+              setRangeVal([25, 50]);
+              setBandPassVal([20, 80]);
+              setBipolarVal(0);
+            }}
+          >
+            {variantTab === 'Discrete' ? (
+              <PraxisSlider
+                label="Threshold"
+                variant="discrete"
+                ticks={11}
+                step={10}
+                value={thresholdVal}
+                defaultValue={70}
+                onChange={setThresholdVal}
+              />
+            ) : variantTab === 'Input range' ? (
+              <PraxisSlider
+                label="Input range"
+                value={rangeVal}
+                defaultValue={[25, 50]}
+                onChange={setRangeVal}
+              />
+            ) : variantTab === 'Band pass' ? (
+              <PraxisSlider
+                label="Band pass"
+                variant="discrete"
+                ticks={11}
+                step={10}
+                value={bandPassVal}
+                defaultValue={[20, 80]}
+                onChange={setBandPassVal}
+              />
+            ) : variantTab === 'Bipolar' ? (
+              <PraxisSlider
+                label="Letter spacing"
+                min={-50}
+                max={50}
+                baseValue={0}
+                bipolar
+                unit="px"
+                value={bipolarVal}
+                defaultValue={0}
+                formatValue={(v) => (v === 0 ? 'Normal' : `${Number(v) > 0 ? '+' : ''}${v}px`)}
+                onChange={setBipolarVal}
+              />
+            ) : variantTab === 'Wave' ? (
+              <PraxisSlider
+                label="Harmonic Wave"
+                value={sliderVal}
+                defaultValue={75}
+                waveTrack
+                onChange={setSliderVal}
+              />
+            ) : (
+              <PraxisSlider label="Opacity" value={sliderVal} defaultValue={75} onChange={setSliderVal} />
+            )}
+          </InspectorPanel>
         </div>
       );
-    case 'CurveEditor':
+
+    case 'CurveEditor': {
+      const interp: CurveInterpolation = variantTab === 'RGB Linear' ? 'linear' : 'smooth';
+      const cVar = variantTab === 'Single' ? 'single' : 'rgb';
       return (
         <div style={{ maxWidth: 320, marginInline: 'auto' }}>
-          <CurveEditor />
+          <InspectorPanel title="Curves" pattern="none">
+            <CurveEditor interpolation={interp} variant={cVar} />
+          </InspectorPanel>
         </div>
       );
-    case 'GradientPicker':
+    }
+
+    case 'GradientPicker': {
+      const gType: GradientType =
+        variantTab === 'Radial' ? 'radial' : variantTab === 'Conic' ? 'conic' : 'linear';
       return (
         <div style={{ maxWidth: 340, marginInline: 'auto' }}>
-          <GradientPicker />
+          <InspectorPanel title="Gradient" pattern="none">
+            <GradientPicker
+              value={{
+                type: gType,
+                angle: 90,
+                stops: [
+                  { color: '#FFFFFF', position: 0, opacity: 0 },
+                  { color: '#E68484', position: 32, opacity: 100 },
+                  { color: '#111111', position: 52, opacity: 100 },
+                  { color: '#111111', position: 100, opacity: 100 },
+                ],
+              }}
+            />
+          </InspectorPanel>
         </div>
       );
-    case 'ColorPicker':
+    }
+
+    case 'ColorPicker': {
+      const view: ColorPickerView = variantTab === 'SV Square' ? 'square' : 'wheel';
       return (
-        <div style={{ maxWidth: 320, marginInline: 'auto' }}>
-          <ColorPicker value={colorVal} onChange={(hex) => setColorVal(hex)} />
+        <div style={{ maxWidth: 300, marginInline: 'auto' }}>
+          <InspectorPanel title="Color Picker" pattern="none" onReset={() => setColorVal('#0C8CE9')}>
+            <ColorPicker value={colorVal} defaultView={view} onChange={(hex) => setColorVal(hex)} />
+          </InspectorPanel>
         </div>
       );
+    }
+
     case 'ColorPalette':
       return (
-        <div style={{ maxWidth: 320, marginInline: 'auto' }}>
-          <ColorPalette value={paletteVal} onChange={setPaletteVal} />
+        <div style={{ maxWidth: 310, marginInline: 'auto' }}>
+          <InspectorPanel title="Color Palette" pattern="none" onReset={() => setPaletteVal('#DF9D38')}>
+            <ColorPalette value={paletteVal} onChange={setPaletteVal} />
+          </InspectorPanel>
         </div>
       );
+
+    case 'ColorSwatchPicker':
+      return (
+        <div style={{ maxWidth: 320, marginInline: 'auto' }}>
+          <InspectorPanel title="Color" pattern="none" onReset={() => setColorVal('#0C8CE9')}>
+            <ColorSwatchPicker value={colorVal} onChange={setColorVal} />
+          </InspectorPanel>
+        </div>
+      );
+
     case 'AnchorGrid':
       return (
         <div style={{ display: 'flex', justifyContent: 'center' }}>
           <AnchorGrid value={anchorVal} onChange={setAnchorVal} />
         </div>
       );
+
     case 'RotaryKnob':
       return (
         <div style={{ display: 'flex', gap: 24, justifyContent: 'center', flexWrap: 'wrap' }}>
           <RotaryKnob label="Grain" value={knobVal} defaultValue={55} onChange={setKnobVal} />
-          <RotaryKnob label="Intensity" value={sliderVal} defaultValue={65} onChange={setSliderVal} />
+          <RotaryKnob label="Intensity" value={sliderVal} defaultValue={75} onChange={setSliderVal} />
         </div>
       );
+
     case 'VectorPad':
       return (
         <div style={{ maxWidth: 260, marginInline: 'auto' }}>
-          <VectorPad value={vecVal} onChange={setVecVal} />
+          <InspectorPanel title="Vector" pattern="dots" onReset={() => setVecVal({ x: 0, y: 0 })}>
+            <VectorPad value={vecVal} onChange={setVecVal} />
+          </InspectorPanel>
         </div>
       );
+
     case 'ScrubNumberField':
     case 'NumberInput':
       return (
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, justifyContent: 'center' }}>
           <ScrubNumberField axis="X" value={numVal} defaultValue={12} unit="cm" onChange={setNumVal} />
           <ScrubNumberField axis="Y" value={0} defaultValue={0} unit="cm" onChange={() => {}} />
           <ScrubNumberField axis="H" value={45} defaultValue={45} unit="°" onChange={() => {}} />
         </div>
       );
-    case 'ColorSwatchPicker':
-      return <ColorSwatchPicker value={colorVal} onChange={setColorVal} />;
+
     case 'Switch':
-      return <PraxisSwitch label="Subdivision Surface" checked={switchVal} onChange={setSwitchVal} />;
+      return (
+        <div style={{ display: 'flex', justifyContent: 'center' }}>
+          <PraxisSwitch label="Subdivision Surface" checked={switchVal} onChange={setSwitchVal} />
+        </div>
+      );
+
     case 'SegmentedControl':
       return (
-        <PraxisSegmented
-          value={segVal}
-          onChange={setSegVal}
-          options={[
-            { value: 'basic', label: 'Basic' },
-            { value: 'color', label: 'Color' },
-            { value: 'reflect', label: 'Reflectence' },
-          ]}
-        />
+        <div style={{ display: 'flex', justifyContent: 'center' }}>
+          <PraxisSegmented
+            value={segVal}
+            onChange={setSegVal}
+            options={[
+              { value: 'basic', label: 'Basic' },
+              { value: 'color', label: 'Color' },
+              { value: 'reflect', label: 'Reflectence' },
+            ]}
+          />
+        </div>
       );
+
     case 'Kbd':
       return (
-        <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 12 }}>
           <PraxisKbd keys="mod+k" touchFallback="Double-tap" hideOnMobile={false} />
           <PraxisKbd keys="shift" touchFallback="Touch hold" hideOnMobile={false} />
         </div>
       );
+
     case 'Dialog':
     case 'BottomSheet':
       return (
-        <div>
+        <div style={{ display: 'flex', justifyContent: 'center', gap: 10 }}>
           <PraxisButton
             label="Open Adaptive Dialog / BottomSheet"
             variant="primary"
             onClick={() => setDialogOpen(true)}
           />
+          <ColorSwatchTrigger value={colorVal} onChange={(h) => setColorVal(h)} />
           <PraxisAdaptiveDialog
             isOpen={dialogOpen}
             onOpenChange={setDialogOpen}
             title="Adaptive Export Settings"
           >
             <p style={{ margin: '0 0 12px' }}>
-              Notice how this surface renders as a centered floating window on Desktop and automatically morphs into a
-              thumb-reachable BottomSheet on Mobile.
+              Renders as a floating window on Desktop/Web and morphs into a thumb-reachable BottomSheet on Mobile.
             </p>
             <PraxisButton label="Done" variant="primary" onClick={() => setDialogOpen(false)} />
           </PraxisAdaptiveDialog>
         </div>
       );
+
     case 'InspectorPanel':
     case 'Card':
       return (
-        <InspectorPanel title="Shader Inspector" subtitle="Mat.2" pattern="dots" onReset={() => setSliderVal(65)}>
-          <PraxisSlider label="Brightness" value={sliderVal} defaultValue={65} onChange={setSliderVal} />
-        </InspectorPanel>
+        <div style={{ maxWidth: 320, marginInline: 'auto' }}>
+          <InspectorPanel title="Shader Inspector" subtitle="Mat.2" pattern="dots" onReset={() => setSliderVal(75)}>
+            <PraxisSlider label="Brightness" value={sliderVal} defaultValue={75} onChange={setSliderVal} />
+          </InspectorPanel>
+        </div>
       );
+
     case 'AdaptiveCommandSurface':
     case 'CommandPalette':
     case 'ChatLayout':
       return <AdaptiveCommandSurface />;
+
     default:
       break;
   }
 
-  // Safe live preview for standalone Astryx Base components
   const Exported = (AstryxCore as Record<string, unknown>)[record.name];
   if (typeof Exported === 'function') {
     const Comp = Exported as React.ComponentType<Record<string, unknown>>;
@@ -411,7 +619,7 @@ function ComponentLiveDemo({ record }: { record: PraxisComponentRecord }) {
     <div
       style={{
         padding: 16,
-        borderRadius: 10,
+        borderRadius: 'var(--praxis-radius-control)',
         border: '1px dashed var(--praxis-border-strong)',
         background: 'var(--praxis-surface-inset)',
         display: 'flex',
@@ -425,7 +633,6 @@ function ComponentLiveDemo({ record }: { record: PraxisComponentRecord }) {
       </div>
       <div style={{ fontSize: 12.5, color: 'var(--praxis-text-secondary)' }}>
         Available from <code>{record.importPath}</code> and re-exported via <code>@praxis/core/astryx-all</code>.
-        Compound or context-bound primitives render inside their parent pattern templates and inspect their full props via:
       </div>
       <code style={{ fontSize: 12, color: 'var(--praxis-accent-primary)' }}>
         pnpm exec astryx component {record.name} --detail full
@@ -441,7 +648,9 @@ export function ComponentsPage() {
   const [query, setQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState<'all' | PraxisReadinessStatus>('all');
   const [categoryFilter, setCategoryFilter] = useState<string>('All');
-  const [selectedName, setSelectedName] = useState<string>('AdaptiveCommandSurface');
+  const [viewMode, setViewMode] = useState<'workbench' | 'library'>('workbench');
+  const [selectedName, setSelectedName] = useState<string>('Slider');
+  const [variantTab, setVariantTab] = useState<string>('Default');
   const [copied, setCopied] = useState(false);
 
   const categories = useMemo(() => {
@@ -467,10 +676,24 @@ export function ComponentsPage() {
     [selectedName, filtered],
   );
 
+  const tabsForSelected = COMPONENT_VARIANTS[selected.name] ?? ['Preview'];
+  const activeTab = tabsForSelected.includes(variantTab) ? variantTab : tabsForSelected[0];
+
+  const selectComponent = (name: string) => {
+    setSelectedName(name);
+    setVariantTab((COMPONENT_VARIANTS[name] ?? ['Preview'])[0]);
+    setViewMode('workbench');
+  };
+
+  const libraryItems = useMemo(
+    () => filtered.filter((c) => c.status !== 'base').slice(0, 24),
+    [filtered],
+  );
+
   const codeSnippet =
     selected.status === 'base'
       ? `import { ${selected.name} } from '${selected.importPath}';\n// Or via unified Praxis barrel:\nimport { ${selected.name} } from '@praxis/core/astryx-all';`
-      : `import { ${selected.status === 'ready' ? selected.name : selected.name}, PraxisProvider } from '@praxis/core';\n\n// Automatically adapts across Desktop, Mobile, Web & Foldable\n<PraxisProvider platform="${platform}" colorMode="${colorMode}">\n  {/* ${selected.name} */}\n</PraxisProvider>`;
+      : `import { ${selected.name}, PraxisProvider } from '@praxis/core';\n\n// Automatically adapts across Desktop, Mobile, Web & Foldable\n<PraxisProvider platform="${platform}" colorMode="${colorMode}">\n  {/* <${selected.name} /> */}\n</PraxisProvider>`;
 
   return (
     <div {...stylex.props(styles.page)}>
@@ -480,14 +703,19 @@ export function ComponentsPage() {
             Praxis Component Catalog ({stats.total} components)
           </div>
           <div style={{ fontSize: 12.5, color: 'var(--praxis-text-secondary)' }}>
-            All {stats.astryxTotal} Astryx components imported + {stats.newCount} new Praxis studio primitives. Visual
-            cues track progressive behavioral migration.
+            All {stats.astryxTotal} Astryx components imported + {stats.newCount} new Toolcraft &amp; studio primitives.
           </div>
         </div>
-        <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', fontSize: 12, fontFamily: 'var(--praxis-font-mono)' }}>
-          <span style={{ color: '#22c55e', fontWeight: 700 }}>● {stats.ready} Praxis Ready</span>
+        <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center', fontSize: 12, fontFamily: 'var(--praxis-font-mono)' }}>
+          <span style={{ color: '#22c55e', fontWeight: 700 }}>● {stats.ready} Ready</span>
           <span style={{ color: 'var(--praxis-accent-primary)', fontWeight: 700 }}>● {stats.newCount} NEW</span>
-          <span style={{ color: 'var(--praxis-text-muted)' }}>● {stats.base} Astryx Base</span>
+          <span style={{ color: 'var(--praxis-text-muted)' }}>● {stats.base} Base</span>
+          <PraxisButton
+            label={viewMode === 'library' ? 'Workbench View' : 'Browse Library Grid'}
+            variant="secondary"
+            icon={<LayoutGrid size={13} />}
+            onClick={() => setViewMode((v) => (v === 'library' ? 'workbench' : 'library'))}
+          />
         </div>
       </div>
 
@@ -530,7 +758,7 @@ export function ComponentsPage() {
             onChange={(e) => setCategoryFilter(e.target.value)}
             style={{
               height: 30,
-              borderRadius: 7,
+              borderRadius: 'var(--praxis-radius-control)',
               border: '1px solid var(--praxis-border-subtle)',
               background: 'var(--praxis-surface-inset)',
               color: 'var(--praxis-text-primary)',
@@ -547,12 +775,12 @@ export function ComponentsPage() {
 
           <div {...stylex.props(styles.listScroll)}>
             {filtered.map((item) => {
-              const active = item.name === selected.name;
+              const active = viewMode === 'workbench' && item.name === selected.name;
               return (
                 <button
                   key={item.name}
                   type="button"
-                  onClick={() => setSelectedName(item.name)}
+                  onClick={() => selectComponent(item.name)}
                   {...stylex.props(styles.listItem, active && styles.listItemActive)}
                 >
                   <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8, minWidth: 0 }}>
@@ -579,85 +807,276 @@ export function ComponentsPage() {
         </aside>
 
         <main {...stylex.props(styles.workbench)}>
-          <div {...stylex.props(styles.metaHeader)}>
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 8 }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                <h1 style={{ margin: 0, fontSize: 22, fontWeight: 700 }}>{selected.name}</h1>
-                <StatusPill status={selected.status} />
+          {viewMode === 'library' ? (
+            <>
+              <div {...stylex.props(styles.libraryHeader)}>
+                <h1 style={{ margin: 0, fontSize: 30, fontWeight: 700, letterSpacing: '-0.025em' }}>
+                  Browse the library
+                </h1>
+                <p style={{ margin: 0, fontSize: 13.5, color: 'var(--praxis-text-secondary)' }}>
+                  Every Praxis Ready &amp; NEW component with live interactive previews. Click any tile to inspect
+                  variants, behavioral diffs, and relationships.
+                </p>
               </div>
-              <span style={{ fontSize: 11.5, fontFamily: 'var(--praxis-font-mono)', color: 'var(--praxis-text-muted)' }}>
-                {selected.category} · {selected.importPath}
-              </span>
-            </div>
-            <p style={{ margin: 0, fontSize: 13.5, lineHeight: 1.55, color: 'var(--praxis-text-secondary)' }}>
-              {selected.summary}
-            </p>
-          </div>
 
-          <DeviceFrame
-            platform={platform}
-            colorMode={colorMode}
-            posture={posture}
-            touchCapable={touchCapable}
-            title={`Live Preview · ${selected.name}`}
-          >
-            <ErrorBoundary resetKey={`${selected.name}-${platform}-${colorMode}`}>
-              <ComponentLiveDemo record={selected} />
-            </ErrorBoundary>
-          </DeviceFrame>
+              <div {...stylex.props(styles.libraryGrid)}>
+                {libraryItems.map((item) => (
+                  <div
+                    key={item.name}
+                    role="button"
+                    tabIndex={0}
+                    onClick={() => selectComponent(item.name)}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        selectComponent(item.name);
+                      }
+                    }}
+                    {...stylex.props(styles.libraryTile)}
+                  >
+                    <div {...mergeSx(stylex.props(styles.libraryPreview), 'praxis-dot-matrix')}>
+                      <div style={{ width: '100%', pointerEvents: 'none' }}>
+                        {item.name === 'Button' && (
+                          <div style={{ display: 'flex', justifyContent: 'center', gap: 6 }}>
+                            <PraxisButton label="Primary" variant="primary" />
+                            <PraxisButton label="Secondary" variant="secondary" />
+                          </div>
+                        )}
+                        {item.name === 'Slider' && (
+                          <PraxisSlider label="Opacity" value={75} onChange={() => {}} />
+                        )}
+                        {item.name === 'RotaryKnob' && (
+                          <div style={{ display: 'flex', justifyContent: 'center' }}>
+                            <RotaryKnob label="Dial" value={64} size={46} onChange={() => {}} />
+                          </div>
+                        )}
+                        {item.name === 'AnchorGrid' && (
+                          <div style={{ display: 'flex', justifyContent: 'center' }}>
+                            <AnchorGrid value="center" onChange={() => {}} />
+                          </div>
+                        )}
+                        {item.name === 'Switch' && (
+                          <div style={{ display: 'flex', justifyContent: 'center' }}>
+                            <PraxisSwitch label="Active" checked onChange={() => {}} />
+                          </div>
+                        )}
+                        {item.name === 'SegmentedControl' && (
+                          <div style={{ display: 'flex', justifyContent: 'center' }}>
+                            <PraxisSegmented
+                              value="a"
+                              onChange={() => {}}
+                              options={[
+                                { value: 'a', label: 'Smooth' },
+                                { value: 'b', label: 'Linear' },
+                              ]}
+                            />
+                          </div>
+                        )}
+                        {item.name === 'VectorPad' && (
+                          <div style={{ display: 'flex', justifyContent: 'center' }}>
+                            <div
+                              className="praxis-dot-matrix"
+                              style={{
+                                width: 84,
+                                height: 84,
+                                borderRadius: 6,
+                                border: '1px solid var(--praxis-border-strong)',
+                                position: 'relative',
+                                background: 'var(--praxis-surface-inset)',
+                              }}
+                            >
+                              <div style={{ position: 'absolute', left: '50%', top: '50%', width: 10, height: 10, borderRadius: 99, background: 'var(--praxis-accent-primary)', transform: 'translate(-50%,-50%)' }} />
+                            </div>
+                          </div>
+                        )}
+                        {item.name === 'CurveEditor' && (
+                          <svg viewBox="0 0 120 74" style={{ width: '100%', height: 74 }}>
+                            <rect x="8" y="6" width="104" height="62" rx="4" fill="var(--praxis-surface-inset)" stroke="var(--praxis-border-subtle)" />
+                            <path d="M 12 64 C 42 64, 78 10, 108 10" fill="none" stroke="var(--praxis-text-primary)" strokeWidth="2" />
+                            <circle cx="60" cy="37" r="3.5" fill="var(--praxis-accent-primary)" />
+                          </svg>
+                        )}
+                        {item.name === 'GradientPicker' && (
+                          <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+                            <div style={{ height: 22, borderRadius: 6, border: '1px solid var(--praxis-border-strong)', background: 'linear-gradient(90deg, #fff 0%, #E68484 40%, #111 100%)' }} />
+                            <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 10.5, fontFamily: 'var(--praxis-font-mono)', color: 'var(--praxis-text-secondary)' }}>
+                              <span>Linear 90°</span>
+                              <span>4 stops</span>
+                            </div>
+                          </div>
+                        )}
+                        {item.name === 'ColorPicker' && (
+                          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10 }}>
+                            <div
+                              style={{
+                                width: 58,
+                                height: 58,
+                                borderRadius: 99,
+                                border: '1px solid var(--praxis-border-strong)',
+                                backgroundImage: 'radial-gradient(circle, #fff 0%, transparent 70%), conic-gradient(red, yellow, lime, cyan, blue, magenta, red)',
+                              }}
+                            />
+                            <span style={{ fontSize: 11, fontFamily: 'var(--praxis-font-mono)' }}>#0C8CE9</span>
+                          </div>
+                        )}
+                        {item.name === 'ColorPalette' && (
+                          <div style={{ display: 'flex', justifyContent: 'center', gap: 6, flexWrap: 'wrap' }}>
+                            {['#D9534F', '#DF9D38', '#86C94F', '#57AEC2', '#6C64E8', '#DA64E0'].map((c) => (
+                              <span key={c} style={{ width: 18, height: 18, borderRadius: 99, background: c, border: '1px solid rgba(255,255,255,0.25)' }} />
+                            ))}
+                          </div>
+                        )}
+                        {(item.name === 'ScrubNumberField' || item.name === 'NumberInput') && (
+                          <div style={{ display: 'flex', justifyContent: 'center' }}>
+                            <ScrubNumberField axis="X" value={12} unit="cm" onChange={() => {}} />
+                          </div>
+                        )}
+                        {item.name === 'ColorSwatchPicker' && (
+                          <div style={{ display: 'flex', justifyContent: 'center', gap: 6 }}>
+                            {['#F2ECE4', '#E68484', '#0C8CE9', '#7C5CFF'].map((c) => (
+                              <span key={c} style={{ width: 20, height: 20, borderRadius: 6, background: c, border: '1px solid var(--praxis-border-strong)' }} />
+                            ))}
+                          </div>
+                        )}
+                        {(item.name === 'InspectorPanel' || item.name === 'Card') && (
+                          <div style={{ padding: '8px 10px', borderRadius: 8, background: 'var(--praxis-surface-inset)', border: '1px solid var(--praxis-border-subtle)', fontSize: 11 }}>
+                            <div style={{ fontWeight: 600, marginBottom: 4 }}>Shader Inspector</div>
+                            <div style={{ height: 4, borderRadius: 99, background: 'var(--praxis-accent-primary)', width: '70%' }} />
+                          </div>
+                        )}
+                        {item.name === 'Kbd' && (
+                          <div style={{ display: 'flex', justifyContent: 'center' }}>
+                            <PraxisKbd keys="mod+k" hideOnMobile={false} />
+                          </div>
+                        )}
+                        {(item.name === 'AdaptiveCommandSurface' ||
+                          item.name === 'CommandPalette' ||
+                          item.name === 'ChatLayout') && (
+                          <div style={{ padding: '8px 10px', borderRadius: 8, background: 'var(--praxis-surface-inset)', border: '1px solid var(--praxis-border-subtle)', fontSize: 11, fontFamily: 'var(--praxis-font-mono)' }}>
+                            {'>_ Script ↔ AI Copilot'}
+                          </div>
+                        )}
+                        {(item.name === 'Dialog' || item.name === 'BottomSheet') && (
+                          <div style={{ padding: '8px 12px', borderRadius: 8, background: 'var(--praxis-surface-elevated)', border: '1px solid var(--praxis-border-strong)', fontSize: 11, textAlign: 'center' }}>
+                            Modal ↔ BottomSheet
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', width: '100%' }}>
+                      <span style={{ fontSize: 13, fontWeight: 600, color: 'var(--praxis-text-primary)' }}>
+                        {item.name}
+                      </span>
+                      <StatusPill status={item.status} />
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </>
+          ) : (
+            <>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 8 }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                    <h1 style={{ margin: 0, fontSize: 26, fontWeight: 700, letterSpacing: '-0.02em' }}>
+                      {selected.name}
+                    </h1>
+                    <StatusPill status={selected.status} />
+                  </div>
+                  <span style={{ fontSize: 11.5, fontFamily: 'var(--praxis-font-mono)', color: 'var(--praxis-text-muted)' }}>
+                    {selected.category} · {selected.importPath}
+                  </span>
+                </div>
+                <p style={{ margin: 0, fontSize: 14, lineHeight: 1.55, color: 'var(--praxis-text-secondary)' }}>
+                  {selected.summary}
+                </p>
+              </div>
 
-          <div {...stylex.props(styles.behaviorGrid)}>
-            <div {...stylex.props(styles.behaviorBox)}>
-              <div style={{ fontWeight: 700, marginBottom: 4, fontSize: 12 }}>Desktop Behavior</div>
-              <div style={{ color: 'var(--praxis-text-secondary)' }}>{selected.behavioralNotes.desktop}</div>
-            </div>
-            <div {...stylex.props(styles.behaviorBox)}>
-              <div style={{ fontWeight: 700, marginBottom: 4, fontSize: 12 }}>Mobile Behavior</div>
-              <div style={{ color: 'var(--praxis-text-secondary)' }}>{selected.behavioralNotes.mobile}</div>
-            </div>
-            <div {...stylex.props(styles.behaviorBox)}>
-              <div style={{ fontWeight: 700, marginBottom: 4, fontSize: 12 }}>Web Inheritance</div>
-              <div style={{ color: 'var(--praxis-text-secondary)' }}>{selected.behavioralNotes.web}</div>
-            </div>
-          </div>
+              <div {...stylex.props(styles.toolcraftStage)}>
+                {tabsForSelected.length > 1 && (
+                  <div role="tablist" aria-label={`${selected.name} variants`} {...stylex.props(styles.variantTabBar)}>
+                    {tabsForSelected.map((tab) => (
+                      <button
+                        key={tab}
+                        type="button"
+                        role="tab"
+                        aria-selected={activeTab === tab}
+                        onClick={() => setVariantTab(tab)}
+                        {...stylex.props(styles.variantTab, activeTab === tab && styles.variantTabActive)}
+                      >
+                        {tab}
+                      </button>
+                    ))}
+                  </div>
+                )}
 
-          <RelationshipGraph
-            component={selected}
-            onSelectComponent={(targetName) => {
-              const found = PRAXIS_COMPONENT_REGISTRY.find((c) => c.name === targetName);
-              if (found) setSelectedName(found.name);
-            }}
-          />
+                <DeviceFrame
+                  platform={platform}
+                  colorMode={colorMode}
+                  posture={posture}
+                  touchCapable={touchCapable}
+                  title={`${selected.name} · ${activeTab}`}
+                >
+                  <ErrorBoundary resetKey={`${selected.name}-${activeTab}-${platform}-${colorMode}`}>
+                    <ComponentLiveDemo record={selected} variantTab={activeTab} />
+                  </ErrorBoundary>
+                </DeviceFrame>
+              </div>
 
-          <div {...stylex.props(styles.codeBox)}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
-              <span style={{ fontSize: 12, fontWeight: 600 }}>Import &amp; Usage</span>
-              <button
-                type="button"
-                onClick={() => {
-                  navigator.clipboard?.writeText(codeSnippet);
-                  setCopied(true);
-                  setTimeout(() => setCopied(false), 1200);
+              <div {...stylex.props(styles.behaviorGrid)}>
+                <div {...stylex.props(styles.behaviorBox)}>
+                  <div style={{ fontWeight: 700, marginBottom: 4, fontSize: 12 }}>Desktop (Fluent 2 × Glass)</div>
+                  <div style={{ color: 'var(--praxis-text-secondary)' }}>{selected.behavioralNotes.desktop}</div>
+                </div>
+                <div {...stylex.props(styles.behaviorBox)}>
+                  <div style={{ fontWeight: 700, marginBottom: 4, fontSize: 12 }}>Mobile (M3 Expressive)</div>
+                  <div style={{ color: 'var(--praxis-text-secondary)' }}>{selected.behavioralNotes.mobile}</div>
+                </div>
+                <div {...stylex.props(styles.behaviorBox)}>
+                  <div style={{ fontWeight: 700, marginBottom: 4, fontSize: 12 }}>Web (Toolcraft × shadcn)</div>
+                  <div style={{ color: 'var(--praxis-text-secondary)' }}>{selected.behavioralNotes.web}</div>
+                </div>
+              </div>
+
+              <RelationshipGraph
+                component={selected}
+                onSelectComponent={(targetName) => {
+                  const found = PRAXIS_COMPONENT_REGISTRY.find((c) => c.name === targetName);
+                  if (found) selectComponent(found.name);
                 }}
-                style={{
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: 5,
-                  border: '1px solid var(--praxis-border-subtle)',
-                  background: 'var(--praxis-surface-inset)',
-                  color: 'var(--praxis-text-primary)',
-                  borderRadius: 6,
-                  padding: '4px 8px',
-                  fontSize: 11.5,
-                  cursor: 'pointer',
-                }}
-              >
-                {copied ? <Check size={12} /> : <Copy size={12} />}
-                <span>{copied ? 'Copied' : 'Copy'}</span>
-              </button>
-            </div>
-            <pre style={{ margin: 0, fontSize: 12, lineHeight: 1.5, overflowX: 'auto' }}>{codeSnippet}</pre>
-          </div>
+              />
+
+              <div {...stylex.props(styles.codeBox)}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
+                  <span style={{ fontSize: 12, fontWeight: 600 }}>Import &amp; Usage</span>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      navigator.clipboard?.writeText(codeSnippet);
+                      setCopied(true);
+                      setTimeout(() => setCopied(false), 1200);
+                    }}
+                    style={{
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: 5,
+                      border: '1px solid var(--praxis-border-subtle)',
+                      background: 'var(--praxis-surface-inset)',
+                      color: 'var(--praxis-text-primary)',
+                      borderRadius: 'var(--praxis-radius-inner, 4px)',
+                      padding: '4px 8px',
+                      fontSize: 11.5,
+                      cursor: 'pointer',
+                    }}
+                  >
+                    {copied ? <Check size={12} /> : <Copy size={12} />}
+                    <span>{copied ? 'Copied' : 'Copy'}</span>
+                  </button>
+                </div>
+                <pre style={{ margin: 0, fontSize: 12, lineHeight: 1.5, overflowX: 'auto' }}>{codeSnippet}</pre>
+              </div>
+            </>
+          )}
         </main>
       </div>
     </div>

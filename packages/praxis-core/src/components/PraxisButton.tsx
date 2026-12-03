@@ -12,7 +12,7 @@ const styles = stylex.create({
     alignItems: 'center',
     gap: '6px',
   },
-  praxisBtn: {
+  base: {
     display: 'inline-flex',
     alignItems: 'center',
     justifyContent: 'center',
@@ -22,36 +22,61 @@ const styles = stylex.create({
     fontFamily: praxisVars.fontUi,
     fontWeight: 500,
     fontSize: '12.5px',
+    lineHeight: 1,
     paddingInline: '12px',
     cursor: 'pointer',
     borderWidth: '1px',
     borderStyle: 'solid',
-    transitionProperty: 'transform, background-color, border-color, box-shadow',
+    borderColor: 'transparent',
+    transitionProperty: 'transform, background-color, border-color, box-shadow, border-radius, opacity',
     transitionDuration: '140ms',
     userSelect: 'none',
+    whiteSpace: 'nowrap',
     ':active': {
       transform: 'scale(0.975)',
     },
   },
   primary: {
-    backgroundColor: praxisVars.accentPrimary,
-    color: praxisVars.accentContrast,
-    borderColor: 'transparent',
+    backgroundColor: praxisVars.buttonPrimaryBg,
+    backgroundImage: 'linear-gradient(180deg, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0) 100%)',
+    color: praxisVars.buttonPrimaryText,
+    boxShadow: praxisVars.specularHighlight,
+    ':hover': {
+      backgroundColor: praxisVars.buttonPrimaryHover,
+    },
   },
   secondary: {
-    backgroundColor: praxisVars.surfaceElevated,
-    color: praxisVars.textPrimary,
+    backgroundColor: praxisVars.buttonSecondaryBg,
+    color: praxisVars.buttonSecondaryText,
     borderColor: praxisVars.borderSubtle,
+    boxShadow: praxisVars.specularHighlight,
+    ':hover': {
+      backgroundColor: praxisVars.surfaceElevated,
+      borderColor: praxisVars.borderStrong,
+    },
   },
   ghost: {
     backgroundColor: 'transparent',
     color: praxisVars.textSecondary,
     borderColor: 'transparent',
+    ':hover': {
+      backgroundColor: praxisVars.surfaceInset,
+      color: praxisVars.textPrimary,
+    },
   },
-  mobileSpacious: {
-    paddingInline: '18px',
+  desktopSize: {
+    fontSize: '12px',
+    paddingInline: '10px',
+  },
+  mobileExpressive: {
+    borderRadius: praxisVars.radiusPill,
+    paddingInline: '20px',
     fontSize: '14px',
     fontWeight: 600,
+    ':active': {
+      borderRadius: praxisVars.radiusControl,
+      transform: 'scale(0.97)',
+    },
   },
   disabled: {
     opacity: 0.45,
@@ -63,7 +88,7 @@ export interface PraxisButtonProps {
   label: string;
   variant?: 'primary' | 'secondary' | 'ghost';
   icon?: React.ReactNode;
-  shortcut?: string[];
+  shortcut?: string | string[];
   touchHint?: string;
   isDisabled?: boolean;
   onClick?: () => void;
@@ -71,8 +96,10 @@ export interface PraxisButtonProps {
 }
 
 /**
- * Behavioral Button: uses Astryx Button semantics (`label`, `isDisabled`) with
- * platform-adaptive density, tactile grain on Mobile, and automatic shortcut keycaps on Desktop.
+ * Behavioral Button:
+ * - Web: shadcn/ui × Toolcraft crisp monochrome primary & hairline secondary
+ * - Desktop: Fluent 2 × Apple Liquid Glass specular blue primary & frosted secondary
+ * - Mobile: Material Design 3 Expressive pill with shape-morph press & tonal secondary container
  */
 export function PraxisButton({
   label,
@@ -85,6 +112,8 @@ export function PraxisButton({
   useAstryxBase = false,
 }: PraxisButtonProps) {
   const { effectiveBehaviorPlatform, platform } = usePraxisBehavior();
+  const isMobile = effectiveBehaviorPlatform === 'mobile';
+  const isDesktop = platform === 'desktop' && !isMobile;
 
   if (useAstryxBase) {
     return (
@@ -109,19 +138,26 @@ export function PraxisButton({
       onClick={onClick}
       {...mergeSx(
         stylex.props(
-          styles.praxisBtn,
+          styles.base,
           variant === 'primary' && styles.primary,
           variant === 'secondary' && styles.secondary,
           variant === 'ghost' && styles.ghost,
-          effectiveBehaviorPlatform === 'mobile' && styles.mobileSpacious,
+          isDesktop && styles.desktopSize,
+          isMobile && styles.mobileExpressive,
           isDisabled && styles.disabled,
         ),
-        platform === 'mobile' ? 'praxis-noise-subtle' : undefined,
+        isMobile ? 'praxis-noise-subtle' : undefined,
       )}
     >
       {icon}
       <span>{label}</span>
-      {shortcut && <PraxisKbd keys={shortcut} touchFallback={touchHint} />}
+      {shortcut && (
+        <PraxisKbd
+          keys={shortcut}
+          tone={variant === 'primary' ? 'onPrimary' : 'neutral'}
+          touchFallback={touchHint}
+        />
+      )}
     </button>
   );
 }
