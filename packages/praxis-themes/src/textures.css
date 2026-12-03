@@ -26,7 +26,7 @@
   --praxis-grid-major: rgba(15, 23, 42, 0.16);
   --praxis-checker-a: #e2e5ec;
   --praxis-checker-b: #f8f9fc;
-  --praxis-noise-opacity: 0.1;
+  --praxis-noise-opacity: 0.16;
   color-scheme: light;
 }
 
@@ -51,7 +51,7 @@
   --praxis-grid-major: rgba(255, 255, 255, 0.13);
   --praxis-checker-a: #222630;
   --praxis-checker-b: #16181f;
-  --praxis-noise-opacity: 0.14;
+  --praxis-noise-opacity: 0.22;
   color-scheme: dark;
 }
 
@@ -76,7 +76,7 @@
   --praxis-grid-major: rgba(73, 69, 79, 0.16);
   --praxis-checker-a: #e3dce9;
   --praxis-checker-b: #f7f2fa;
-  --praxis-noise-opacity: 0.1;
+  --praxis-noise-opacity: 0.16;
   color-scheme: light;
 }
 
@@ -101,7 +101,7 @@
   --praxis-grid-major: rgba(230, 224, 233, 0.14);
   --praxis-checker-a: #292531;
   --praxis-checker-b: #19171e;
-  --praxis-noise-opacity: 0.14;
+  --praxis-noise-opacity: 0.22;
   color-scheme: dark;
 }
 
@@ -126,7 +126,7 @@
   --praxis-grid-major: rgba(9, 9, 11, 0.15);
   --praxis-checker-a: #e4e4e9;
   --praxis-checker-b: #fafafa;
-  --praxis-noise-opacity: 0.09;
+  --praxis-noise-opacity: 0.16;
   color-scheme: light;
 }
 
@@ -151,14 +151,15 @@
   --praxis-grid-major: rgba(255, 255, 255, 0.13);
   --praxis-checker-a: #24242b;
   --praxis-checker-b: #121216;
-  --praxis-noise-opacity: 0.14;
+  --praxis-noise-opacity: 0.22;
   color-scheme: dark;
 }
 
 /* Tactile SVG fractalNoise overlay — visible on both dark obsidian & light ceramic surfaces */
 .praxis-noise-subtle {
   position: relative;
-  background-image: linear-gradient(155deg, rgba(255, 255, 255, 0.045) 0%, transparent 55%, rgba(0, 0, 0, 0.06) 100%);
+  isolation: isolate;
+  background-image: linear-gradient(155deg, rgba(255, 255, 255, 0.04) 0%, transparent 55%, rgba(0, 0, 0, 0.06) 100%);
 }
 
 .praxis-noise-subtle::after {
@@ -167,9 +168,16 @@
   inset: 0;
   pointer-events: none;
   border-radius: inherit;
-  opacity: var(--praxis-noise-opacity, 0.14);
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
-  mix-blend-mode: soft-light;
+  opacity: var(--praxis-noise-opacity, 0.22);
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 160 160' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='nd'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0.33 0.33 0.33 0 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23nd)'/%3E%3C/svg%3E");
+  background-size: 160px 160px;
+  background-repeat: repeat;
+  mix-blend-mode: normal;
+}
+
+[data-praxis-mode='light'] .praxis-noise-subtle::after {
+  opacity: var(--praxis-noise-opacity, 0.16);
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 160 160' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='nl'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 0.05  0 0 0 0 0.06  0 0 0 0 0.09  0.33 0.33 0.33 0 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23nl)'/%3E%3C/svg%3E");
 }
 
 /* Brushed metallic dial grain (used on RotaryKnob) */

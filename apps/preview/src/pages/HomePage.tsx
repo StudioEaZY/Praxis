@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import * as stylex from '@stylexjs/stylex';
-import { ArrowRight, Check, Copy, Globe, Layers, Monitor, Sliders, Smartphone, Sparkles } from 'lucide-react';
+import { ArrowRight, Check, Copy, Layers, Monitor, Play, Share2 } from 'lucide-react';
 import {
   AdaptiveCommandSurface,
   ColorSwatchPicker,
@@ -20,67 +20,61 @@ import type { PreviewRoute } from '../components/TopBar.tsx';
 
 const styles = stylex.create({
   page: {
-    maxWidth: '1320px',
+    maxWidth: '1240px',
     marginInline: 'auto',
-    padding: '36px 20px 72px',
+    padding: '28px 24px 80px',
     display: 'flex',
     flexDirection: 'column',
-    gap: '36px',
+    gap: '44px',
   },
-  heroHeader: {
+  heroSection: {
+    position: 'relative',
+    paddingBlock: '36px 20px',
     display: 'flex',
     flexDirection: 'column',
-    alignItems: 'center',
-    textAlign: 'center',
-    gap: '16px',
-    maxWidth: '820px',
-    marginInline: 'auto',
-  },
-  logoPill: {
-    display: 'inline-flex',
-    alignItems: 'center',
-    padding: '10px 18px',
+    alignItems: 'flex-start',
+    gap: '18px',
+    overflow: 'hidden',
     borderRadius: praxisVars.radiusPanel,
-    backgroundColor: '#09090c',
-    borderWidth: '1px',
-    borderStyle: 'solid',
-    borderColor: praxisVars.borderSubtle,
-    boxShadow: '0 8px 24px rgba(0, 0, 0, 0.32)',
+  },
+  heroContent: {
+    position: 'relative',
+    zIndex: 2,
+    display: 'flex',
+    flexDirection: 'column',
+    alignItems: 'flex-start',
+    gap: '18px',
+    maxWidth: '680px',
   },
   eyebrow: {
-    display: 'inline-flex',
-    alignItems: 'center',
-    gap: '6px',
-    paddingInline: '10px',
-    paddingBlock: '4px',
-    borderRadius: praxisVars.radiusPill,
-    fontSize: '11.5px',
+    fontSize: '11px',
     fontWeight: 600,
     fontFamily: praxisVars.fontMono,
-    backgroundColor: praxisVars.accentSoft,
-    color: praxisVars.accentPrimary,
+    letterSpacing: '0.2em',
+    textTransform: 'uppercase',
+    color: praxisVars.textMuted,
   },
   h1: {
     margin: 0,
-    fontSize: 'clamp(32px, 4.4vw, 52px)',
-    lineHeight: 1.06,
-    letterSpacing: '-0.03em',
+    fontSize: 'clamp(36px, 4.9vw, 56px)',
+    lineHeight: 1.07,
+    letterSpacing: '-0.035em',
     fontWeight: 700,
     color: praxisVars.textPrimary,
   },
   lead: {
     margin: 0,
-    fontSize: '15.5px',
+    fontSize: '16px',
     lineHeight: 1.6,
     color: praxisVars.textSecondary,
-    maxWidth: '62ch',
+    maxWidth: '48ch',
   },
   ctaRow: {
     display: 'flex',
     flexWrap: 'wrap',
-    justifyContent: 'center',
-    gap: '10px',
     alignItems: 'center',
+    gap: '10px',
+    marginTop: '4px',
   },
   cliPill: {
     display: 'inline-flex',
@@ -97,75 +91,83 @@ const styles = stylex.create({
     fontSize: '12px',
     color: praxisVars.textSecondary,
     cursor: 'pointer',
+    transitionProperty: 'border-color, color',
+    transitionDuration: '120ms',
+    ':hover': {
+      borderColor: praxisVars.borderStrong,
+      color: praxisVars.textPrimary,
+    },
   },
-  storyCallout: {
-    padding: '14px 18px',
-    borderRadius: praxisVars.radiusPanel,
-    backgroundColor: praxisVars.surfacePanel,
-    backdropFilter: praxisVars.backdropFilter,
-    borderWidth: '1px',
-    borderStyle: 'solid',
-    borderColor: praxisVars.borderSubtle,
-    fontSize: '13px',
-    lineHeight: 1.55,
-    color: praxisVars.textSecondary,
-    textAlign: 'left',
+  orbitalGraphic: {
+    position: 'absolute',
+    right: '-20px',
+    top: '-10px',
+    width: '480px',
+    height: '440px',
+    pointerEvents: 'none',
+    zIndex: 1,
+    opacity: 0.92,
   },
-  sectionGrid: {
+  principlesGrid: {
     display: 'grid',
-    gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))',
-    gap: '14px',
+    gridTemplateColumns: 'repeat(auto-fit, minmax(230px, 1fr))',
+    gap: '28px',
+    paddingTop: '8px',
   },
-  featureCard: {
-    padding: '18px',
-    borderRadius: praxisVars.radiusPanel,
-    backgroundColor: praxisVars.surfacePanel,
-    backdropFilter: praxisVars.backdropFilter,
-    borderWidth: '1px',
-    borderStyle: 'solid',
-    borderColor: praxisVars.borderSubtle,
+  principleCol: {
     display: 'flex',
     flexDirection: 'column',
     gap: '8px',
+    alignItems: 'flex-start',
   },
-  featureTitle: {
-    display: 'flex',
-    alignItems: 'center',
-    gap: '8px',
-    fontSize: '14px',
+  principleIcon: {
+    color: praxisVars.textSecondary,
+    marginBottom: '4px',
+  },
+  principleTitle: {
+    fontSize: '16px',
     fontWeight: 600,
+    letterSpacing: '-0.015em',
     color: praxisVars.textPrimary,
   },
-  featureBody: {
+  principleBody: {
     margin: 0,
-    fontSize: '13px',
+    fontSize: '13.5px',
     lineHeight: 1.55,
     color: praxisVars.textSecondary,
   },
-  statsStrip: {
-    display: 'grid',
-    gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))',
-    gap: '12px',
+  hairlineDivider: {
+    width: '100%',
+    height: '1px',
+    backgroundColor: praxisVars.borderSubtle,
   },
-  statTile: {
-    padding: '16px',
-    borderRadius: praxisVars.radiusPanel,
-    backgroundColor: praxisVars.surfacePanel,
-    borderWidth: '1px',
-    borderStyle: 'solid',
-    borderColor: praxisVars.borderSubtle,
+  statsGrid: {
+    display: 'grid',
+    gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))',
+    gap: '24px',
+  },
+  statItem: {
     display: 'flex',
     flexDirection: 'column',
-    gap: '4px',
+    gap: '6px',
+    paddingLeft: '20px',
+    borderLeftWidth: '1px',
+    borderLeftStyle: 'solid',
+    borderLeftColor: praxisVars.borderSubtle,
   },
-  statNumber: {
-    fontSize: '26px',
+  statItemFirst: {
+    paddingLeft: 0,
+    borderLeftWidth: 0,
+  },
+  statNum: {
+    fontSize: '40px',
     fontWeight: 700,
-    fontFamily: praxisVars.fontMono,
+    letterSpacing: '-0.03em',
+    lineHeight: 1,
     color: praxisVars.textPrimary,
   },
   statLabel: {
-    fontSize: '12px',
+    fontSize: '13px',
     color: praxisVars.textSecondary,
   },
 });
@@ -187,70 +189,142 @@ export function HomePage({ onNavigate }: HomePageProps) {
   const [copiedCli, setCopiedCli] = useState(false);
 
   const cliCmd = 'pnpm add @praxis/core @praxis/themes';
+  const isLight = colorMode === 'light';
 
   return (
     <div {...stylex.props(styles.page)}>
-      <header {...stylex.props(styles.heroHeader)}>
-        <div {...stylex.props(styles.logoPill)}>
-          <img src="/praxis-logo.png" alt="Praxis Design System" style={{ height: 40, width: 'auto', display: 'block' }} />
-        </div>
+      {/* Editorial Left-Aligned Hero + Celestial Orbital Grain Sphere Accent */}
+      <section {...stylex.props(styles.heroSection)}>
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 480 440"
+          fill="none"
+          {...stylex.props(styles.orbitalGraphic)}
+        >
+          <defs>
+            <clipPath id="praxis-sphere-clip">
+              <circle cx="388" cy="316" r="192" />
+            </clipPath>
+            <radialGradient id="praxis-celestial-sphere" cx="32%" cy="32%" r="72%">
+              <stop offset="0%" stopColor={isLight ? '#cbd5e1' : '#8fa093'} stopOpacity={isLight ? '0.62' : '0.48'} />
+              <stop offset="48%" stopColor={isLight ? '#94a3b8' : '#3a423c'} stopOpacity={isLight ? '0.45' : '0.42'} />
+              <stop offset="100%" stopColor={isLight ? '#e2e8f0' : '#090a0c'} stopOpacity="0.1" />
+            </radialGradient>
+            <filter id="praxis-hero-grain" x="0%" y="0%" width="100%" height="100%">
+              <feTurbulence type="fractalNoise" baseFrequency="0.75" numOctaves="3" stitchTiles="stitch" />
+              <feColorMatrix
+                type="matrix"
+                values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0.33 0.33 0.33 0 0"
+              />
+            </filter>
+          </defs>
 
-        <span {...stylex.props(styles.eyebrow)}>
-          <Sparkles size={13} />
-          <span>Praxis v0.1 · Astryx + StyleX + Toolcraft Studio Craft</span>
-        </span>
-
-        <h1 {...stylex.props(styles.h1)}>
-          Enacted behavioral UI across Desktop, Mobile &amp; Web.
-        </h1>
-
-        <p {...stylex.props(styles.lead)}>
-          <strong>Praxis Design System</strong> by <em>Epic and Zen Yonder (EaZY)</em> pairs Meta Astryx&rsquo;s 174+
-          accessible primitives with Toolcraft-grade studio controls and three platform-native behavioral languages:
-          <strong> Fluent 2 × Liquid Glass</strong> on Desktop, <strong>Material Design 3 Expressive</strong> on
-          Mobile, and <strong>Toolcraft × shadcn/ui</strong> on Web.
-        </p>
-
-        <div {...stylex.props(styles.ctaRow)}>
-          <PraxisButton
-            label="Get started"
-            variant="primary"
-            icon={<ArrowRight size={14} />}
-            onClick={() => onNavigate('docs')}
+          {/* Outer precision orbital rings & construction lines */}
+          <circle
+            cx="370"
+            cy="280"
+            r="245"
+            stroke={isLight ? 'rgba(15,23,42,0.14)' : 'rgba(255,255,255,0.16)'}
+            strokeWidth="1"
           />
-          <PraxisButton
-            label={`Browse ${stats.total} components`}
-            variant="secondary"
-            icon={<Layers size={14} />}
-            shortcut={['mod', 'k']}
-            touchHint="Tap"
-            onClick={() => onNavigate('components')}
+          <line
+            x1="80"
+            y1="96"
+            x2="475"
+            y2="96"
+            stroke={isLight ? 'rgba(15,23,42,0.09)' : 'rgba(255,255,255,0.1)'}
+            strokeWidth="1"
           />
-          <button
-            type="button"
-            onClick={() => {
-              navigator.clipboard?.writeText(cliCmd);
-              setCopiedCli(true);
-              setTimeout(() => setCopiedCli(false), 1200);
-            }}
-            {...stylex.props(styles.cliPill)}
-          >
-            <span>{cliCmd}</span>
-            {copiedCli ? <Check size={13} /> : <Copy size={13} />}
-          </button>
-        </div>
+          <line
+            x1="80"
+            y1="305"
+            x2="475"
+            y2="305"
+            stroke={isLight ? 'rgba(15,23,42,0.12)' : 'rgba(255,255,255,0.14)'}
+            strokeWidth="1"
+          />
+          <line
+            x1="278"
+            y1="14"
+            x2="278"
+            y2="420"
+            stroke={isLight ? 'rgba(15,23,42,0.09)' : 'rgba(255,255,255,0.1)'}
+            strokeWidth="1"
+          />
 
-        <div {...stylex.props(styles.storyCallout)}>
-          <strong style={{ color: 'var(--praxis-text-primary)' }}>Why Praxis?</strong>{' '}
-          <em>
-            &ldquo;While an axiom is a theory or a truth, praxis is the actual enactment or physical realization of that
-            truth.&rdquo;
-          </em>{' '}
-          Switch platforms in the header to watch full-screen pro tools like a Script Editor condense into a 1/4-screen
-          Mobile AI Command Bar, slider handles morph per platform, and swatches summon a live Color Wheel.
-        </div>
-      </header>
+          {/* Crosshair ticks */}
+          <path
+            d="M174 86 V106 M164 96 H184 M332 295 V315 M322 305 H342"
+            stroke={isLight ? 'rgba(15,23,42,0.28)' : 'rgba(255,255,255,0.34)'}
+            strokeWidth="1"
+          />
 
+          {/* Illuminated celestial sphere with specular rim & grain */}
+          <circle cx="388" cy="316" r="192" fill="url(#praxis-celestial-sphere)" />
+          <g clipPath="url(#praxis-sphere-clip)">
+            <rect
+              x="196"
+              y="124"
+              width="384"
+              height="384"
+              filter="url(#praxis-hero-grain)"
+              opacity={isLight ? '0.09' : '0.16'}
+            />
+          </g>
+          <circle
+            cx="388"
+            cy="316"
+            r="192"
+            stroke={isLight ? 'rgba(15,23,42,0.22)' : 'rgba(255,255,255,0.32)'}
+            strokeWidth="1"
+          />
+        </svg>
+
+        <div {...stylex.props(styles.heroContent)}>
+          <span {...stylex.props(styles.eyebrow)}>UI SYSTEM</span>
+
+          <h1 {...stylex.props(styles.h1)}>
+            A Behavioral UI System
+            <br />
+            for Desktop, Mobile and Web.
+          </h1>
+
+          <p {...stylex.props(styles.lead)}>
+            Meta Astryx primitives, studio controls and three platform-native behavioral languages in one cohesive
+            system.
+          </p>
+
+          <div {...stylex.props(styles.ctaRow)}>
+            <PraxisButton
+              label="Get started"
+              variant="primary"
+              icon={<ArrowRight size={14} />}
+              onClick={() => onNavigate('docs')}
+            />
+            <PraxisButton
+              label="Open Playground"
+              variant="secondary"
+              icon={<Play size={13} />}
+              onClick={() => onNavigate('playground')}
+            />
+            <button
+              type="button"
+              onClick={() => {
+                navigator.clipboard?.writeText(cliCmd);
+                setCopiedCli(true);
+                setTimeout(() => setCopiedCli(false), 1200);
+              }}
+              {...stylex.props(styles.cliPill)}
+              title="Copy install command"
+            >
+              <span>{cliCmd}</span>
+              {copiedCli ? <Check size={13} /> : <Copy size={13} />}
+            </button>
+          </div>
+        </div>
+      </section>
+
+      {/* Preserved Real Live Behavioral Stage (Desktop / Mobile / Web / Foldable live sandbox) */}
       <DeviceFrame
         platform={platform}
         colorMode={colorMode}
@@ -277,7 +351,6 @@ export function HomePage({ onNavigate }: HomePageProps) {
             <InspectorPanel
               title="Master Controls"
               subtitle={statusMsg}
-              pattern="none"
               onReset={() => {
                 setOpacity(75);
                 setRange([25, 50]);
@@ -304,7 +377,6 @@ export function HomePage({ onNavigate }: HomePageProps) {
 
             <InspectorPanel
               title="Knob & Vector"
-              pattern="dots"
               onReset={() => {
                 setKnob(64);
                 setVec({ x: 0, y: 0 });
@@ -318,76 +390,57 @@ export function HomePage({ onNavigate }: HomePageProps) {
               </div>
             </InspectorPanel>
 
-            <InspectorPanel title="Curves" pattern="none">
+            <InspectorPanel title="Curves">
               <CurveEditor />
             </InspectorPanel>
           </div>
         </div>
       </DeviceFrame>
 
-      <section {...stylex.props(styles.statsStrip)}>
-        <div {...stylex.props(styles.statTile)}>
-          <span {...stylex.props(styles.statNumber)}>{stats.total}</span>
-          <span {...stylex.props(styles.statLabel)}>Total cataloged components</span>
+      {/* Clean 3-column Principles Strip */}
+      <section {...stylex.props(styles.principlesGrid)}>
+        <div {...stylex.props(styles.principleCol)}>
+          <Layers size={18} {...stylex.props(styles.principleIcon)} />
+          <div {...stylex.props(styles.principleTitle)}>Behavioral by Design</div>
+          <p {...stylex.props(styles.principleBody)}>
+            Real enacted interaction logic across inputs, dialogs, and shortcuts — not just static styles.
+          </p>
         </div>
-        <div {...stylex.props(styles.statTile)}>
-          <span {...stylex.props(styles.statNumber)} style={{ color: '#22c55e' }}>
-            {stats.ready}
-          </span>
-          <span {...stylex.props(styles.statLabel)}>Praxis Ready (Behavioral Overrides)</span>
+
+        <div {...stylex.props(styles.principleCol)}>
+          <Monitor size={18} {...stylex.props(styles.principleIcon)} />
+          <div {...stylex.props(styles.principleTitle)}>Studio Grade</div>
+          <p {...stylex.props(styles.principleBody)}>
+            Toolcraft-level studio controls, curves, gradients, and atomic scrubbers in one cohesive system.
+          </p>
         </div>
-        <div {...stylex.props(styles.statTile)}>
-          <span {...stylex.props(styles.statNumber)} style={{ color: 'var(--praxis-accent-primary)' }}>
-            {stats.newCount}
-          </span>
-          <span {...stylex.props(styles.statLabel)}>(NEW) Studio &amp; Toolcraft Controls</span>
-        </div>
-        <div {...stylex.props(styles.statTile)}>
-          <span {...stylex.props(styles.statNumber)}>{stats.base}</span>
-          <span {...stylex.props(styles.statLabel)}>Astryx Base Imported (Progressive Queue)</span>
+
+        <div {...stylex.props(styles.principleCol)}>
+          <Share2 size={18} {...stylex.props(styles.principleIcon)} />
+          <div {...stylex.props(styles.principleTitle)}>Cross Platform</div>
+          <p {...stylex.props(styles.principleBody)}>
+            Fluent 2 × Liquid Glass on Desktop, M3 Expressive on Mobile, and responsive inheritance on Web.
+          </p>
         </div>
       </section>
 
-      <section {...stylex.props(styles.sectionGrid)}>
-        <div {...stylex.props(styles.featureCard)}>
-          <div {...stylex.props(styles.featureTitle)}>
-            <Monitor size={16} />
-            <span>Desktop: Fluent 2 × Liquid Glass</span>
-          </div>
-          <p {...stylex.props(styles.featureBody)}>
-            Translucent frosted glass panels with specular top rims, tight 4/6/10px radii, circular Fluent/macOS
-            slider handles, <code>Shift</code>+drag 10× fine scrubbing, and multi-touch desktop screen support.
-          </p>
+      <div {...stylex.props(styles.hairlineDivider)} />
+
+      {/* Clean 3-column Architectural Stats Strip */}
+      <section {...stylex.props(styles.statsGrid)}>
+        <div {...stylex.props(styles.statItem, styles.statItemFirst)}>
+          <span {...stylex.props(styles.statNum)}>{stats.total}</span>
+          <span {...stylex.props(styles.statLabel)}>Components</span>
         </div>
-        <div {...stylex.props(styles.featureCard)}>
-          <div {...stylex.props(styles.featureTitle)}>
-            <Smartphone size={16} />
-            <span>Mobile: Material Design 3 Expressive</span>
-          </div>
-          <p {...stylex.props(styles.featureBody)}>
-            Tonal surface containers, filled pill &amp; tonal buttons, 14px slider tracks with gapped vertical handles,
-            bottom sheets, and a 1/4-screen AI Command Bar abstracting heavy script editors.
-          </p>
+
+        <div {...stylex.props(styles.statItem)}>
+          <span {...stylex.props(styles.statNum)}>3</span>
+          <span {...stylex.props(styles.statLabel)}>Behavioral Languages</span>
         </div>
-        <div {...stylex.props(styles.featureCard)}>
-          <div {...stylex.props(styles.featureTitle)}>
-            <Globe size={16} />
-            <span>Web: Toolcraft × shadcn/ui</span>
-          </div>
-          <p {...stylex.props(styles.featureBody)}>
-            Crisp monochrome precision, Toolcraft 8×14px handles and dot-matrix stages that inherit Desktop precision on
-            wide monitors and Mobile sheets on compact touch viewports.
-          </p>
-        </div>
-        <div {...stylex.props(styles.featureCard)}>
-          <div {...stylex.props(styles.featureTitle)}>
-            <Sliders size={16} />
-            <span>Color Wheel, Curves &amp; Gradients</span>
-          </div>
-          <p {...stylex.props(styles.featureBody)}>
-            Summonable Color Wheel popover on swatches and gradient stops, Smooth vs Linear curves, inline-editable
-            readouts, and double-click to reset across all continuous controls.
-          </p>
+
+        <div {...stylex.props(styles.statItem)}>
+          <span {...stylex.props(styles.statNum)}>{stats.astryxTotal}+</span>
+          <span {...stylex.props(styles.statLabel)}>Astryx Primitives</span>
         </div>
       </section>
     </div>

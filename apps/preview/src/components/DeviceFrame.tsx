@@ -85,6 +85,7 @@ export interface DeviceFrameProps {
   posture: PraxisPosture;
   touchCapable?: boolean;
   title?: string;
+  stagePattern?: 'none' | 'dots' | 'grid';
   headerRight?: React.ReactNode;
   children: React.ReactNode;
 }
@@ -95,6 +96,7 @@ export function DeviceFrame({
   posture,
   touchCapable,
   title,
+  stagePattern = 'none',
   headerRight,
   children,
 }: DeviceFrameProps) {
@@ -142,7 +144,11 @@ export function DeviceFrame({
         <div
           {...mergeSx(
             stylex.props(styles.stage),
-            platform === 'desktop' ? 'praxis-grid-pattern' : 'praxis-dot-matrix',
+            stagePattern === 'grid'
+              ? 'praxis-grid-pattern'
+              : stagePattern === 'dots'
+                ? 'praxis-dot-matrix'
+                : undefined,
           )}
         >
           <div

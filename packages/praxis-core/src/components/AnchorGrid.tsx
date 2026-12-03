@@ -27,54 +27,68 @@ const ANCHORS: AnchorPoint[] = [
 ];
 
 const styles = stylex.create({
+  wrap: {
+    display: 'flex',
+    flexDirection: 'column',
+    gap: '8px',
+    width: '100%',
+    maxWidth: '240px',
+  },
   grid: {
     display: 'grid',
-    gridTemplateColumns: 'repeat(3, 1fr)',
-    gap: '4px',
-    padding: '6px',
-    width: '96px',
+    gridTemplateColumns: 'repeat(3, minmax(0, 1fr))',
+    gap: '6px',
+    width: '100%',
+  },
+  cell: {
+    height: '36px',
+    width: '100%',
     borderRadius: praxisVars.radiusControl,
-    backgroundColor: praxisVars.surfaceInset,
     borderWidth: '1px',
     borderStyle: 'solid',
     borderColor: praxisVars.borderSubtle,
-  },
-  gridTouch: {
-    width: '126px',
-    gap: '6px',
-    padding: '8px',
-  },
-  cell: {
-    height: '24px',
-    borderRadius: '5px',
-    borderWidth: '1px',
-    borderStyle: 'solid',
-    borderColor: 'transparent',
-    backgroundColor: 'transparent',
-    display: 'grid',
-    placeItems: 'center',
+    backgroundColor: praxisVars.surfaceInset,
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
     cursor: 'pointer',
+    outline: 'none',
+    transitionProperty: 'background-color, border-color',
+    transitionDuration: '120ms',
     ':hover': {
       backgroundColor: praxisVars.surfaceElevated,
+      borderColor: praxisVars.borderStrong,
     },
   },
   cellTouch: {
-    height: '34px',
+    height: '44px',
   },
   cellActive: {
-    backgroundColor: praxisVars.accentSoft,
-    borderColor: praxisVars.accentPrimary,
+    backgroundColor: praxisVars.surfaceElevated,
+    borderColor: praxisVars.textPrimary,
+    boxShadow: 'inset 0 0 0 1px var(--praxis-border-strong)',
   },
   dot: {
     width: '6px',
     height: '6px',
     borderRadius: '9999px',
     backgroundColor: praxisVars.textMuted,
+    transitionProperty: 'transform, background-color',
+    transitionDuration: '120ms',
   },
   dotActive: {
-    width: '10px',
-    height: '10px',
-    backgroundColor: praxisVars.accentPrimary,
+    width: '8px',
+    height: '8px',
+    transform: 'scale(1.15)',
+    backgroundColor: praxisVars.textPrimary,
+  },
+  footer: {
+    display: 'flex',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    fontSize: '11px',
+    fontFamily: praxisVars.fontMono,
+    color: praxisVars.textMuted,
   },
 });
 
@@ -85,15 +99,15 @@ export interface AnchorGridProps {
 }
 
 /**
- * (NEW) Praxis AnchorGrid (modeled on Toolcraft AnchorGridControl):
- * 3×3 transform origin / alignment grid with full arrow-key navigation.
+ * (NEW) Praxis AnchorGrid (modeled directly on Toolcraft AnchorGridControl):
+ * Full-width 3×3 alignment cell grid with 36px tactile tiles and scaled center origin dot.
  */
 export function AnchorGrid({ value, onChange, label = 'Anchor Origin' }: AnchorGridProps) {
   const { touchCapable } = usePraxisBehavior();
 
   return (
-    <div style={{ display: 'inline-flex', flexDirection: 'column', gap: 6 }}>
-      <div role="radiogroup" aria-label={label} {...stylex.props(styles.grid, touchCapable && styles.gridTouch)}>
+    <div {...stylex.props(styles.wrap)}>
+      <div role="radiogroup" aria-label={label} {...stylex.props(styles.grid)}>
         {ANCHORS.map((anchor, idx) => {
           const active = anchor === value;
           return (
@@ -125,9 +139,10 @@ export function AnchorGrid({ value, onChange, label = 'Anchor Origin' }: AnchorG
           );
         })}
       </div>
-      <span style={{ fontSize: 11, fontFamily: 'var(--praxis-font-mono)', color: 'var(--praxis-text-secondary)' }}>
-        {value}
-      </span>
+      <div {...stylex.props(styles.footer)}>
+        <span>Origin</span>
+        <span style={{ color: 'var(--praxis-text-secondary)' }}>{value}</span>
+      </div>
     </div>
   );
 }

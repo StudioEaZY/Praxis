@@ -1,9 +1,10 @@
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import * as stylex from '@stylexjs/stylex';
 import { Minus, Plus } from 'lucide-react';
 import { praxisVars } from '@praxis/themes/tokens.stylex';
 import { mergeSx } from '../utils/mergeSx.ts';
 import { ColorSwatchTrigger } from './ColorPicker.tsx';
+import { ScrubNumberField } from './ScrubNumberField.tsx';
 
 export type GradientType = 'linear' | 'radial' | 'conic';
 
@@ -55,8 +56,9 @@ const styles = stylex.create({
   },
   topRow: {
     display: 'grid',
-    gridTemplateColumns: '1fr 84px',
+    gridTemplateColumns: '1fr 94px',
     gap: '8px',
+    alignItems: 'end',
   },
   fieldCol: {
     display: 'flex',
@@ -69,68 +71,86 @@ const styles = stylex.create({
     fontWeight: 500,
   },
   select: {
-    height: '28px',
-    borderRadius: praxisVars.radiusControl,
-    borderWidth: '1px',
-    borderStyle: 'solid',
-    borderColor: praxisVars.borderSubtle,
-    backgroundColor: praxisVars.surfaceInset,
-    color: praxisVars.textPrimary,
-    fontSize: '12px',
-    paddingInline: '8px',
-    outline: 'none',
-  },
-  angleWrap: {
-    display: 'flex',
-    alignItems: 'center',
-    height: '28px',
-    borderRadius: praxisVars.radiusControl,
-    borderWidth: '1px',
-    borderStyle: 'solid',
-    borderColor: praxisVars.borderSubtle,
-    backgroundColor: praxisVars.surfaceInset,
-    paddingInline: '8px',
-  },
-  angleInput: {
-    width: '100%',
-    borderWidth: 0,
-    backgroundColor: 'transparent',
-    color: praxisVars.textPrimary,
-    fontFamily: praxisVars.fontMono,
-    fontSize: '12px',
-    outline: 'none',
-  },
-  trackOuter: {
-    position: 'relative',
     height: '26px',
+    borderRadius: praxisVars.radiusInner,
+    borderWidth: '1px',
+    borderStyle: 'solid',
+    borderColor: praxisVars.borderSubtle,
+    backgroundColor: praxisVars.surfaceInset,
+    color: praxisVars.textPrimary,
+    fontSize: '12px',
+    paddingInline: '8px',
+    outline: 'none',
+  },
+  /* Toolcraft GradientStopsTrack: 48px stage with floating pin indicators above a 24px bar */
+  trackStage: {
+    position: 'relative',
+    height: '46px',
+    width: '100%',
+    touchAction: 'none',
+    cursor: 'crosshair',
+    userSelect: 'none',
+  },
+  trackBarFrame: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    top: '20px',
+    height: '24px',
     borderRadius: praxisVars.radiusControl,
     borderWidth: '1px',
     borderStyle: 'solid',
     borderColor: praxisVars.borderStrong,
-    cursor: 'crosshair',
-    touchAction: 'none',
+    overflow: 'hidden',
   },
   trackGradient: {
     position: 'absolute',
     inset: 0,
     borderRadius: 'inherit',
   },
-  stopPin: {
+  pinBtn: {
     position: 'absolute',
-    top: '50%',
-    width: '13px',
-    height: '20px',
-    borderRadius: praxisVars.radiusInner,
-    borderWidth: '2px',
-    borderStyle: 'solid',
-    borderColor: '#ffffff',
-    boxShadow: '0 2px 6px rgba(0,0,0,0.55)',
-    transform: 'translate(-50%, -50%)',
-    cursor: 'ew-resize',
+    top: '0px',
+    zIndex: 4,
+    display: 'flex',
+    flexDirection: 'column',
+    alignItems: 'center',
+    transform: 'translateX(-50%)',
+    borderWidth: 0,
+    padding: 0,
+    backgroundColor: 'transparent',
+    cursor: 'grab',
+    touchAction: 'none',
     outline: 'none',
   },
-  stopPinSelected: {
-    boxShadow: '0 0 0 2px var(--praxis-accent-primary), 0 3px 10px rgba(0,0,0,0.65)',
+  pinHead: {
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    width: '20px',
+    height: '20px',
+    borderRadius: '6px',
+    backgroundColor: praxisVars.surfaceElevated,
+    borderWidth: '1px',
+    borderStyle: 'solid',
+    borderColor: praxisVars.borderSubtle,
+    boxShadow: '0 4px 8px rgba(0, 0, 0, 0.35)',
+    transitionProperty: 'background-color, border-color',
+    transitionDuration: '100ms',
+  },
+  pinHeadSelected: {
+    backgroundColor: praxisVars.accentPrimary,
+    borderColor: praxisVars.accentPrimary,
+  },
+  pinSwatch: {
+    width: '14px',
+    height: '14px',
+    borderRadius: '4px',
+    borderWidth: '1px',
+    borderStyle: 'solid',
+    borderColor: 'rgba(255, 255, 255, 0.25)',
+    overflow: 'hidden',
+    position: 'relative',
   },
   stopsHeader: {
     display: 'flex',
@@ -150,6 +170,7 @@ const styles = stylex.create({
     display: 'grid',
     placeItems: 'center',
     cursor: 'pointer',
+    flexShrink: 0,
     ':hover': {
       backgroundColor: praxisVars.surfaceInset,
       color: praxisVars.textPrimary,
@@ -157,31 +178,125 @@ const styles = stylex.create({
   },
   stopRow: {
     display: 'grid',
-    gridTemplateColumns: '44px minmax(88px, 1fr) 52px 22px',
-    gap: '4px',
+    gridTemplateColumns: '64px minmax(112px, 1fr) 22px',
+    gap: '6px',
     alignItems: 'center',
-    padding: '3px 6px',
+    padding: '3px',
     borderRadius: praxisVars.radiusControl,
     borderWidth: '1px',
     borderStyle: 'solid',
     borderColor: 'transparent',
-    backgroundColor: praxisVars.surfaceInset,
   },
   stopRowSelected: {
     borderColor: praxisVars.accentPrimary,
-    backgroundColor: praxisVars.surfaceElevated,
+    backgroundColor: praxisVars.accentSoft,
   },
-  cellInput: {
+  /* Joined Toolcraft InputGroup for [Swatch + Hex] | [Opacity %] */
+  colorGroup: {
+    display: 'flex',
+    alignItems: 'center',
+    height: '26px',
+    borderRadius: praxisVars.radiusInner,
+    backgroundColor: praxisVars.surfaceInset,
+    borderWidth: '1px',
+    borderStyle: 'solid',
+    borderColor: praxisVars.borderSubtle,
+    overflow: 'hidden',
+    minWidth: 0,
+  },
+  hexPart: {
+    display: 'flex',
+    alignItems: 'center',
+    gap: '4px',
+    flex: 1,
+    minWidth: 0,
+    paddingInline: '3px 6px',
+  },
+  hexInput: {
     width: '100%',
+    minWidth: 0,
     borderWidth: 0,
     backgroundColor: 'transparent',
     color: praxisVars.textPrimary,
     fontFamily: praxisVars.fontMono,
     fontSize: '11.5px',
     outline: 'none',
-    minWidth: 0,
+  },
+  groupDivider: {
+    width: '1px',
+    height: '16px',
+    backgroundColor: praxisVars.borderSubtle,
+    flexShrink: 0,
   },
 });
+
+function StopHexInput({
+  color,
+  stopIdx,
+  onCommit,
+}: {
+  color: string;
+  stopIdx: number;
+  onCommit: (hex: string) => void;
+}) {
+  const [draft, setDraft] = useState(color);
+  const [focused, setFocused] = useState(false);
+
+  useEffect(() => {
+    if (!focused) setDraft(color);
+  }, [color, focused]);
+
+  const commit = () => {
+    const clean = draft.replace(/^#/, '').trim().toUpperCase();
+    if (/^[0-9A-F]{3}$/.test(clean)) {
+      const full = `#${clean.split('').map((c) => c + c).join('')}`;
+      onCommit(full);
+      setDraft(full);
+    } else if (/^[0-9A-F]{6}$/.test(clean)) {
+      const full = `#${clean}`;
+      onCommit(full);
+      setDraft(full);
+    } else {
+      setDraft(color);
+    }
+    setFocused(false);
+  };
+
+  return (
+    <input
+      type="text"
+      aria-label={`Stop ${stopIdx + 1} hex`}
+      value={draft}
+      onClick={(e) => e.stopPropagation()}
+      onFocus={(e) => {
+        setFocused(true);
+        e.currentTarget.select();
+      }}
+      onBlur={commit}
+      onChange={(e) => {
+        const val = e.target.value.toUpperCase();
+        if (/^#?[0-9A-F]{0,6}$/.test(val)) {
+          setDraft(val);
+          if (/^#?[0-9A-F]{6}$/.test(val)) {
+            onCommit(val.startsWith('#') ? val : `#${val}`);
+          }
+        }
+      }}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          commit();
+        } else if (e.key === 'Escape') {
+          e.preventDefault();
+          setDraft(color);
+          setFocused(false);
+          e.currentTarget.blur();
+        }
+      }}
+      {...stylex.props(styles.hexInput)}
+    />
+  );
+}
 
 export interface GradientPickerProps {
   value?: GradientValue;
@@ -189,7 +304,9 @@ export interface GradientPickerProps {
 }
 
 /**
- * Toolcraft-grade GradientPicker with summonable Color Wheel popovers on every stop row.
+ * Toolcraft-grade GradientPicker with floating gradient pins above the bar,
+ * atomic ScrubNumberField controls (Angle °, Stop Position %, Stop Opacity %),
+ * and summonable Color Wheel popovers on every stop row.
  */
 export function GradientPicker({ value, onChange }: GradientPickerProps) {
   const [internal, setInternal] = useState<GradientValue>(DEFAULT_GRADIENT_VALUE);
@@ -214,7 +331,7 @@ export function GradientPicker({ value, onChange }: GradientPickerProps) {
     if (grad.stops.length <= 2) return;
     const nextStops = grad.stops.filter((_, i) => i !== idx);
     update({ ...grad, stops: nextStops });
-    setSelectedIdx(Math.max(0, idx - 1));
+    setSelectedIdx(Math.max(0, Math.min(idx - 1, nextStops.length - 1)));
   };
 
   const posFromClientX = (clientX: number) => {
@@ -242,25 +359,29 @@ export function GradientPicker({ value, onChange }: GradientPickerProps) {
 
         <div {...stylex.props(styles.fieldCol)}>
           <span {...stylex.props(styles.fieldLabel)}>Angle</span>
-          <div {...stylex.props(styles.angleWrap)}>
-            <input
-              type="number"
-              aria-label="Gradient angle"
-              disabled={grad.type === 'radial'}
-              value={grad.angle}
-              onChange={(e) => update({ ...grad, angle: Number(e.target.value) || 0 })}
-              {...stylex.props(styles.angleInput)}
-            />
-            <span style={{ fontSize: 11, color: 'var(--praxis-text-muted)' }}>°</span>
-          </div>
+          <ScrubNumberField
+            size="sm"
+            ariaLabel="Gradient angle"
+            disabled={grad.type === 'radial'}
+            value={grad.angle}
+            defaultValue={90}
+            min={0}
+            max={360}
+            unit="°"
+            onChange={(nextAngle) => update({ ...grad, angle: nextAngle })}
+          />
         </div>
       </div>
 
+      {/* Toolcraft track with perched gradient stop pins */}
       <div
         ref={trackRef}
+        aria-label="Gradient stops track"
         onPointerDown={(e) => {
+          if (grad.stops.length >= 12) return;
           const pos = posFromClientX(e.clientX);
-          const nextStops = [...grad.stops, { color: '#0C8CE9', position: pos, opacity: 100 }];
+          const refStop = grad.stops[selectedIdx] ?? grad.stops[0];
+          const nextStops = [...grad.stops, { color: refStop?.color ?? '#0C8CE9', position: pos, opacity: 100 }];
           update({ ...grad, stops: nextStops });
           setSelectedIdx(nextStops.length - 1);
           setDraggingIdx(nextStops.length - 1);
@@ -272,52 +393,87 @@ export function GradientPicker({ value, onChange }: GradientPickerProps) {
         }}
         onPointerUp={() => setDraggingIdx(null)}
         onPointerCancel={() => setDraggingIdx(null)}
-        {...mergeSx(stylex.props(styles.trackOuter), 'praxis-checkerboard')}
+        {...stylex.props(styles.trackStage)}
       >
-        <div {...stylex.props(styles.trackGradient)} style={{ background: buildGradientCss(grad) }} />
-        {grad.stops.map((stop, idx) => (
-          <button
-            key={idx}
-            type="button"
-            role="slider"
-            aria-label={`Gradient stop ${idx + 1} at ${stop.position}%`}
-            aria-valuemin={0}
-            aria-valuemax={100}
-            aria-valuenow={stop.position}
-            onPointerDown={(e) => {
-              e.stopPropagation();
-              trackRef.current?.setPointerCapture(e.pointerId);
-              setSelectedIdx(idx);
-              setDraggingIdx(idx);
-            }}
-            onDoubleClick={(e) => {
-              e.stopPropagation();
-              removeStop(idx);
-            }}
-            onKeyDown={(e) => {
-              const delta = e.shiftKey ? 10 : 1;
-              if (e.key === 'ArrowLeft') {
-                e.preventDefault();
-                updateStop(idx, { position: Math.max(0, stop.position - delta) });
-              } else if (e.key === 'ArrowRight') {
-                e.preventDefault();
-                updateStop(idx, { position: Math.min(100, stop.position + delta) });
-              } else if (e.key === 'Delete' || e.key === 'Backspace') {
-                e.preventDefault();
+        <div {...mergeSx(stylex.props(styles.trackBarFrame), 'praxis-checkerboard')}>
+          <div {...stylex.props(styles.trackGradient)} style={{ background: buildGradientCss(grad) }} />
+        </div>
+
+        {grad.stops.map((stop, idx) => {
+          const isSelected = selectedIdx === idx;
+          const pixelInset = 2 * (1 - (stop.position / 100) * 2);
+          const leftCss =
+            Math.abs(pixelInset) < 0.05
+              ? `${stop.position}%`
+              : `calc(${stop.position}% ${pixelInset > 0 ? '+' : '-'} ${Math.abs(pixelInset).toFixed(2)}px)`;
+
+          return (
+            <button
+              key={idx}
+              type="button"
+              role="slider"
+              aria-label={`Gradient stop ${idx + 1} at ${stop.position}%`}
+              aria-valuemin={0}
+              aria-valuemax={100}
+              aria-valuenow={stop.position}
+              onPointerDown={(e) => {
+                e.stopPropagation();
+                trackRef.current?.setPointerCapture(e.pointerId);
+                setSelectedIdx(idx);
+                setDraggingIdx(idx);
+              }}
+              onDoubleClick={(e) => {
+                e.stopPropagation();
                 removeStop(idx);
-              }
-            }}
-            {...stylex.props(styles.stopPin, selectedIdx === idx && styles.stopPinSelected)}
-            style={{ left: `${stop.position}%`, backgroundColor: stop.color }}
-          />
-        ))}
+              }}
+              onKeyDown={(e) => {
+                const delta = e.shiftKey ? 10 : 1;
+                if (e.key === 'ArrowLeft') {
+                  e.preventDefault();
+                  updateStop(idx, { position: Math.max(0, stop.position - delta) });
+                } else if (e.key === 'ArrowRight') {
+                  e.preventDefault();
+                  updateStop(idx, { position: Math.min(100, stop.position + delta) });
+                } else if (e.key === 'Delete' || e.key === 'Backspace') {
+                  e.preventDefault();
+                  removeStop(idx);
+                }
+              }}
+              {...stylex.props(styles.pinBtn)}
+              style={{
+                left: leftCss,
+                cursor: draggingIdx === idx ? 'grabbing' : 'grab',
+              }}
+            >
+              <span {...stylex.props(styles.pinHead, isSelected && styles.pinHeadSelected)}>
+                <span {...mergeSx(stylex.props(styles.pinSwatch), 'praxis-checkerboard')}>
+                  <span
+                    style={{
+                      position: 'absolute',
+                      inset: 0,
+                      backgroundColor: stop.color,
+                      opacity: stop.opacity / 100,
+                    }}
+                  />
+                </span>
+              </span>
+              <svg aria-hidden="true" width="10" height="4" viewBox="0 0 10 4" fill="none">
+                <path
+                  d="M0 0H10L5.72 3.42Q5 4.08 4.28 3.42L0 0Z"
+                  fill={isSelected ? 'var(--praxis-accent-primary)' : 'var(--praxis-surface-elevated)'}
+                />
+              </svg>
+            </button>
+          );
+        })}
       </div>
 
       <div {...stylex.props(styles.stopsHeader)}>
-        <span>Stops ({grad.stops.length})</span>
+        <span>Stops</span>
         <button
           type="button"
           aria-label="Add gradient stop"
+          disabled={grad.stops.length >= 12}
           onClick={() => {
             const nextStops = [...grad.stops, { color: '#00C8FF', position: 68, opacity: 100 }];
             update({ ...grad, stops: nextStops });
@@ -329,56 +485,53 @@ export function GradientPicker({ value, onChange }: GradientPickerProps) {
         </button>
       </div>
 
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 5 }}>
         {grad.stops.map((stop, idx) => (
           <div
             key={idx}
             onClick={() => setSelectedIdx(idx)}
             {...stylex.props(styles.stopRow, selectedIdx === idx && styles.stopRowSelected)}
           >
-            <div style={{ display: 'flex', alignItems: 'center', gap: 2 }}>
-              <input
-                type="number"
-                aria-label={`Stop ${idx + 1} position`}
-                min={0}
-                max={100}
-                value={stop.position}
-                onChange={(e) => updateStop(idx, { position: Math.min(100, Math.max(0, Number(e.target.value) || 0)) })}
-                {...stylex.props(styles.cellInput)}
-              />
-              <span style={{ fontSize: 10, color: 'var(--praxis-text-muted)' }}>%</span>
-            </div>
+            <ScrubNumberField
+              size="sm"
+              ariaLabel={`Stop ${idx + 1} position`}
+              value={stop.position}
+              defaultValue={idx === 0 ? 0 : idx === grad.stops.length - 1 ? 100 : 50}
+              min={0}
+              max={100}
+              unit="%"
+              onChange={(pos) => updateStop(idx, { position: pos })}
+            />
 
-            <div style={{ display: 'flex', alignItems: 'center', gap: 5, minWidth: 0 }}>
-              <ColorSwatchTrigger
-                value={stop.color}
-                opacity={stop.opacity}
-                showLabel={false}
-                ariaLabel={`Pick stop ${idx + 1} color`}
-                onChange={(nextHex, nextOp) =>
-                  updateStop(idx, { color: nextHex, opacity: nextOp ?? stop.opacity })
-                }
-              />
-              <input
-                type="text"
-                aria-label={`Stop ${idx + 1} hex`}
-                value={stop.color}
-                onChange={(e) => updateStop(idx, { color: e.target.value.toUpperCase() })}
-                {...stylex.props(styles.cellInput)}
-              />
-            </div>
-
-            <div style={{ display: 'flex', alignItems: 'center', gap: 2 }}>
-              <input
-                type="number"
-                aria-label={`Stop ${idx + 1} opacity`}
-                min={0}
-                max={100}
+            <div {...stylex.props(styles.colorGroup)}>
+              <div {...stylex.props(styles.hexPart)}>
+                <ColorSwatchTrigger
+                  value={stop.color}
+                  opacity={stop.opacity}
+                  showLabel={false}
+                  ariaLabel={`Pick stop ${idx + 1} color`}
+                  onChange={(nextHex, nextOp) =>
+                    updateStop(idx, { color: nextHex, opacity: nextOp ?? stop.opacity })
+                  }
+                />
+                <StopHexInput
+                  color={stop.color}
+                  stopIdx={idx}
+                  onCommit={(hex) => updateStop(idx, { color: hex })}
+                />
+              </div>
+              <span {...stylex.props(styles.groupDivider)} />
+              <ScrubNumberField
+                size="sm"
+                variant="embedded"
+                ariaLabel={`Stop ${idx + 1} opacity`}
                 value={stop.opacity}
-                onChange={(e) => updateStop(idx, { opacity: Math.min(100, Math.max(0, Number(e.target.value) || 0)) })}
-                {...stylex.props(styles.cellInput)}
+                defaultValue={100}
+                min={0}
+                max={100}
+                unit="%"
+                onChange={(op) => updateStop(idx, { opacity: op })}
               />
-              <span style={{ fontSize: 10, color: 'var(--praxis-text-muted)' }}>%</span>
             </div>
 
             <button

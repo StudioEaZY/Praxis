@@ -109,7 +109,7 @@ export function InspectorPanel({
   onReset,
   collapsible = true,
   defaultCollapsed = false,
-  pattern = 'noise',
+  pattern = 'none',
   headerExtra,
   children,
 }: InspectorPanelProps) {

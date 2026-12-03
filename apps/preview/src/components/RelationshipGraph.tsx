@@ -91,18 +91,25 @@ export function RelationshipGraph({ component, onSelectComponent }: Relationship
     {
       label: 'Astryx Base Origin',
       items: relationships.extendsAstryx ? [relationships.extendsAstryx] : [],
+      emptyLabel: 'Original Praxis primitive',
     },
     {
       label: 'Cross-Platform Morphs',
       items: relationships.morphsTo ?? [],
+      emptyLabel: 'Consistent layout across platforms',
     },
     {
       label: 'Composed Of',
       items: relationships.composedOf ?? [],
+      emptyLabel:
+        component.name === 'InspectorPanel' || component.name === 'Card'
+          ? 'Slot container (accepts any children)'
+          : 'Atomic primitive (no sub-controls)',
     },
     {
       label: 'Used Inside',
       items: relationships.usedIn ?? [],
+      emptyLabel: 'Top-level / standalone control',
     },
   ];
 
@@ -137,7 +144,7 @@ export function RelationshipGraph({ component, onSelectComponent }: Relationship
                 ))}
               </div>
             ) : (
-              <span {...stylex.props(styles.empty)}>Standalone primitive</span>
+              <span {...stylex.props(styles.empty)}>{g.emptyLabel}</span>
             )}
           </div>
         ))}

@@ -4,6 +4,7 @@ import { Box, Layers, Sliders, Play, Sparkles, Plus, Minus } from 'lucide-react'
 import {
   AdaptiveCommandSurface,
   AnchorGrid,
+  ChannelMixer,
   ColorPalette,
   ColorPicker,
   ColorSwatchPicker,
@@ -11,6 +12,8 @@ import {
   CurveEditor,
   DEFAULT_CURVES_VALUE,
   DEFAULT_GRADIENT_VALUE,
+  FileDrop,
+  FontPicker,
   GradientPicker,
   InspectorPanel,
   PraxisAdaptiveDialog,
@@ -18,6 +21,7 @@ import {
   PraxisSegmented,
   PraxisSlider,
   PraxisSwitch,
+  RangeInput,
   RotaryKnob,
   ScrubNumberField,
   VectorPad,
@@ -317,7 +321,6 @@ export function TemplatesPage() {
             {/* Vector Pad + Anchor Grid (Toolcraft + Image 2) */}
             <InspectorPanel
               title="Vector & Anchor"
-              pattern="dots"
               onReset={() => {
                 setVec({ x: 0, y: 0 });
                 setAnchor('center');
@@ -480,17 +483,35 @@ export function TemplatesPage() {
 
                 <ColorSwatchPicker value={matColor} onChange={setMatColor} />
 
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr auto', gap: 12, alignItems: 'center' }}>
-                  <PraxisSlider
-                    label="Harmonic Wave"
-                    value={waveProgress}
-                    defaultValue={48}
-                    waveTrack
-                    onChange={setWaveProgress}
-                  />
-                  <RotaryKnob label="Dial" value={knobGrain} defaultValue={62} size={56} onChange={setKnobGrain} />
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+                  <div style={{ display: 'grid', gridTemplateColumns: '1fr auto', gap: 12, alignItems: 'center' }}>
+                    <PraxisSlider
+                      label="Harmonic Wave"
+                      value={waveProgress}
+                      defaultValue={48}
+                      waveTrack
+                      onChange={setWaveProgress}
+                    />
+                    <RotaryKnob label="Dial" value={knobGrain} defaultValue={62} size={56} onChange={setKnobGrain} />
+                  </div>
                 </div>
               </div>
+            </InspectorPanel>
+
+            {/* Channel Mixer & Range Input (Toolcraft Studio Controls) */}
+            <InspectorPanel title="Channel Mixer" pattern="none">
+              <ChannelMixer />
+            </InspectorPanel>
+
+            <InspectorPanel title="Typography & Range" pattern="none">
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+                <RangeInput label="Output bounds" layout="compact" />
+                <FontPicker />
+              </div>
+            </InspectorPanel>
+
+            <InspectorPanel title="Texture Asset Drop" pattern="none">
+              <FileDrop />
             </InspectorPanel>
           </div>
         )}

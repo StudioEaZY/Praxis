@@ -62,6 +62,23 @@ export {
 } from './components/ColorPicker.tsx';
 export { ColorPalette, type ColorPaletteProps } from './components/ColorPalette.tsx';
 export { AnchorGrid, type AnchorGridProps, type AnchorPoint } from './components/AnchorGrid.tsx';
+export {
+  ChannelMixer,
+  DEFAULT_CHANNEL_MIXER_VALUE,
+  type ChannelKey,
+  type ChannelMixerChannel,
+  type ChannelMixerProps,
+  type ChannelMixerValue,
+} from './components/ChannelMixer.tsx';
+export { RangeInput, type RangeInputProps } from './components/RangeInput.tsx';
+export {
+  FontPicker,
+  DEFAULT_FONT_PICKER_VALUE,
+  type FontPickerProps,
+  type FontPickerValue,
+  type FontTextCase,
+} from './components/FontPicker.tsx';
+export { FileDrop, type FileDropProps, type FileDropValue } from './components/FileDrop.tsx';
 
 // Component registry & 174+ Astryx catalog
 export {

@@ -55,68 +55,74 @@ function hslToHex(h: number, s: number, l: number): string {
 const styles = stylex.create({
   wrap: {
     display: 'flex',
-    alignItems: 'stretch',
-    justifyContent: 'space-between',
-    gap: '14px',
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   grid: {
     display: 'grid',
-    gridTemplateColumns: 'repeat(5, minmax(24px, 1fr))',
-    gap: '8px',
-    flex: 1,
-    alignContent: 'center',
+    gridTemplateColumns: 'repeat(5, 26px)',
+    gap: '12px',
+  },
+  gridTouch: {
+    gridTemplateColumns: 'repeat(5, 30px)',
+    gap: '11px',
   },
   dot: {
+    position: 'relative',
     width: '26px',
     height: '26px',
     borderRadius: '9999px',
-    borderWidth: '2px',
-    borderStyle: 'solid',
-    borderColor: 'transparent',
+    borderWidth: 0,
     cursor: 'pointer',
-    marginInline: 'auto',
-    transitionProperty: 'transform, box-shadow',
+    outline: 'none',
+    transitionProperty: 'box-shadow, transform',
     transitionDuration: '120ms',
   },
   dotTouch: {
-    width: '32px',
-    height: '32px',
+    width: '30px',
+    height: '30px',
   },
   dotActive: {
-    borderColor: '#ffffff',
-    boxShadow: '0 0 0 2px rgba(0,0,0,0.65), 0 0 0 4px var(--praxis-accent-primary)',
-    transform: 'scale(1.1)',
+    /* Double-ring outer outline matching Toolcraft PaletteControlView */
+    boxShadow: '0 0 0 3px var(--praxis-surface-panel, #141417), 0 0 0 5px var(--praxis-text-primary, #fafafa)',
+  },
+  divider: {
+    width: '1px',
+    alignSelf: 'stretch',
+    backgroundColor: praxisVars.borderSubtle,
+    marginInline: '16px',
+    flexShrink: 0,
   },
   ramp: {
     position: 'relative',
-    width: '22px',
-    minHeight: '164px',
-    borderRadius: '7px',
-    overflow: 'hidden',
-    borderWidth: '1px',
-    borderStyle: 'solid',
-    borderColor: praxisVars.borderStrong,
+    width: '20px',
+    height: '188px',
     display: 'flex',
     flexDirection: 'column',
     cursor: 'ns-resize',
     touchAction: 'none',
     flexShrink: 0,
+    outline: 'none',
   },
   rampThumb: {
     position: 'absolute',
-    left: '-2px',
-    right: '-2px',
-    height: '18px',
-    borderRadius: '5px',
-    borderWidth: '2px',
+    left: '-3px',
+    right: '-3px',
+    height: '20px',
+    borderRadius: '6px',
+    borderWidth: '3px',
     borderStyle: 'solid',
-    borderColor: '#ffffff',
-    boxShadow: '0 2px 6px rgba(0,0,0,0.55)',
+    borderColor: praxisVars.textPrimary,
+    boxShadow: '0 2px 8px rgba(0, 0, 0, 0.5)',
     transform: 'translateY(-50%)',
     pointerEvents: 'none',
   },
   metaBar: {
-    marginTop: '10px',
+    marginTop: '12px',
+    paddingTop: '8px',
+    borderTopWidth: '1px',
+    borderTopStyle: 'solid',
+    borderTopColor: praxisVars.borderSubtle,
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'space-between',
@@ -133,8 +139,9 @@ export interface ColorPaletteProps {
 }
 
 /**
- * (NEW) Praxis ColorPalette (modeled on Toolcraft PaletteControl + Image 2):
- * 5×5 circular hue bank paired with a vertical stepped tone ramp slider.
+ * (NEW) Praxis ColorPalette (modeled closely on Toolcraft PaletteControlView & Image 2):
+ * 5×5 fixed circular hue bank with double-ring active outline, vertical hairline divider,
+ * and 11-step discrete shade rail with floating bordered indicator pill.
  */
 export function ColorPalette({
   value,
@@ -143,7 +150,7 @@ export function ColorPalette({
 }: ColorPaletteProps) {
   const { touchCapable } = usePraxisBehavior();
   const [baseHueHex, setBaseHueHex] = useState(swatches[2]);
-  const [toneStep, setToneStep] = useState(3); // 0 (brightest) .. 10 (darkest)
+  const [toneStep, setToneStep] = useState(2); // 0 (lightest) .. 10 (darkest)
   const rampRef = useRef<HTMLDivElement>(null);
   const draggingRef = useRef(false);
 
@@ -164,7 +171,7 @@ export function ColorPalette({
 
   const stepFromClientY = (clientY: number) => {
     const rect = rampRef.current?.getBoundingClientRect();
-    if (!rect) return 3;
+    if (!rect) return 2;
     const ratio = Math.min(1, Math.max(0, (clientY - rect.top) / rect.height));
     return Math.round(ratio * 10);
   };
@@ -172,7 +179,11 @@ export function ColorPalette({
   return (
     <div>
       <div {...stylex.props(styles.wrap)}>
-        <div role="radiogroup" aria-label="Color palette swatches" {...stylex.props(styles.grid)}>
+        <div
+          role="radiogroup"
+          aria-label="Color palette swatches"
+          {...stylex.props(styles.grid, touchCapable && styles.gridTouch)}
+        >
           {swatches.map((hex) => {
             const active = hex.toLowerCase() === baseHueHex.toLowerCase();
             return (
@@ -197,11 +208,13 @@ export function ColorPalette({
           })}
         </div>
 
+        <span {...stylex.props(styles.divider)} />
+
         <div
           ref={rampRef}
           role="slider"
           tabIndex={0}
-          aria-label="Palette lightness ramp"
+          aria-label="Palette shade rail"
           aria-valuemin={0}
           aria-valuemax={10}
           aria-valuenow={toneStep}
@@ -216,6 +229,9 @@ export function ColorPalette({
           onPointerUp={() => {
             draggingRef.current = false;
           }}
+          onPointerCancel={() => {
+            draggingRef.current = false;
+          }}
           onKeyDown={(e) => {
             if (e.key === 'ArrowDown') {
               e.preventDefault();
@@ -228,7 +244,17 @@ export function ColorPalette({
           {...stylex.props(styles.ramp)}
         >
           {rampSwatches.map((stopHex, i) => (
-            <div key={i} style={{ flex: 1, backgroundColor: stopHex }} />
+            <div
+              key={i}
+              style={{
+                flex: 1,
+                backgroundColor: stopHex,
+                borderTopLeftRadius: i === 0 ? 4 : 0,
+                borderTopRightRadius: i === 0 ? 4 : 0,
+                borderBottomLeftRadius: i === 10 ? 4 : 0,
+                borderBottomRightRadius: i === 10 ? 4 : 0,
+              }}
+            />
           ))}
           <div
             {...stylex.props(styles.rampThumb)}
@@ -239,10 +265,18 @@ export function ColorPalette({
 
       <div {...stylex.props(styles.metaBar)}>
         <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
-          <span style={{ width: 12, height: 12, borderRadius: 3, background: resolvedHex, border: '1px solid var(--praxis-border-strong)' }} />
+          <span
+            style={{
+              width: 12,
+              height: 12,
+              borderRadius: 3,
+              background: resolvedHex,
+              border: '1px solid var(--praxis-border-strong)',
+            }}
+          />
           <span>{resolvedHex}</span>
         </span>
-        <span>Tone {Math.round(92 - toneStep * 7.6)}%</span>
+        <span>Shade {Math.round(92 - toneStep * 7.6)}%</span>
       </div>
     </div>
   );

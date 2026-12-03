@@ -1,8 +1,9 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { useCallback, useRef, useState } from 'react';
 import * as stylex from '@stylexjs/stylex';
 import { praxisVars } from '@praxis/themes/tokens.stylex';
 import { usePraxisBehavior } from '../behavior/usePraxisBehavior.ts';
 import { useDoubleClickReset } from '../behavior/useDoubleClickReset.ts';
+import { ScrubNumberField } from './ScrubNumberField.tsx';
 
 const styles = stylex.create({
   root: {
@@ -266,8 +267,6 @@ export function PraxisSlider({
   const trackRef = useRef<HTMLDivElement>(null);
   const [activeThumb, setActiveThumb] = useState<0 | 1 | null>(null);
   const [shiftFine, setShiftFine] = useState(false);
-  const [editing, setEditing] = useState(false);
-  const [draft, setDraft] = useState('');
 
   const isRange = Array.isArray(value);
   const fallbackDefault =
@@ -277,12 +276,6 @@ export function PraxisSlider({
     ticks > 1 ? ticks : variant === 'discrete' ? Math.min(13, Math.max(3, Math.round((max - min) / step) + 1)) : 0;
 
   const { justReset, triggerReset, resetHandlers } = useDoubleClickReset(fallbackDefault, onChange);
-
-  useEffect(() => {
-    if (!editing && !isRange) {
-      setDraft(String(value));
-    }
-  }, [value, editing, isRange]);
 
   const clampAndStep = useCallback(
     (raw: number, fine: boolean) => {
@@ -389,16 +382,6 @@ export function PraxisSlider({
     }
   };
 
-  const commitDraft = () => {
-    if (!isRange) {
-      const parsed = Number(draft.replace(/[^0-9.-]/g, ''));
-      if (!Number.isNaN(parsed)) {
-        onChange(clampAndStep(parsed, false));
-      }
-    }
-    setEditing(false);
-  };
-
   const displayText = formatValue
     ? formatValue(value)
     : isRange
@@ -439,45 +422,27 @@ export function PraxisSlider({
           {activeThumb !== null && shiftFine && <span {...stylex.props(styles.fineBadge)}>0.1× Fine</span>}
         </span>
 
-        {editing && !isRange ? (
-          <input
-            autoFocus
-            aria-label={`${label} numeric value`}
-            value={draft}
-            onChange={(e) => setDraft(e.target.value)}
-            onBlur={commitDraft}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter') commitDraft();
-              else if (e.key === 'Escape') setEditing(false);
-              else if (e.key === 'ArrowUp') {
-                e.preventDefault();
-                const next = clampAndStep(value + (e.shiftKey ? step / 10 : step), e.shiftKey);
-                onChange(next);
-                setDraft(String(next));
-              } else if (e.key === 'ArrowDown') {
-                e.preventDefault();
-                const next = clampAndStep(value - (e.shiftKey ? step / 10 : step), e.shiftKey);
-                onChange(next);
-                setDraft(String(next));
-              }
-            }}
-            {...stylex.props(styles.readoutInput)}
+        {!isRange && !formatValue && typeof value === 'number' && typeof fallbackDefault === 'number' ? (
+          <ScrubNumberField
+            size="xs"
+            variant="inline"
+            ariaLabel={`${label} readout`}
+            value={value}
+            defaultValue={fallbackDefault}
+            min={min}
+            max={max}
+            step={step}
+            unit={unit}
+            onChange={onChange}
           />
         ) : (
-          <button
-            type="button"
-            disabled={isRange}
-            onClick={(e) => {
-              if (!isRange && !e.altKey) {
-                setDraft(String(value));
-                setEditing(true);
-              }
-            }}
-            title={isRange ? displayText : 'Click to type exact value'}
+          <span
+            title={displayText}
             {...stylex.props(styles.readoutBtn)}
+            style={{ cursor: 'default' }}
           >
             {displayText}
-          </button>
+          </span>
         )}
       </div>
 

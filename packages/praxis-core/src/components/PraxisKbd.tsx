@@ -50,6 +50,13 @@ const styles = stylex.create({
     color: praxisVars.accentPrimary,
     letterSpacing: '0.01em',
   },
+  touchHintOnPrimary: {
+    backgroundColor: 'rgba(128, 128, 138, 0.22)',
+    color: 'inherit',
+    borderWidth: '1px',
+    borderStyle: 'solid',
+    borderColor: 'rgba(255, 255, 255, 0.28)',
+  },
 });
 
 const KEY_GLYPHS: Record<string, string> = {
@@ -91,7 +98,11 @@ export function PraxisKbd({
   if (!showKeyboardHints) {
     if (hideOnMobile && !touchFallback) return null;
     if (!touchFallback) return null;
-    return <span {...stylex.props(styles.touchHint)}>{touchFallback}</span>;
+    return (
+      <span {...stylex.props(styles.touchHint, tone === 'onPrimary' && styles.touchHintOnPrimary)}>
+        {touchFallback}
+      </span>
+    );
   }
 
   const tokens = (Array.isArray(keys) ? keys : keys.split('+'))

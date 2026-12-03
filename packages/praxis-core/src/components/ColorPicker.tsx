@@ -7,6 +7,7 @@ import { praxisVars } from '@praxis/themes/tokens.stylex';
 import { useDoubleClickReset } from '../behavior/useDoubleClickReset.ts';
 import { usePraxisBehavior } from '../behavior/usePraxisBehavior.ts';
 import { mergeSx } from '../utils/mergeSx.ts';
+import { ScrubNumberField } from './ScrubNumberField.tsx';
 
 export type ColorModel = 'HEX' | 'RGB' | 'HSL';
 export type ColorPickerView = 'wheel' | 'square';
@@ -19,6 +20,20 @@ interface HsvColor {
 
 function clamp(n: number, min: number, max: number) {
   return Math.min(max, Math.max(min, n));
+}
+
+function normalizeHex(raw: string): string | null {
+  const clean = raw.replace(/^#/, '').trim().toUpperCase();
+  if (/^[0-9A-F]{3}$/.test(clean)) {
+    return `#${clean
+      .split('')
+      .map((c) => c + c)
+      .join('')}`;
+  }
+  if (/^[0-9A-F]{6}$/.test(clean)) {
+    return `#${clean}`;
+  }
+  return null;
 }
 
 function hexToRgb(hex: string): [number, number, number] {
@@ -171,7 +186,7 @@ const styles = stylex.create({
   svCanvas: {
     position: 'relative',
     width: '100%',
-    height: '150px',
+    height: '148px',
     borderRadius: praxisVars.radiusControl,
     borderWidth: '1px',
     borderStyle: 'solid',
@@ -191,6 +206,7 @@ const styles = stylex.create({
     boxShadow: '0 0 0 1px rgba(0,0,0,0.6), 0 2px 6px rgba(0,0,0,0.5)',
     transform: 'translate(-50%, -50%)',
     outline: 'none',
+    pointerEvents: 'none',
   },
   sliderTrack: {
     position: 'relative',
@@ -219,10 +235,11 @@ const styles = stylex.create({
   controlsRow: {
     display: 'flex',
     alignItems: 'center',
-    gap: '6px',
+    gap: '5px',
+    flexWrap: 'wrap',
   },
   modelSelect: {
-    height: '28px',
+    height: '26px',
     borderRadius: praxisVars.radiusInner,
     borderWidth: '1px',
     borderStyle: 'solid',
@@ -231,12 +248,13 @@ const styles = stylex.create({
     color: praxisVars.textPrimary,
     fontSize: '11px',
     fontFamily: praxisVars.fontMono,
-    paddingInline: '6px',
+    paddingInline: '5px',
+    outline: 'none',
   },
   valBox: {
     flex: 1,
-    minWidth: 0,
-    height: '28px',
+    minWidth: '72px',
+    height: '26px',
     borderRadius: praxisVars.radiusInner,
     borderWidth: '1px',
     borderStyle: 'solid',
@@ -245,27 +263,18 @@ const styles = stylex.create({
     color: praxisVars.textPrimary,
     fontFamily: praxisVars.fontMono,
     fontSize: '11.5px',
-    paddingInline: '8px',
+    paddingInline: '7px',
     outline: 'none',
   },
-  opacityBox: {
-    width: '52px',
-    height: '28px',
-    borderRadius: praxisVars.radiusInner,
-    borderWidth: '1px',
-    borderStyle: 'solid',
-    borderColor: praxisVars.borderSubtle,
-    backgroundColor: praxisVars.surfaceInset,
-    color: praxisVars.textPrimary,
-    fontFamily: praxisVars.fontMono,
-    fontSize: '11.5px',
-    paddingInline: '6px',
-    textAlign: 'right',
-    outline: 'none',
+  channelTriplet: {
+    display: 'grid',
+    gridTemplateColumns: 'repeat(3, minmax(0, 1fr))',
+    gap: '4px',
+    width: '100%',
   },
   eyeBtn: {
-    width: '28px',
-    height: '28px',
+    width: '26px',
+    height: '26px',
     borderRadius: praxisVars.radiusInner,
     borderWidth: '1px',
     borderStyle: 'solid',
@@ -275,13 +284,14 @@ const styles = stylex.create({
     display: 'grid',
     placeItems: 'center',
     cursor: 'pointer',
+    flexShrink: 0,
   },
   triggerBtn: {
     display: 'inline-flex',
     alignItems: 'center',
     gap: '6px',
-    height: '26px',
-    paddingInline: '6px',
+    height: '24px',
+    paddingInline: '5px',
     borderRadius: praxisVars.radiusInner,
     borderWidth: '1px',
     borderStyle: 'solid',
@@ -291,20 +301,21 @@ const styles = stylex.create({
     fontFamily: praxisVars.fontMono,
     fontSize: '11.5px',
     cursor: 'pointer',
+    flexShrink: 0,
     ':hover': {
       borderColor: praxisVars.borderStrong,
     },
   },
   triggerChipOnly: {
-    paddingInline: '3px',
-    width: '24px',
-    height: '24px',
+    paddingInline: '2px',
+    width: '22px',
+    height: '22px',
     justifyContent: 'center',
   },
   popover: {
     position: 'fixed',
     zIndex: 120,
-    width: '268px',
+    width: '286px',
     padding: '12px',
     borderRadius: praxisVars.radiusPanel,
     backgroundColor: praxisVars.surfacePanel,
@@ -326,8 +337,9 @@ export interface ColorPickerProps {
 
 /**
  * (NEW) Praxis ColorPicker (Toolcraft ColorControl + Interactive Conic Color Wheel):
- * - Switch between interactive Color Wheel and 2D SV Square
- * - Rainbow Hue / Value, checkerboard Alpha slider, HEX/RGB/HSL model switcher, EyeDropper, & 2×-click reset
+ * - Preserves HSV hue/saturation during black/white boundary drags
+ * - Buffered HEX editing + atomic ScrubNumberField for Opacity % & RGB/HSL channels
+ * - EyeDropper API + double-click background reset
  */
 export function ColorPicker({
   value,
@@ -341,24 +353,61 @@ export function ColorPicker({
   const [model, setModel] = useState<ColorModel>('HEX');
   const [view, setView] = useState<ColorPickerView>(defaultView);
 
+  const hex = (value ?? internalHex).toUpperCase();
+  const opacity = opacityProp ?? internalOpacity;
+
+  // Persistent HSV state prevents hue snapping to 0° when saturation=0 or value=0
+  const [hsv, setHsv] = useState<HsvColor>(() => {
+    const [r0, g0, b0] = hexToRgb(hex);
+    return rgbToHsv(r0, g0, b0);
+  });
+
+  useEffect(() => {
+    const [pr, pg, pb] = hexToRgb(hex);
+    const [curR, curG, curB] = hsvToRgb(hsv.h, hsv.s, hsv.v);
+    if (curR !== pr || curG !== pg || curB !== pb) {
+      const next = rgbToHsv(pr, pg, pb);
+      setHsv((prev) => ({
+        h: next.s === 0 || next.v === 0 ? prev.h : next.h,
+        s: next.v === 0 ? prev.s : next.s,
+        v: next.v,
+      }));
+    }
+  }, [hex, hsv.h, hsv.s, hsv.v]);
+
+  const [hexDraft, setHexDraft] = useState(hex);
+  const [hexFocused, setHexFocused] = useState(false);
+
+  useEffect(() => {
+    if (!hexFocused) {
+      setHexDraft(hex);
+    }
+  }, [hex, hexFocused]);
+
   useEffect(() => {
     setView(defaultView);
   }, [defaultView]);
 
-  const hex = value ?? internalHex;
-  const opacity = opacityProp ?? internalOpacity;
-
-  const commit = (nextHex: string, nextOp = opacity) => {
+  const commitHexAndOp = (nextHex: string, nextOp = opacity) => {
     const clean = nextHex.startsWith('#') ? nextHex.toUpperCase() : `#${nextHex.toUpperCase()}`;
-    if (!value) setInternalHex(clean);
+    if (value === undefined) setInternalHex(clean);
     if (opacityProp === undefined) setInternalOpacity(nextOp);
     onChange?.(clean, nextOp);
   };
 
-  const { resetHandlers } = useDoubleClickReset(defaultValue, (def) => commit(def, 100));
+  const commitHsv = (nextHsv: HsvColor, nextOp = opacity) => {
+    setHsv(nextHsv);
+    const [nr, ng, nb] = hsvToRgb(nextHsv.h, nextHsv.s, nextHsv.v);
+    commitHexAndOp(rgbToHex(nr, ng, nb), nextOp);
+  };
+
+  const { resetHandlers } = useDoubleClickReset(defaultValue, (def) => {
+    const [r0, g0, b0] = hexToRgb(def);
+    setHsv(rgbToHsv(r0, g0, b0));
+    commitHexAndOp(def, 100);
+  });
 
   const [r, g, b] = hexToRgb(hex);
-  const hsv = rgbToHsv(r, g, b);
   const [hslH, hslS, hslL] = rgbToHsl(r, g, b);
 
   const svRef = useRef<HTMLDivElement>(null);
@@ -375,8 +424,7 @@ export function ColorPicker({
     if (!rect) return;
     const s = Math.round(clamp(((clientX - rect.left) / rect.width) * 100, 0, 100));
     const v = Math.round(clamp((1 - (clientY - rect.top) / rect.height) * 100, 0, 100));
-    const [nr, ng, nb] = hsvToRgb(hsv.h, s, v);
-    commit(rgbToHex(nr, ng, nb));
+    commitHsv({ h: hsv.h, s, v });
   };
 
   const updateWheel = (clientX: number, clientY: number) => {
@@ -386,12 +434,12 @@ export function ColorPicker({
     const dx = clientX - (rect.left + radius);
     const dy = clientY - (rect.top + radius);
     const dist = Math.min(radius, Math.hypot(dx, dy));
-    // 0 deg at top (12 o'clock), clockwise matching CSS conic-gradient(from 0deg, red, yellow...)
     const angleRad = Math.atan2(dx, -dy);
     const h = Math.round(((angleRad * 180) / Math.PI + 360) % 360);
     const s = Math.round((dist / radius) * 100);
-    const [nr, ng, nb] = hsvToRgb(h, s, Math.max(15, hsv.v));
-    commit(rgbToHex(nr, ng, nb));
+    // Keep existing value unless pure black (v=0) so wheel drag remains visible
+    const v = hsv.v === 0 ? 100 : hsv.v;
+    commitHsv({ h, s, v });
   };
 
   const updateHueOrVal = (clientX: number, mode: 'hue' | 'val') => {
@@ -400,12 +448,10 @@ export function ColorPicker({
     const ratio = clamp((clientX - rect.left) / rect.width, 0, 1);
     if (mode === 'hue') {
       const h = Math.round(ratio * 359);
-      const [nr, ng, nb] = hsvToRgb(h, Math.max(1, hsv.s), Math.max(1, hsv.v));
-      commit(rgbToHex(nr, ng, nb));
+      commitHsv({ h, s: hsv.s, v: hsv.v });
     } else {
       const v = Math.round(ratio * 100);
-      const [nr, ng, nb] = hsvToRgb(hsv.h, hsv.s, v);
-      commit(rgbToHex(nr, ng, nb));
+      commitHsv({ h: hsv.h, s: hsv.s, v });
     }
   };
 
@@ -413,18 +459,28 @@ export function ColorPicker({
     const rect = alphaRef.current?.getBoundingClientRect();
     if (!rect) return;
     const nextOp = Math.round(clamp(((clientX - rect.left) / rect.width) * 100, 0, 100));
-    commit(hex, nextOp);
+    commitHexAndOp(hex, nextOp);
   };
 
   const supportsEyeDropper = typeof window !== 'undefined' && 'EyeDropper' in window;
 
-  // Wheel puck position in %
   const wheelAngleRad = (hsv.h * Math.PI) / 180;
   const wheelRadiusPct = (hsv.s / 100) * 50;
   const wheelPuckX = 50 + Math.sin(wheelAngleRad) * wheelRadiusPct;
   const wheelPuckY = 50 - Math.cos(wheelAngleRad) * wheelRadiusPct;
   const [pureHueR, pureHueG, pureHueB] = hsvToRgb(hsv.h, hsv.s, 100);
   const pureBrightnessEnd = rgbToHex(pureHueR, pureHueG, pureHueB);
+
+  const commitHexDraft = () => {
+    const normalized = normalizeHex(hexDraft);
+    if (normalized) {
+      commitHexAndOp(normalized);
+      setHexDraft(normalized);
+    } else {
+      setHexDraft(hex);
+    }
+    setHexFocused(false);
+  };
 
   return (
     <div {...stylex.props(styles.root)} {...resetHandlers}>
@@ -453,6 +509,7 @@ export function ColorPicker({
         <div {...stylex.props(styles.wheelWrap)}>
           <div
             ref={wheelRef}
+            onDoubleClick={(e) => e.stopPropagation()}
             onPointerDown={(e) => {
               wheelDragRef.current = true;
               e.currentTarget.setPointerCapture(e.pointerId);
@@ -462,6 +519,9 @@ export function ColorPicker({
               if (wheelDragRef.current) updateWheel(e.clientX, e.clientY);
             }}
             onPointerUp={() => {
+              wheelDragRef.current = false;
+            }}
+            onPointerCancel={() => {
               wheelDragRef.current = false;
             }}
             {...stylex.props(styles.wheelSurface)}
@@ -492,15 +552,13 @@ export function ColorPicker({
                 else if (e.key === 'ArrowDown') s = clamp(s - sStep, 0, 100);
                 else return;
                 e.preventDefault();
-                const [nr, ng, nb] = hsvToRgb(h, s, hsv.v);
-                commit(rgbToHex(nr, ng, nb));
+                commitHsv({ h, s, v: hsv.v });
               }}
               {...stylex.props(styles.reticle)}
               style={{ left: `${wheelPuckX}%`, top: `${wheelPuckY}%`, backgroundColor: hex }}
             />
           </div>
 
-          {/* Brightness slider under wheel */}
           <div
             ref={hueRef}
             role="slider"
@@ -509,6 +567,7 @@ export function ColorPicker({
             aria-valuemin={0}
             aria-valuemax={100}
             aria-valuenow={hsv.v}
+            onDoubleClick={(e) => e.stopPropagation()}
             onPointerDown={(e) => {
               hueDragRef.current = true;
               e.currentTarget.setPointerCapture(e.pointerId);
@@ -520,16 +579,17 @@ export function ColorPicker({
             onPointerUp={() => {
               hueDragRef.current = false;
             }}
+            onPointerCancel={() => {
+              hueDragRef.current = false;
+            }}
             onKeyDown={(e) => {
               const step = e.shiftKey ? 1 : 5;
               if (e.key === 'ArrowRight' || e.key === 'ArrowUp') {
                 e.preventDefault();
-                const [nr, ng, nb] = hsvToRgb(hsv.h, hsv.s, clamp(hsv.v + step, 0, 100));
-                commit(rgbToHex(nr, ng, nb));
+                commitHsv({ ...hsv, v: clamp(hsv.v + step, 0, 100) });
               } else if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') {
                 e.preventDefault();
-                const [nr, ng, nb] = hsvToRgb(hsv.h, hsv.s, clamp(hsv.v - step, 0, 100));
-                commit(rgbToHex(nr, ng, nb));
+                commitHsv({ ...hsv, v: clamp(hsv.v - step, 0, 100) });
               }
             }}
             {...stylex.props(styles.sliderTrack)}
@@ -542,6 +602,7 @@ export function ColorPicker({
         <>
           <div
             ref={svRef}
+            onDoubleClick={(e) => e.stopPropagation()}
             onPointerDown={(e) => {
               svDragRef.current = true;
               e.currentTarget.setPointerCapture(e.pointerId);
@@ -551,6 +612,9 @@ export function ColorPicker({
               if (svDragRef.current) updateSv(e.clientX, e.clientY);
             }}
             onPointerUp={() => {
+              svDragRef.current = false;
+            }}
+            onPointerCancel={() => {
               svDragRef.current = false;
             }}
             {...stylex.props(styles.svCanvas)}
@@ -575,8 +639,7 @@ export function ColorPicker({
                 else if (e.key === 'ArrowDown') v = clamp(v - step, 0, 100);
                 else return;
                 e.preventDefault();
-                const [nr, ng, nb] = hsvToRgb(hsv.h, s, v);
-                commit(rgbToHex(nr, ng, nb));
+                commitHsv({ h: hsv.h, s, v });
               }}
               {...stylex.props(styles.reticle)}
               style={{ left: `${hsv.s}%`, top: `${100 - hsv.v}%`, backgroundColor: hex }}
@@ -591,6 +654,7 @@ export function ColorPicker({
             aria-valuemin={0}
             aria-valuemax={360}
             aria-valuenow={hsv.h}
+            onDoubleClick={(e) => e.stopPropagation()}
             onPointerDown={(e) => {
               hueDragRef.current = true;
               e.currentTarget.setPointerCapture(e.pointerId);
@@ -602,16 +666,17 @@ export function ColorPicker({
             onPointerUp={() => {
               hueDragRef.current = false;
             }}
+            onPointerCancel={() => {
+              hueDragRef.current = false;
+            }}
             onKeyDown={(e) => {
               const step = e.shiftKey ? 1 : 6;
               if (e.key === 'ArrowRight' || e.key === 'ArrowUp') {
                 e.preventDefault();
-                const [nr, ng, nb] = hsvToRgb((hsv.h + step) % 360, hsv.s, hsv.v);
-                commit(rgbToHex(nr, ng, nb));
+                commitHsv({ ...hsv, h: (hsv.h + step) % 360 });
               } else if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') {
                 e.preventDefault();
-                const [nr, ng, nb] = hsvToRgb((hsv.h - step + 360) % 360, hsv.s, hsv.v);
-                commit(rgbToHex(nr, ng, nb));
+                commitHsv({ ...hsv, h: (hsv.h - step + 360) % 360 });
               }
             }}
             {...stylex.props(styles.sliderTrack)}
@@ -637,6 +702,7 @@ export function ColorPicker({
         aria-valuemin={0}
         aria-valuemax={100}
         aria-valuenow={opacity}
+        onDoubleClick={(e) => e.stopPropagation()}
         onPointerDown={(e) => {
           alphaDragRef.current = true;
           e.currentTarget.setPointerCapture(e.pointerId);
@@ -648,14 +714,17 @@ export function ColorPicker({
         onPointerUp={() => {
           alphaDragRef.current = false;
         }}
+        onPointerCancel={() => {
+          alphaDragRef.current = false;
+        }}
         onKeyDown={(e) => {
           const step = e.shiftKey ? 1 : 5;
           if (e.key === 'ArrowRight') {
             e.preventDefault();
-            commit(hex, clamp(opacity + step, 0, 100));
+            commitHexAndOp(hex, clamp(opacity + step, 0, 100));
           } else if (e.key === 'ArrowLeft') {
             e.preventDefault();
-            commit(hex, clamp(opacity - step, 0, 100));
+            commitHexAndOp(hex, clamp(opacity - step, 0, 100));
           }
         }}
         {...mergeSx(stylex.props(styles.sliderTrack), 'praxis-checkerboard', {
@@ -665,6 +734,7 @@ export function ColorPicker({
         <div {...stylex.props(styles.sliderPin)} style={{ left: `${opacity}%`, backgroundColor: hex }} />
       </div>
 
+      {/* Model switcher + HEX / Opacity % + EyeDropper */}
       <div {...stylex.props(styles.controlsRow)}>
         <select
           aria-label="Color model"
@@ -680,54 +750,44 @@ export function ColorPicker({
         {model === 'HEX' && (
           <input
             aria-label="Hex value"
-            value={hex}
+            value={hexDraft}
+            onFocus={(e) => {
+              setHexFocused(true);
+              e.currentTarget.select();
+            }}
+            onBlur={commitHexDraft}
             onChange={(e) => {
-              const v = e.target.value.toUpperCase();
-              if (/^#?[0-9A-F]{0,6}$/.test(v)) {
-                commit(v.startsWith('#') ? v : `#${v}`);
+              const raw = e.target.value.toUpperCase();
+              if (/^#?[0-9A-F]{0,6}$/.test(raw)) {
+                setHexDraft(raw);
+                const full = /^#?[0-9A-F]{6}$/.test(raw) ? normalizeHex(raw) : null;
+                if (full) commitHexAndOp(full);
+              }
+            }}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter') {
+                e.preventDefault();
+                commitHexDraft();
+              } else if (e.key === 'Escape') {
+                e.preventDefault();
+                setHexDraft(hex);
+                setHexFocused(false);
+                e.currentTarget.blur();
               }
             }}
             {...stylex.props(styles.valBox)}
           />
         )}
 
-        {model === 'RGB' && (
-          <input
-            aria-label="RGB channels"
-            value={`${r}, ${g}, ${b}`}
-            onChange={(e) => {
-              const parts = e.target.value.split(',').map((n) => Number(n.trim()));
-              if (parts.length === 3 && parts.every((n) => !Number.isNaN(n))) {
-                commit(rgbToHex(parts[0], parts[1], parts[2]));
-              }
-            }}
-            {...stylex.props(styles.valBox)}
-          />
-        )}
-
-        {model === 'HSL' && (
-          <input
-            aria-label="HSL channels"
-            value={`${hslH}, ${hslS}%, ${hslL}%`}
-            onChange={(e) => {
-              const parts = e.target.value.replace(/%/g, '').split(',').map((n) => Number(n.trim()));
-              if (parts.length === 3 && parts.every((n) => !Number.isNaN(n))) {
-                const [nr, ng, nb] = hslToRgb(parts[0], parts[1], parts[2]);
-                commit(rgbToHex(nr, ng, nb));
-              }
-            }}
-            {...stylex.props(styles.valBox)}
-          />
-        )}
-
-        <input
-          type="number"
-          aria-label="Opacity percentage"
+        <ScrubNumberField
+          size="sm"
+          ariaLabel="Color opacity percentage"
+          value={opacity}
+          defaultValue={100}
           min={0}
           max={100}
-          value={opacity}
-          onChange={(e) => commit(hex, clamp(Number(e.target.value) || 0, 0, 100))}
-          {...stylex.props(styles.opacityBox)}
+          unit="%"
+          onChange={(op) => commitHexAndOp(hex, op)}
         />
 
         {supportsEyeDropper && (
@@ -741,7 +801,7 @@ export function ColorPicker({
                   window as unknown as { EyeDropper: new () => { open: () => Promise<{ sRGBHex: string }> } }
                 ).EyeDropper;
                 const result = await new EyeDropperCtor().open();
-                commit(result.sRGBHex.toUpperCase());
+                commitHexAndOp(result.sRGBHex.toUpperCase());
               } catch {
                 // cancelled
               }
@@ -752,6 +812,86 @@ export function ColorPicker({
           </button>
         )}
       </div>
+
+      {/* Atomic ScrubNumberField triplets for RGB or HSL models */}
+      {model === 'RGB' && (
+        <div {...stylex.props(styles.channelTriplet)}>
+          <ScrubNumberField
+            size="sm"
+            axis="R"
+            value={r}
+            defaultValue={0}
+            min={0}
+            max={255}
+            unit=""
+            onChange={(nr) => commitHexAndOp(rgbToHex(nr, g, b))}
+          />
+          <ScrubNumberField
+            size="sm"
+            axis="G"
+            value={g}
+            defaultValue={118}
+            min={0}
+            max={255}
+            unit=""
+            onChange={(ng) => commitHexAndOp(rgbToHex(r, ng, b))}
+          />
+          <ScrubNumberField
+            size="sm"
+            axis="B"
+            value={b}
+            defaultValue={255}
+            min={0}
+            max={255}
+            unit=""
+            onChange={(nb) => commitHexAndOp(rgbToHex(r, g, nb))}
+          />
+        </div>
+      )}
+
+      {model === 'HSL' && (
+        <div {...stylex.props(styles.channelTriplet)}>
+          <ScrubNumberField
+            size="sm"
+            axis="H"
+            value={hslH}
+            defaultValue={212}
+            min={0}
+            max={360}
+            unit="°"
+            onChange={(nh) => {
+              const [nr, ng, nb] = hslToRgb(nh, hslS, hslL);
+              commitHexAndOp(rgbToHex(nr, ng, nb));
+            }}
+          />
+          <ScrubNumberField
+            size="sm"
+            axis="S"
+            value={hslS}
+            defaultValue={100}
+            min={0}
+            max={100}
+            unit="%"
+            onChange={(ns) => {
+              const [nr, ng, nb] = hslToRgb(hslH, ns, hslL);
+              commitHexAndOp(rgbToHex(nr, ng, nb));
+            }}
+          />
+          <ScrubNumberField
+            size="sm"
+            axis="L"
+            value={hslL}
+            defaultValue={50}
+            min={0}
+            max={100}
+            unit="%"
+            onChange={(nl) => {
+              const [nr, ng, nb] = hslToRgb(hslH, hslS, nl);
+              commitHexAndOp(rgbToHex(nr, ng, nb));
+            }}
+          />
+        </div>
+      )}
     </div>
   );
 }
@@ -767,7 +907,7 @@ export interface ColorSwatchTriggerProps {
 /**
  * Summonable Color Wheel Trigger:
  * Clicking the color swatch opens a floating ColorPicker popover (defaulting to Color Wheel)
- * anchored cleanly in the viewport; closes on Escape or outside pointer click.
+ * rendered via portal on document.body; closes on Escape or outside pointer click.
  */
 export function ColorSwatchTrigger({
   value,
@@ -808,8 +948,8 @@ export function ColorSwatchTrigger({
   const toggleOpen = () => {
     if (!open && btnRef.current) {
       const rect = btnRef.current.getBoundingClientRect();
-      const popW = 268;
-      const popH = 340;
+      const popW = 286;
+      const popH = 360;
       const left = Math.min(window.innerWidth - popW - 12, Math.max(12, rect.right - popW));
       const top =
         rect.bottom + popH + 12 < window.innerHeight
@@ -836,15 +976,26 @@ export function ColorSwatchTrigger({
         {...stylex.props(styles.triggerBtn, !showLabel && styles.triggerChipOnly)}
       >
         <span
+          className="praxis-checkerboard"
           style={{
-            width: 15,
-            height: 15,
+            width: 14,
+            height: 14,
             borderRadius: 4,
-            background: value,
+            position: 'relative',
+            overflow: 'hidden',
             border: '1px solid var(--praxis-border-strong)',
             flexShrink: 0,
           }}
-        />
+        >
+          <span
+            style={{
+              position: 'absolute',
+              inset: 0,
+              background: value,
+              opacity: opacity / 100,
+            }}
+          />
+        </span>
         {showLabel && <span>{value.toUpperCase()}</span>}
       </button>
 
