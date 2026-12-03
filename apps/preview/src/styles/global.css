@@ -1,0 +1,33 @@
+@layer reset, astryx-base, astryx-theme, praxis-base;
+
+@import '@astryxdesign/core/reset.css';
+@import '@astryxdesign/core/astryx.css';
+@import '@astryxdesign/theme-neutral/theme.css';
+@import '@praxis/themes/textures.css';
+
+@layer praxis-base {
+  html,
+  body,
+  #root {
+    min-height: 100%;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    background: var(--praxis-surface-canvas, #0b0b0d);
+    color: var(--praxis-text-primary, #f4f4f6);
+    font-family: var(--praxis-font-ui, 'Inter', -apple-system, BlinkMacSystemFont, system-ui, sans-serif);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  * {
+    box-sizing: border-box;
+  }
+
+  pre,
+  code,
+  kbd {
+    font-family: var(--praxis-font-mono, 'JetBrains Mono', ui-monospace, monospace);
+  }
+}
