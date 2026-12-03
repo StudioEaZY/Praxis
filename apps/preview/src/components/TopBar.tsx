@@ -39,17 +39,16 @@ const styles = stylex.create({
     color: praxisVars.textPrimary,
     padding: 0,
   },
-  logoMark: {
-    width: '28px',
-    height: '28px',
+  logoImg: {
+    width: '30px',
+    height: '30px',
     borderRadius: '8px',
-    backgroundColor: praxisVars.accentPrimary,
-    color: praxisVars.accentContrast,
-    display: 'grid',
-    placeItems: 'center',
-    fontWeight: 800,
-    fontSize: '14px',
-    fontFamily: praxisVars.fontMono,
+    objectFit: 'contain',
+    backgroundColor: '#0b0b0e',
+    padding: '2px',
+    borderWidth: '1px',
+    borderStyle: 'solid',
+    borderColor: praxisVars.borderSubtle,
   },
   brandText: {
     display: 'flex',
@@ -198,7 +197,7 @@ export function TopBar({
     <header {...stylex.props(styles.header)}>
       <div {...stylex.props(styles.inner)}>
         <button type="button" onClick={() => onNavigate('home')} {...stylex.props(styles.brand)}>
-          <span {...stylex.props(styles.logoMark)}>Px</span>
+          <img src="/praxis-icon.png" alt="Praxis" width={30} height={30} {...stylex.props(styles.logoImg)} />
           <span {...stylex.props(styles.brandText)}>
             <span {...stylex.props(styles.brandName)}>Praxis</span>
             <span {...stylex.props(styles.brandSub)}>by Epic &amp; Zen Yonder (EaZY)</span>

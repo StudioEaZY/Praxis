@@ -261,7 +261,7 @@ export function DocsPage() {
         {topic === 'core' && (
           <>
             <div {...stylex.props(styles.docHeader)}>
-              <h1 {...stylex.props(styles.h1)}>Core Library (174 Astryx + 6 Praxis New)</h1>
+              <h1 {...stylex.props(styles.h1)}>Core Library (174 Astryx + 11 Praxis New)</h1>
               <p {...stylex.props(styles.sub)}>
                 Every component from <code>@astryxdesign/core</code> is imported and re-exported through{' '}
                 <code>@praxis/core/astryx-all</code> so teams can adopt Praxis progressively.
@@ -290,6 +290,8 @@ export function DocsPage() {
                     </li>
                     <li>
                       <strong>(NEW) Praxis Studio Controls</strong>: <code>RotaryKnob</code>, <code>VectorPad</code>,{' '}
+                      <code>CurveEditor</code> (with Linear/Smooth toggle), <code>GradientPicker</code>,{' '}
+                      <code>ColorPicker</code>, <code>ColorPalette</code>, <code>AnchorGrid</code>,{' '}
                       <code>InspectorPanel</code>, <code>ScrubNumberField</code>, <code>ColorSwatchPicker</code>,{' '}
                       <code>AdaptiveCommandSurface</code>.
                     </li>

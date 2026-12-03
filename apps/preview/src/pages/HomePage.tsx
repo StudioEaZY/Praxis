@@ -161,9 +161,24 @@ export function HomePage({ onNavigate }: HomePageProps) {
     <div {...stylex.props(styles.page)}>
       <section {...stylex.props(styles.heroGrid)}>
         <div {...stylex.props(styles.heroCopy)}>
+          <div
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              alignSelf: 'flex-start',
+              padding: '10px 16px',
+              borderRadius: 14,
+              background: '#09090c',
+              border: '1px solid var(--praxis-border-strong)',
+              boxShadow: '0 8px 24px rgba(0,0,0,0.3)',
+            }}
+          >
+            <img src="/praxis-logo.png" alt="Praxis Design System" style={{ height: 42, width: 'auto', display: 'block' }} />
+          </div>
+
           <span {...stylex.props(styles.eyebrow)}>
             <Sparkles size={13} />
-            <span>Praxis v0.1 · Built on Meta Astryx + StyleX</span>
+            <span>Praxis v0.1 · Astryx + StyleX + Toolcraft Studio Controls</span>
           </span>
 
           <h1 {...stylex.props(styles.h1)}>
@@ -189,7 +204,7 @@ export function HomePage({ onNavigate }: HomePageProps) {
 
           <div {...stylex.props(styles.ctaRow)}>
             <PraxisButton
-              label="Explore 180 Components"
+              label={`Explore ${stats.total} Components`}
               variant="primary"
               icon={<Layers size={14} />}
               shortcut={['mod', 'k']}

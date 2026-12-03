@@ -1,4 +1,5 @@
 import React, { createContext, useContext, useMemo } from 'react';
+import * as stylex from '@stylexjs/stylex';
 import { Theme } from '@astryxdesign/core/theme';
 import {
   praxisThemes,
@@ -6,6 +7,16 @@ import {
   type PraxisPlatform,
   type PraxisPosture,
 } from '@praxis/themes';
+import { praxisStylexThemes } from '@praxis/themes/stylexThemes';
+import { praxisVars } from '@praxis/themes/tokens.stylex';
+import { mergeSx } from '../utils/mergeSx.ts';
+
+const providerBaseStyles = stylex.create({
+  root: {
+    color: praxisVars.textPrimary,
+    fontFamily: praxisVars.fontUi,
+  },
+});
 
 export type PraxisViewportClass = 'compact' | 'medium' | 'expanded';
 
@@ -161,18 +172,19 @@ export function PraxisProvider({
     onTouchCapableChange,
   ]);
 
+  const activeTheme = praxisStylexThemes[platform][colorMode];
+
   const inner = (
     <div
       data-praxis-platform={platform}
       data-praxis-mode={colorMode}
       data-praxis-posture={posture}
       data-praxis-touch={resolvedTouch ? 'true' : 'false'}
-      className={className}
-      style={{
-        color: 'var(--praxis-text-primary)',
-        fontFamily: 'var(--praxis-font-ui, inherit)',
-        ...style,
-      }}
+      {...mergeSx(
+        stylex.props(activeTheme, providerBaseStyles.root),
+        className,
+        style,
+      )}
     >
       {children}
     </div>

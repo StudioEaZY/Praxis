@@ -313,6 +313,96 @@ const PRAXIS_NEW_COMPONENTS: PraxisComponentRecord[] = [
       composedOf: ['PraxisKbd', 'PraxisButton', 'ChatLayout'],
     },
   },
+  {
+    name: 'CurveEditor',
+    importPath: '@praxis/core',
+    praxisImportPath: '@praxis/core',
+    category: 'Praxis Studio & Tactile',
+    status: 'new',
+    summary:
+      'Toolcraft-grade RGB/Single tone curve editor with Smooth (monotone Hermite) vs Linear toggle, presets, and full keyboard nudging.',
+    behavioralNotes: {
+      desktop: 'Precision crosshair curve canvas, Shift 0.2× fine point drag, Arrow/Delete keyboard editing.',
+      mobile: 'Larger touch handles, tap-to-insert points, quick Linear/Smooth pill toggle.',
+      web: 'Supports RGB + R/G/B ghost curves and accessible SVG slider roles.',
+    },
+    relationships: {
+      morphsTo: ['PraxisSlider', 'VectorPad'],
+      usedIn: ['InspectorPanel'],
+    },
+  },
+  {
+    name: 'GradientPicker',
+    importPath: '@praxis/core',
+    praxisImportPath: '@praxis/core',
+    category: 'Praxis Studio & Tactile',
+    status: 'new',
+    summary:
+      'Toolcraft-grade Linear/Radial/Conic gradient builder with angle control, checkerboard track, draggable stop pins, and editable stop rows.',
+    behavioralNotes: {
+      desktop: 'Compact stop rows with Position %, #HEX, Opacity %, and keyboard Arrow/Delete pins.',
+      mobile: 'Touch-friendly gradient bar & expandable stop inspector.',
+      web: 'Real-time CSS gradient preview with click-to-insert stops.',
+    },
+    relationships: {
+      composedOf: ['ColorPicker', 'ScrubNumberField'],
+      usedIn: ['InspectorPanel'],
+    },
+  },
+  {
+    name: 'ColorPicker',
+    importPath: '@praxis/core',
+    praxisImportPath: '@praxis/core',
+    category: 'Praxis Studio & Tactile',
+    status: 'new',
+    summary:
+      'Toolcraft-grade 2D Saturation×Brightness canvas, rainbow Hue & Alpha sliders, HEX/RGB/HSL model switcher, EyeDropper, and 2×-click reset.',
+    behavioralNotes: {
+      desktop: 'Keyboard-navigable SV reticle, numeric HEX/RGB/HSL switching, EyeDropper API.',
+      mobile: 'Touch-captured SV surface and oversized hue/alpha pins.',
+      web: 'Full WCAG accessible slider roles with checkerboard alpha preview.',
+    },
+    relationships: {
+      morphsTo: ['ColorPalette', 'ColorSwatchPicker'],
+      usedIn: ['GradientPicker', 'InspectorPanel'],
+    },
+  },
+  {
+    name: 'ColorPalette',
+    importPath: '@praxis/core',
+    praxisImportPath: '@praxis/core',
+    category: 'Praxis Studio & Tactile',
+    status: 'new',
+    summary:
+      '5×5 studio hue bank paired with a vertical stepped lightness/tone ramp slider (Toolcraft PaletteControl & Image 2).',
+    behavioralNotes: {
+      desktop: '26px circular swatches with high-contrast active ring & vertical tone ramp.',
+      mobile: '32px+ touch swatches and finger-friendly tone scrubber.',
+      web: 'Keyboard ArrowUp/Down tone stepping + live hex readout.',
+    },
+    relationships: {
+      morphsTo: ['ColorPicker', 'ColorSwatchPicker'],
+      usedIn: ['InspectorPanel'],
+    },
+  },
+  {
+    name: 'AnchorGrid',
+    importPath: '@praxis/core',
+    praxisImportPath: '@praxis/core',
+    category: 'Praxis Studio & Tactile',
+    status: 'new',
+    summary:
+      '3×3 transform origin and alignment grid modeled on Toolcraft AnchorGridControl with arrow-key radiogroup navigation.',
+    behavioralNotes: {
+      desktop: 'Compact 96px alignment matrix with accent origin dot.',
+      mobile: '126px expanded touch matrix (34px cells).',
+      web: 'Full keyboard radiogroup navigation.',
+    },
+    relationships: {
+      morphsTo: ['VectorPad', 'ScrubNumberField'],
+      usedIn: ['InspectorPanel'],
+    },
+  },
 ];
 
 const astryxRecords: PraxisComponentRecord[] = ASTRYX_COMPONENT_CATALOG.map((entry) => {

@@ -34,6 +34,27 @@ export {
   type AdaptiveCommandSurfaceProps,
   type CommandEffect,
 } from './components/AdaptiveCommandSurface.tsx';
+export {
+  CurveEditor,
+  DEFAULT_CURVES_VALUE,
+  type CurveChannel,
+  type CurveEditorProps,
+  type CurveInterpolation,
+  type CurvePoint,
+  type CurvesValue,
+} from './components/CurveEditor.tsx';
+export {
+  GradientPicker,
+  DEFAULT_GRADIENT_VALUE,
+  buildGradientCss,
+  type GradientPickerProps,
+  type GradientStop,
+  type GradientType,
+  type GradientValue,
+} from './components/GradientPicker.tsx';
+export { ColorPicker, type ColorModel, type ColorPickerProps } from './components/ColorPicker.tsx';
+export { ColorPalette, type ColorPaletteProps } from './components/ColorPalette.tsx';
+export { AnchorGrid, type AnchorGridProps, type AnchorPoint } from './components/AnchorGrid.tsx';
 
 // Component registry & 174+ Astryx catalog
 export {

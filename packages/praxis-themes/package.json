@@ -8,6 +8,7 @@
   "exports": {
     ".": "./src/index.ts",
     "./tokens.stylex": "./src/tokens.stylex.ts",
+    "./stylexThemes": "./src/stylexThemes.ts",
     "./textures.css": "./src/textures.css"
   },
   "scripts": {

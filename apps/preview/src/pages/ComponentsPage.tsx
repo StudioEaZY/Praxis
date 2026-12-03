@@ -4,7 +4,12 @@ import { Check, Copy, Search, Sparkles } from 'lucide-react';
 import * as AstryxCore from '@praxis/core';
 import {
   AdaptiveCommandSurface,
+  AnchorGrid,
+  ColorPalette,
+  ColorPicker,
   ColorSwatchPicker,
+  CurveEditor,
+  GradientPicker,
   InspectorPanel,
   PRAXIS_COMPONENT_REGISTRY,
   PraxisAdaptiveDialog,
@@ -18,6 +23,7 @@ import {
   VectorPad,
   getComponentStats,
   usePraxisBehavior,
+  type AnchorPoint,
   type PraxisComponentRecord,
   type PraxisReadinessStatus,
   type VectorValue,
@@ -229,12 +235,17 @@ function StatusPill({ status }: { status: PraxisReadinessStatus }) {
 }
 
 function ComponentLiveDemo({ record }: { record: PraxisComponentRecord }) {
-  const [sliderVal, setSliderVal] = useState(65);
-  const [rangeVal, setRangeVal] = useState<[number, number]>([20, 80]);
+  const [sliderVal, setSliderVal] = useState(75);
+  const [thresholdVal, setThresholdVal] = useState(70);
+  const [rangeVal, setRangeVal] = useState<[number, number]>([25, 50]);
+  const [bandPassVal, setBandPassVal] = useState<[number, number]>([20, 80]);
+  const [bipolarVal, setBipolarVal] = useState(0);
   const [knobVal, setKnobVal] = useState(55);
   const [vecVal, setVecVal] = useState<VectorValue>({ x: 0.2, y: -0.25 });
   const [numVal, setNumVal] = useState(12);
   const [colorVal, setColorVal] = useState('#0076FF');
+  const [paletteVal, setPaletteVal] = useState('#DF9D38');
+  const [anchorVal, setAnchorVal] = useState<AnchorPoint>('center');
   const [switchVal, setSwitchVal] = useState(true);
   const [segVal, setSegVal] = useState('color');
   const [dialogOpen, setDialogOpen] = useState(false);
@@ -251,14 +262,52 @@ function ComponentLiveDemo({ record }: { record: PraxisComponentRecord }) {
     case 'Slider':
       return (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-          <PraxisSlider label="Roughness" value={sliderVal} defaultValue={65} onChange={setSliderVal} />
+          <PraxisSlider label="Opacity (Continuous)" value={sliderVal} defaultValue={75} onChange={setSliderVal} />
+          <PraxisSlider label="Threshold (Discrete)" variant="discrete" ticks={11} step={10} value={thresholdVal} defaultValue={70} onChange={setThresholdVal} />
+          <PraxisSlider label="Input range (Dual)" value={rangeVal} defaultValue={[25, 50]} onChange={setRangeVal} />
+          <PraxisSlider label="Band pass (Discrete Dual)" variant="discrete" ticks={11} step={10} value={bandPassVal} defaultValue={[20, 80]} onChange={setBandPassVal} />
           <PraxisSlider
-            label="Band pass"
-            value={rangeVal}
-            defaultValue={[20, 80]}
-            ticks={9}
-            onChange={setRangeVal}
+            label="Letter spacing (Bipolar)"
+            min={-50}
+            max={50}
+            baseValue={0}
+            bipolar
+            unit="px"
+            value={bipolarVal}
+            defaultValue={0}
+            formatValue={(v) => (v === 0 ? 'Normal' : `${Number(v) > 0 ? '+' : ''}${v}px`)}
+            onChange={setBipolarVal}
           />
+        </div>
+      );
+    case 'CurveEditor':
+      return (
+        <div style={{ maxWidth: 320, marginInline: 'auto' }}>
+          <CurveEditor />
+        </div>
+      );
+    case 'GradientPicker':
+      return (
+        <div style={{ maxWidth: 340, marginInline: 'auto' }}>
+          <GradientPicker />
+        </div>
+      );
+    case 'ColorPicker':
+      return (
+        <div style={{ maxWidth: 320, marginInline: 'auto' }}>
+          <ColorPicker value={colorVal} onChange={(hex) => setColorVal(hex)} />
+        </div>
+      );
+    case 'ColorPalette':
+      return (
+        <div style={{ maxWidth: 320, marginInline: 'auto' }}>
+          <ColorPalette value={paletteVal} onChange={setPaletteVal} />
+        </div>
+      );
+    case 'AnchorGrid':
+      return (
+        <div style={{ display: 'flex', justifyContent: 'center' }}>
+          <AnchorGrid value={anchorVal} onChange={setAnchorVal} />
         </div>
       );
     case 'RotaryKnob':
@@ -449,7 +498,7 @@ export function ComponentsPage() {
             <input
               type="search"
               value={query}
-              placeholder="Search 180 components..."
+              placeholder={`Search ${stats.total} components...`}
               onChange={(e) => setQuery(e.target.value)}
               {...stylex.props(styles.searchInput)}
             />

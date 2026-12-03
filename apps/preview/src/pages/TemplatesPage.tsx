@@ -3,7 +3,14 @@ import * as stylex from '@stylexjs/stylex';
 import { Box, Layers, Sliders, Play, Sparkles, Plus, Minus } from 'lucide-react';
 import {
   AdaptiveCommandSurface,
+  AnchorGrid,
+  ColorPalette,
+  ColorPicker,
   ColorSwatchPicker,
+  CurveEditor,
+  DEFAULT_CURVES_VALUE,
+  DEFAULT_GRADIENT_VALUE,
+  GradientPicker,
   InspectorPanel,
   PraxisAdaptiveDialog,
   PraxisButton,
@@ -15,6 +22,10 @@ import {
   VectorPad,
   mergeSx,
   usePraxisBehavior,
+  type AnchorPoint,
+  type CurveInterpolation,
+  type CurvesValue,
+  type GradientValue,
   type VectorValue,
 } from '@praxis/core';
 import { praxisVars } from '@praxis/themes/tokens.stylex';
@@ -97,11 +108,16 @@ export function TemplatesPage() {
 
   // Generative Controls state
   const [vec, setVec] = useState<VectorValue>({ x: 0, y: 0 });
+  const [gradient, setGradient] = useState<GradientValue>(DEFAULT_GRADIENT_VALUE);
+  const [curves, setCurves] = useState<CurvesValue>(DEFAULT_CURVES_VALUE);
+  const [curveInterp, setCurveInterp] = useState<CurveInterpolation>('smooth');
+  const [paletteHex, setPaletteHex] = useState('#DF9D38');
+  const [anchor, setAnchor] = useState<AnchorPoint>('center');
   const [opacity, setOpacity] = useState(75);
   const [threshold, setThreshold] = useState(70);
   const [inputRange, setInputRange] = useState<[number, number]>([25, 50]);
   const [bandPass, setBandPass] = useState<[number, number]>([20, 80]);
-  const [letterSpacing, setLetterSpacing] = useState(50);
+  const [letterSpacing, setLetterSpacing] = useState(0);
   const [knobGrain, setKnobGrain] = useState(62);
   const [waveProgress, setWaveProgress] = useState(48);
   const [orbScale, setOrbScale] = useState(1);
@@ -281,6 +297,100 @@ export function TemplatesPage() {
 
         {template === 'generative-controls' && (
           <div {...stylex.props(styles.genGrid)}>
+            {/* Gradient Picker (Toolcraft + Image 2) */}
+            <InspectorPanel
+              title="Gradient"
+              pattern="noise"
+              onReset={() => setGradient(DEFAULT_GRADIENT_VALUE)}
+            >
+              <GradientPicker value={gradient} onChange={setGradient} />
+            </InspectorPanel>
+
+            {/* Vector Pad + Anchor Grid (Toolcraft + Image 2) */}
+            <InspectorPanel
+              title="Vector & Anchor"
+              pattern="dots"
+              onReset={() => {
+                setVec({ x: 0, y: 0 });
+                setAnchor('center');
+              }}
+            >
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+                <VectorPad value={vec} onChange={setVec} />
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
+                  <span style={{ fontSize: 12, color: 'var(--praxis-text-secondary)' }}>Origin Anchor</span>
+                  <AnchorGrid value={anchor} onChange={setAnchor} />
+                </div>
+              </div>
+            </InspectorPanel>
+
+            {/* Curves Editor with Smooth / Linear toggle (Toolcraft + Image 2) */}
+            <InspectorPanel
+              title="Curves"
+              subtitle={curveInterp}
+              pattern="noise"
+              onReset={() => {
+                setCurves(DEFAULT_CURVES_VALUE);
+                setCurveInterp('smooth');
+              }}
+            >
+              <CurveEditor
+                value={curves}
+                interpolation={curveInterp}
+                onChange={setCurves}
+                onInterpolationChange={setCurveInterp}
+              />
+            </InspectorPanel>
+
+            {/* Studio Sliders Pack — all 5 Toolcraft variants */}
+            <InspectorPanel
+              title="Sliders"
+              pattern="noise"
+              onReset={() => {
+                setOpacity(75);
+                setThreshold(70);
+                setInputRange([25, 50]);
+                setBandPass([20, 80]);
+                setLetterSpacing(0);
+              }}
+            >
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+                <PraxisSlider label="Opacity" value={opacity} defaultValue={75} onChange={setOpacity} />
+                <PraxisSlider label="Threshold" variant="discrete" ticks={11} step={10} value={threshold} defaultValue={70} onChange={setThreshold} />
+                <PraxisSlider label="Input range" value={inputRange} defaultValue={[25, 50]} onChange={setInputRange} />
+                <PraxisSlider label="Band pass" variant="discrete" ticks={11} step={10} value={bandPass} defaultValue={[20, 80]} onChange={setBandPass} />
+                <PraxisSlider
+                  label="Letter spacing"
+                  min={-50}
+                  max={50}
+                  baseValue={0}
+                  bipolar
+                  unit="px"
+                  value={letterSpacing}
+                  defaultValue={0}
+                  formatValue={(v) => (v === 0 ? 'Normal' : `${Number(v) > 0 ? '+' : ''}${v}px`)}
+                  onChange={setLetterSpacing}
+                />
+              </div>
+            </InspectorPanel>
+
+            {/* Color Palette + Full Color Picker (Toolcraft + Image 2) */}
+            <InspectorPanel
+              title="Color Palette"
+              pattern="noise"
+              onReset={() => setPaletteHex('#DF9D38')}
+            >
+              <ColorPalette value={paletteHex} onChange={setPaletteHex} />
+            </InspectorPanel>
+
+            <InspectorPanel
+              title="Color Picker"
+              pattern="noise"
+              onReset={() => setMatColor('#0076FF')}
+            >
+              <ColorPicker value={matColor} onChange={(hex) => setMatColor(hex)} />
+            </InspectorPanel>
+
             {/* Tactile Mobile Card (Image 1) */}
             <InspectorPanel
               title="Orbital Tactile Pad"
@@ -371,43 +481,6 @@ export function TemplatesPage() {
                   />
                   <RotaryKnob label="Dial" value={knobGrain} defaultValue={62} size={56} onChange={setKnobGrain} />
                 </div>
-              </div>
-            </InspectorPanel>
-
-            {/* Vector Pad + Color (Image 2) */}
-            <InspectorPanel
-              title="Vector"
-              pattern="dots"
-              onReset={() => setVec({ x: 0, y: 0 })}
-            >
-              <VectorPad value={vec} onChange={setVec} />
-            </InspectorPanel>
-
-            {/* Studio Sliders Pack (Image 2) */}
-            <InspectorPanel
-              title="Sliders"
-              pattern="noise"
-              onReset={() => {
-                setOpacity(75);
-                setThreshold(70);
-                setInputRange([25, 50]);
-                setBandPass([20, 80]);
-                setLetterSpacing(50);
-              }}
-            >
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-                <PraxisSlider label="Opacity" value={opacity} defaultValue={75} onChange={setOpacity} />
-                <PraxisSlider label="Threshold" value={threshold} defaultValue={70} ticks={9} onChange={setThreshold} />
-                <PraxisSlider label="Input range" value={inputRange} defaultValue={[25, 50]} onChange={setInputRange} />
-                <PraxisSlider label="Band pass" value={bandPass} defaultValue={[20, 80]} onChange={setBandPass} />
-                <PraxisSlider
-                  label="Letter spacing"
-                  value={letterSpacing}
-                  defaultValue={50}
-                  bipolar
-                  formatValue={(v) => (v === 50 ? 'Normal' : `${Number(v) - 50}px`)}
-                  onChange={setLetterSpacing}
-                />
               </div>
             </InspectorPanel>
           </div>

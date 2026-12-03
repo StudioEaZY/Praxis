@@ -1,4 +1,4 @@
-import React, { useCallback, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import * as stylex from '@stylexjs/stylex';
 import { praxisVars } from '@praxis/themes/tokens.stylex';
 import { usePraxisBehavior } from '../behavior/usePraxisBehavior.ts';
@@ -8,7 +8,7 @@ const styles = stylex.create({
   root: {
     display: 'flex',
     flexDirection: 'column',
-    gap: '6px',
+    gap: '5px',
     width: '100%',
     userSelect: 'none',
     touchAction: 'none',
@@ -18,6 +18,7 @@ const styles = stylex.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     gap: '8px',
+    minHeight: '20px',
   },
   label: {
     fontSize: '12px',
@@ -27,11 +28,40 @@ const styles = stylex.create({
     alignItems: 'center',
     gap: '6px',
   },
-  readout: {
+  readoutBtn: {
+    borderWidth: '1px',
+    borderStyle: 'solid',
+    borderColor: 'transparent',
+    borderRadius: '4px',
+    backgroundColor: 'transparent',
+    paddingInline: '5px',
+    paddingBlock: '1px',
     fontSize: '12px',
     fontFamily: praxisVars.fontMono,
+    fontVariantNumeric: 'tabular-nums',
     color: praxisVars.textPrimary,
     fontWeight: 500,
+    cursor: 'text',
+    ':hover': {
+      borderColor: praxisVars.borderSubtle,
+      backgroundColor: praxisVars.surfaceInset,
+    },
+  },
+  readoutInput: {
+    width: '74px',
+    borderWidth: '1px',
+    borderStyle: 'solid',
+    borderColor: praxisVars.accentPrimary,
+    borderRadius: '4px',
+    backgroundColor: praxisVars.surfaceInset,
+    color: praxisVars.textPrimary,
+    fontFamily: praxisVars.fontMono,
+    fontVariantNumeric: 'tabular-nums',
+    fontSize: '12px',
+    paddingInline: '5px',
+    paddingBlock: '1px',
+    textAlign: 'right',
+    outline: 'none',
   },
   resetBadge: {
     fontSize: '10px',
@@ -58,7 +88,7 @@ const styles = stylex.create({
     position: 'relative',
     display: 'flex',
     alignItems: 'center',
-    height: '26px',
+    height: '24px',
     cursor: 'ew-resize',
   },
   trackWrapTouch: {
@@ -84,25 +114,27 @@ const styles = stylex.create({
     width: '10px',
     height: '16px',
     borderRadius: '3px',
-    backgroundColor: '#ffffff',
+    backgroundColor: '#f8fafc',
     borderWidth: '1px',
     borderStyle: 'solid',
-    borderColor: 'rgba(0,0,0,0.28)',
-    boxShadow: '0 1px 4px rgba(0,0,0,0.35)',
+    borderColor: 'rgba(0,0,0,0.35)',
+    boxShadow: '0 1px 4px rgba(0,0,0,0.45)',
     transform: 'translate(-50%, -50%)',
-    pointerEvents: 'none',
-    transitionProperty: 'transform, box-shadow',
-    transitionDuration: '120ms',
+    cursor: 'grab',
+    outline: 'none',
+    ':focus-visible': {
+      boxShadow: '0 0 0 3px rgba(59, 130, 246, 0.55)',
+    },
   },
   thumbMobile: {
     width: '18px',
     height: '32px',
     borderRadius: '9999px',
     backgroundColor: '#ffffff',
-    boxShadow: '0 2px 8px rgba(0,0,0,0.22)',
+    boxShadow: '0 2px 8px rgba(0,0,0,0.28)',
   },
   thumbReset: {
-    boxShadow: '0 0 0 4px rgba(59, 130, 246, 0.35)',
+    boxShadow: '0 0 0 4px rgba(59, 130, 246, 0.45)',
   },
   tickRow: {
     position: 'absolute',
@@ -118,6 +150,9 @@ const styles = stylex.create({
     height: '7px',
     backgroundColor: praxisVars.borderStrong,
   },
+  tickActive: {
+    backgroundColor: praxisVars.textPrimary,
+  },
 });
 
 export interface PraxisSliderProps {
@@ -127,19 +162,24 @@ export interface PraxisSliderProps {
   min?: number;
   max?: number;
   step?: number;
+  /** Toolcraft-style discrete tick count (`variant="discrete"` also enables ticks automatically) */
   ticks?: number;
+  variant?: 'continuous' | 'discrete';
   bipolar?: boolean;
+  baseValue?: number;
+  unit?: string;
   waveTrack?: boolean;
+  showFill?: boolean;
   formatValue?: (val: number | [number, number]) => string;
   onChange: (val: any) => void;
 }
 
 /**
- * Behavioral Slider (Astryx Slider evolution):
- * - Single thumb or dual-thumb range `[min, max]`
- * - Double-click / Double-tap / Alt+Click resets to `defaultValue`
- * - Hold `Shift` during pointer drag for 10× fine precision scrubbing
- * - Renders expressive sinusoidal wave track (Image 1) on Mobile, tick-marked studio rail on Web/Desktop
+ * Toolcraft-grade Behavioral Slider:
+ * - Supports continuous, discrete (tick markers), dual-handle range, bipolar centered, & Mobile sinusoidal wave
+ * - Inline click-to-edit numeric readout with ArrowUp/Down stepping & tabular-nums
+ * - Full keyboard navigation on thumbs (Arrow, Shift+Arrow fine, Home/End, Delete/Backspace reset)
+ * - Double-click / Double-tap / Alt+Click resets to defaultValue; Shift+Drag enables 10× fine scrub
  */
 export function PraxisSlider({
   label,
@@ -149,8 +189,12 @@ export function PraxisSlider({
   max = 100,
   step = 1,
   ticks = 0,
+  variant = 'continuous',
   bipolar = false,
+  baseValue,
+  unit = '%',
   waveTrack,
+  showFill = true,
   formatValue,
   onChange,
 }: PraxisSliderProps) {
@@ -158,12 +202,22 @@ export function PraxisSlider({
   const trackRef = useRef<HTMLDivElement>(null);
   const [activeThumb, setActiveThumb] = useState<0 | 1 | null>(null);
   const [shiftFine, setShiftFine] = useState(false);
+  const [editing, setEditing] = useState(false);
+  const [draft, setDraft] = useState('');
 
   const isRange = Array.isArray(value);
-  const fallbackDefault = defaultValue ?? (isRange ? [25, 75] : Math.round((min + max) / 2));
-  const useWave = waveTrack ?? (platform === 'mobile' && !isRange);
+  const fallbackDefault =
+    defaultValue ?? (isRange ? [25, 75] : typeof baseValue === 'number' ? baseValue : Math.round((min + max) / 2));
+  const useWave = waveTrack ?? (platform === 'mobile' && !isRange && variant !== 'discrete');
+  const effectiveTicks = ticks > 1 ? ticks : variant === 'discrete' ? Math.min(13, Math.max(3, Math.round((max - min) / step) + 1)) : 0;
 
-  const { justReset, resetHandlers } = useDoubleClickReset(fallbackDefault, onChange);
+  const { justReset, triggerReset, resetHandlers } = useDoubleClickReset(fallbackDefault, onChange);
+
+  useEffect(() => {
+    if (!editing && !isRange) {
+      setDraft(String(value));
+    }
+  }, [value, editing, isRange]);
 
   const clampAndStep = useCallback(
     (raw: number, fine: boolean) => {
@@ -175,11 +229,9 @@ export function PraxisSlider({
     [max, min, step],
   );
 
-  const valueToPct = (v: number) => ((v - min) / Math.max(1, max - min)) * 100;
+  const valueToPct = (v: number) => ((v - min) / Math.max(1e-6, max - min)) * 100;
 
-  const dragOriginRef = useRef<{ clientX: number; startVal: number | [number, number]; thumb: 0 | 1 } | null>(
-    null,
-  );
+  const dragOriginRef = useRef<{ clientX: number; startVal: number | [number, number]; thumb: 0 | 1 } | null>(null);
 
   const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
     if (!trackRef.current) return;
@@ -235,22 +287,67 @@ export function PraxisSlider({
       try {
         e.currentTarget.releasePointerCapture(e.pointerId);
       } catch {
-        // ignore if already released
+        // ignore
       }
     }
+  };
+
+  const handleThumbKeyDown = (thumbIdx: 0 | 1) => (e: React.KeyboardEvent) => {
+    if (e.key === 'Delete' || e.key === 'Backspace') {
+      e.preventDefault();
+      triggerReset();
+      return;
+    }
+    const deltaBase = e.shiftKey ? step / 10 : step;
+    let delta = 0;
+    if (e.key === 'ArrowRight' || e.key === 'ArrowUp') delta = deltaBase;
+    else if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') delta = -deltaBase;
+    else if (e.key === 'PageUp') delta = step * 10;
+    else if (e.key === 'PageDown') delta = -step * 10;
+    else if (e.key === 'Home') delta = -Infinity;
+    else if (e.key === 'End') delta = Infinity;
+    else return;
+
+    e.preventDefault();
+    if (isRange) {
+      const [v0, v1] = value;
+      if (thumbIdx === 0) {
+        const next0 = delta === -Infinity ? min : delta === Infinity ? v1 : Math.min(v1, clampAndStep(v0 + delta, e.shiftKey));
+        onChange([next0, v1]);
+      } else {
+        const next1 = delta === -Infinity ? v0 : delta === Infinity ? max : Math.max(v0, clampAndStep(v1 + delta, e.shiftKey));
+        onChange([v0, next1]);
+      }
+    } else {
+      const next = delta === -Infinity ? min : delta === Infinity ? max : clampAndStep(value + delta, e.shiftKey);
+      onChange(next);
+    }
+  };
+
+  const commitDraft = () => {
+    if (!isRange) {
+      const parsed = Number(draft.replace(/[^0-9.-]/g, ''));
+      if (!Number.isNaN(parsed)) {
+        onChange(clampAndStep(parsed, false));
+      }
+    }
+    setEditing(false);
   };
 
   const displayText = formatValue
     ? formatValue(value)
     : isRange
-      ? `${value[0]}% – ${value[1]}%`
-      : `${value}%`;
+      ? `${value[0]}${unit} – ${value[1]}${unit}`
+      : `${value}${unit}`;
 
+  const centerVal = typeof baseValue === 'number' ? baseValue : (min + max) / 2;
+  const centerPct = valueToPct(centerVal);
   const pct0 = isRange ? valueToPct(value[0]) : valueToPct(value);
   const pct1 = isRange ? valueToPct(value[1]) : pct0;
-  const fillLeft = isRange ? pct0 : bipolar ? Math.min(50, pct0) : 0;
-  const fillWidth = isRange ? pct1 - pct0 : bipolar ? Math.abs(pct0 - 50) : pct0;
+  const fillLeft = isRange ? pct0 : bipolar ? Math.min(centerPct, pct0) : 0;
+  const fillWidth = isRange ? pct1 - pct0 : bipolar ? Math.abs(pct0 - centerPct) : pct0;
 
+  const waveId = `wave-clip-${label.replace(/[^a-zA-Z0-9_-]/g, '-')}`;
   const wavePath =
     'M 0 12 Q 8 2 16 12 T 32 12 T 48 12 T 64 12 T 80 12 T 96 12 T 112 12 T 128 12 T 144 12 T 160 12 T 176 12 T 192 12 T 208 12 T 224 12 T 240 12';
 
@@ -262,16 +359,51 @@ export function PraxisSlider({
           {justReset && <span {...stylex.props(styles.resetBadge)}>Reset</span>}
           {activeThumb !== null && shiftFine && <span {...stylex.props(styles.fineBadge)}>0.1× Fine</span>}
         </span>
-        <span {...stylex.props(styles.readout)}>{displayText}</span>
+
+        {editing && !isRange ? (
+          <input
+            autoFocus
+            aria-label={`${label} numeric value`}
+            value={draft}
+            onChange={(e) => setDraft(e.target.value)}
+            onBlur={commitDraft}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter') commitDraft();
+              else if (e.key === 'Escape') setEditing(false);
+              else if (e.key === 'ArrowUp') {
+                e.preventDefault();
+                const next = clampAndStep(value + (e.shiftKey ? step / 10 : step), e.shiftKey);
+                onChange(next);
+                setDraft(String(next));
+              } else if (e.key === 'ArrowDown') {
+                e.preventDefault();
+                const next = clampAndStep(value - (e.shiftKey ? step / 10 : step), e.shiftKey);
+                onChange(next);
+                setDraft(String(next));
+              }
+            }}
+            {...stylex.props(styles.readoutInput)}
+          />
+        ) : (
+          <button
+            type="button"
+            disabled={isRange}
+            onClick={(e) => {
+              if (!isRange && !e.altKey) {
+                setDraft(String(value));
+                setEditing(true);
+              }
+            }}
+            title={isRange ? displayText : 'Click to type exact value'}
+            {...stylex.props(styles.readoutBtn)}
+          >
+            {displayText}
+          </button>
+        )}
       </div>
 
       <div
         ref={trackRef}
-        role="slider"
-        aria-label={label}
-        aria-valuemin={min}
-        aria-valuemax={max}
-        aria-valuenow={isRange ? value[0] : value}
         onPointerDown={handlePointerDown}
         onPointerMove={handlePointerMove}
         onPointerUp={handlePointerUp}
@@ -289,56 +421,66 @@ export function PraxisSlider({
                 strokeLinecap="round"
               />
               <defs>
-                <clipPath id={`wave-clip-${label.replace(/\s+/g, '-')}`}>
+                <clipPath id={waveId}>
                   <rect x="0" y="0" width={`${pct0}%`} height="24" />
                 </clipPath>
               </defs>
               <path
                 d={wavePath}
                 fill="none"
-                stroke="var(--praxis-text-secondary)"
+                stroke="var(--praxis-accent-primary)"
                 strokeWidth="3.4"
                 strokeLinecap="round"
-                clipPath={`url(#wave-clip-${label.replace(/\s+/g, '-')})`}
+                clipPath={`url(#${waveId})`}
               />
             </svg>
             <div
-              {...stylex.props(
-                styles.thumb,
-                styles.thumbMobile,
-                justReset && styles.thumbReset,
-              )}
+              role="slider"
+              tabIndex={0}
+              aria-label={label}
+              aria-valuemin={min}
+              aria-valuemax={max}
+              aria-valuenow={isRange ? value[0] : value}
+              onKeyDown={handleThumbKeyDown(0)}
+              {...stylex.props(styles.thumb, styles.thumbMobile, justReset && styles.thumbReset)}
               style={{ left: `${pct0}%` }}
             />
           </div>
         ) : (
           <div {...stylex.props(styles.trackRail)}>
-            {ticks > 1 && (
+            {effectiveTicks > 1 && (
               <div {...stylex.props(styles.tickRow)}>
-                {Array.from({ length: ticks }).map((_, idx) => (
-                  <span key={idx} {...stylex.props(styles.tick)} />
-                ))}
+                {Array.from({ length: effectiveTicks }).map((_, idx) => {
+                  const tickPct = (idx / (effectiveTicks - 1)) * 100;
+                  const inFill = tickPct >= fillLeft && tickPct <= fillLeft + fillWidth;
+                  return <span key={idx} {...stylex.props(styles.tick, inFill && styles.tickActive)} />;
+                })}
               </div>
             )}
+            {showFill && (
+              <div {...stylex.props(styles.trackFill)} style={{ left: `${fillLeft}%`, width: `${fillWidth}%` }} />
+            )}
             <div
-              {...stylex.props(styles.trackFill)}
-              style={{ left: `${fillLeft}%`, width: `${fillWidth}%` }}
-            />
-            <div
-              {...stylex.props(
-                styles.thumb,
-                touchCapable && styles.thumbMobile,
-                justReset && styles.thumbReset,
-              )}
+              role="slider"
+              tabIndex={0}
+              aria-label={isRange ? `${label} minimum` : label}
+              aria-valuemin={min}
+              aria-valuemax={isRange ? value[1] : max}
+              aria-valuenow={isRange ? value[0] : value}
+              onKeyDown={handleThumbKeyDown(0)}
+              {...stylex.props(styles.thumb, touchCapable && styles.thumbMobile, justReset && styles.thumbReset)}
               style={{ left: `${pct0}%` }}
             />
             {isRange && (
               <div
-                {...stylex.props(
-                  styles.thumb,
-                  touchCapable && styles.thumbMobile,
-                  justReset && styles.thumbReset,
-                )}
+                role="slider"
+                tabIndex={0}
+                aria-label={`${label} maximum`}
+                aria-valuemin={value[0]}
+                aria-valuemax={max}
+                aria-valuenow={value[1]}
+                onKeyDown={handleThumbKeyDown(1)}
+                {...stylex.props(styles.thumb, touchCapable && styles.thumbMobile, justReset && styles.thumbReset)}
                 style={{ left: `${pct1}%` }}
               />
             )}

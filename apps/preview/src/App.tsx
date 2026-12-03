@@ -37,6 +37,11 @@ export function App() {
     return () => window.removeEventListener('hashchange', onHashChange);
   }, []);
 
+  useEffect(() => {
+    document.documentElement.setAttribute('data-praxis-platform', platform);
+    document.documentElement.setAttribute('data-praxis-mode', colorMode);
+  }, [platform, colorMode]);
+
   const navigate = (next: PreviewRoute) => {
     setRoute(next);
     window.location.hash = next;

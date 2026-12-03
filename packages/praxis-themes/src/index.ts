@@ -2,6 +2,15 @@ export { praxisDesktopTheme } from './desktop.ts';
 export { praxisMobileTheme } from './mobile.ts';
 export { praxisWebTheme } from './web.ts';
 export { praxisVars } from './tokens.stylex.ts';
+export {
+  desktopLightStylex,
+  desktopDarkStylex,
+  mobileLightStylex,
+  mobileDarkStylex,
+  webLightStylex,
+  webDarkStylex,
+  praxisStylexThemes,
+} from './stylexThemes.ts';
 
 import { praxisDesktopTheme } from './desktop.ts';
 import { praxisMobileTheme } from './mobile.ts';
