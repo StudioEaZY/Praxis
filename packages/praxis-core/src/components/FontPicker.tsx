@@ -1,7 +1,8 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import * as stylex from '@stylexjs/stylex';
 import { praxisVars } from '@praxis/themes/tokens.stylex';
 import { ColorSwatchTrigger } from './ColorPicker.tsx';
+import { PraxisSelect } from './PraxisSelect.tsx';
 import { ScrubNumberField } from './ScrubNumberField.tsx';
 
 export type FontTextCase = 'original' | 'uppercase' | 'lowercase' | 'capitalize';
@@ -42,8 +43,9 @@ const styles = stylex.create({
   },
   row2: {
     display: 'grid',
-    gridTemplateColumns: '1.35fr 0.85fr',
+    gridTemplateColumns: '1.25fr 0.95fr',
     gap: '8px',
+    alignItems: 'end',
   },
   fieldCol: {
     display: 'flex',
@@ -56,41 +58,54 @@ const styles = stylex.create({
     fontWeight: 500,
     color: praxisVars.textMuted,
   },
-  select: {
-    height: '26px',
-    borderRadius: praxisVars.radiusInner,
-    borderWidth: '1px',
-    borderStyle: 'solid',
-    borderColor: praxisVars.borderSubtle,
-    backgroundColor: praxisVars.surfaceInset,
-    color: praxisVars.textPrimary,
-    fontSize: '12px',
-    paddingInline: '8px',
-    outline: 'none',
-    width: '100%',
-  },
-  colorBar: {
+  /* Seamless Toolcraft InputGroup for [Swatch + #HEX | Opacity %] */
+  colorGroup: {
     display: 'flex',
     alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: '8px',
-    padding: '4px 6px',
+    height: '26px',
     borderRadius: praxisVars.radiusInner,
     backgroundColor: praxisVars.surfaceInset,
     borderWidth: '1px',
     borderStyle: 'solid',
     borderColor: praxisVars.borderSubtle,
+    overflow: 'hidden',
+    minWidth: 0,
+  },
+  hexPart: {
+    display: 'flex',
+    alignItems: 'center',
+    gap: '5px',
+    flex: 1,
+    minWidth: 0,
+    paddingInline: '3px 6px',
+  },
+  hexInput: {
+    width: '100%',
+    minWidth: 0,
+    borderWidth: 0,
+    backgroundColor: 'transparent',
+    color: praxisVars.textPrimary,
+    fontFamily: praxisVars.fontMono,
+    fontSize: '11.5px',
+    outline: 'none',
+  },
+  groupDivider: {
+    width: '1px',
+    height: '16px',
+    backgroundColor: praxisVars.borderSubtle,
+    flexShrink: 0,
   },
   preview: {
-    padding: '12px 14px',
+    padding: '10px 12px',
     borderRadius: praxisVars.radiusControl,
     backgroundColor: praxisVars.surfaceInset,
     borderWidth: '1px',
     borderStyle: 'solid',
     borderColor: praxisVars.borderSubtle,
-    minHeight: '54px',
+    minHeight: '48px',
     display: 'flex',
     alignItems: 'center',
+    overflow: 'hidden',
   },
 });
 
@@ -101,9 +116,10 @@ export interface FontPickerProps {
 }
 
 /**
- * (NEW) Praxis FontPicker (modeled on Toolcraft FontPickerControl):
- * Family, Weight, atomic ScrubNumberField Size (px), Case transform,
- * summonable Color Wheel + Opacity %, and live specimen preview.
+ * (NEW) Praxis FontPicker (modeled cleanly on Toolcraft FontPickerControl):
+ * - Single-line PraxisSelect dropdowns for Typeface, Weight & Case (no cramped text wrapping)
+ * - Atomic ScrubNumberField for Size (px) & embedded Opacity %
+ * - Seamless ColorSwatchTrigger + #HEX input bar & live specimen preview
  */
 export function FontPicker({
   value,
@@ -113,10 +129,33 @@ export function FontPicker({
   const [internal, setInternal] = useState<FontPickerValue>(DEFAULT_FONT_PICKER_VALUE);
   const current = value ?? internal;
 
+  const [hexDraft, setHexDraft] = useState(current.color);
+  const [hexFocused, setHexFocused] = useState(false);
+
+  useEffect(() => {
+    if (!hexFocused) setHexDraft(current.color);
+  }, [current.color, hexFocused]);
+
   const update = (patch: Partial<FontPickerValue>) => {
     const next = { ...current, ...patch };
     if (!value) setInternal(next);
     onChange?.(next);
+  };
+
+  const commitHex = () => {
+    const clean = hexDraft.replace(/^#/, '').trim().toUpperCase();
+    if (/^[0-9A-F]{3}$/.test(clean)) {
+      const full = `#${clean.split('').map((c) => c + c).join('')}`;
+      update({ color: full });
+      setHexDraft(full);
+    } else if (/^[0-9A-F]{6}$/.test(clean)) {
+      const full = `#${clean}`;
+      update({ color: full });
+      setHexDraft(full);
+    } else {
+      setHexDraft(current.color);
+    }
+    setHexFocused(false);
   };
 
   const fontStack = STUDIO_FONTS.find((f) => f.label === current.family)?.stack ?? current.family;
@@ -127,33 +166,35 @@ export function FontPicker({
       <div {...stylex.props(styles.row2)}>
         <div {...stylex.props(styles.fieldCol)}>
           <span {...stylex.props(styles.label)}>Typeface</span>
-          <select
-            aria-label="Font family"
+          <PraxisSelect
+            size="sm"
+            fullWidth
+            ariaLabel="Font family"
             value={current.family}
-            onChange={(e) => update({ family: e.target.value })}
-            {...stylex.props(styles.select)}
-          >
-            {STUDIO_FONTS.map((f) => (
-              <option key={f.label} value={f.label}>
-                {f.label}
-              </option>
-            ))}
-          </select>
+            onChange={(family) => update({ family })}
+            options={STUDIO_FONTS.map((f) => ({
+              value: f.label,
+              label: f.label,
+              previewStyle: { fontFamily: f.stack },
+            }))}
+          />
         </div>
 
         <div {...stylex.props(styles.fieldCol)}>
           <span {...stylex.props(styles.label)}>Weight</span>
-          <select
-            aria-label="Font weight"
+          <PraxisSelect
+            size="sm"
+            fullWidth
+            ariaLabel="Font weight"
             value={current.weight}
-            onChange={(e) => update({ weight: e.target.value })}
-            {...stylex.props(styles.select)}
-          >
-            <option value="400">Regular 400</option>
-            <option value="500">Medium 500</option>
-            <option value="600">Semibold 600</option>
-            <option value="700">Bold 700</option>
-          </select>
+            onChange={(weight) => update({ weight })}
+            options={[
+              { value: '400', label: 'Regular' },
+              { value: '500', label: 'Medium' },
+              { value: '600', label: 'Semibold' },
+              { value: '700', label: 'Bold' },
+            ]}
+          />
         </div>
       </div>
 
@@ -162,6 +203,7 @@ export function FontPicker({
           <span {...stylex.props(styles.label)}>Size</span>
           <ScrubNumberField
             size="sm"
+            fullWidth
             ariaLabel="Font size"
             value={current.size}
             defaultValue={24}
@@ -174,37 +216,79 @@ export function FontPicker({
 
         <div {...stylex.props(styles.fieldCol)}>
           <span {...stylex.props(styles.label)}>Case</span>
-          <select
-            aria-label="Text case"
+          <PraxisSelect<FontTextCase>
+            size="sm"
+            fullWidth
+            ariaLabel="Text case"
             value={current.textCase}
-            onChange={(e) => update({ textCase: e.target.value as FontTextCase })}
-            {...stylex.props(styles.select)}
-          >
-            <option value="original">Original</option>
-            <option value="uppercase">UPPER</option>
-            <option value="lowercase">lower</option>
-            <option value="capitalize">Title Case</option>
-          </select>
+            onChange={(textCase) => update({ textCase })}
+            options={[
+              { value: 'original', label: 'Original' },
+              { value: 'uppercase', label: 'UPPER' },
+              { value: 'lowercase', label: 'lower' },
+              { value: 'capitalize', label: 'Title Case' },
+            ]}
+          />
         </div>
       </div>
 
-      <div {...stylex.props(styles.colorBar)}>
-        <ColorSwatchTrigger
-          value={current.color}
-          opacity={current.opacity}
-          ariaLabel="Pick text color"
-          onChange={(hex, op) => update({ color: hex, opacity: op ?? current.opacity })}
-        />
-        <ScrubNumberField
-          size="sm"
-          ariaLabel="Font opacity"
-          value={current.opacity}
-          defaultValue={100}
-          min={0}
-          max={100}
-          unit="%"
-          onChange={(opacity) => update({ opacity })}
-        />
+      <div {...stylex.props(styles.fieldCol)}>
+        <span {...stylex.props(styles.label)}>Color &amp; Opacity</span>
+        <div {...stylex.props(styles.colorGroup)}>
+          <div {...stylex.props(styles.hexPart)}>
+            <ColorSwatchTrigger
+              value={current.color}
+              opacity={current.opacity}
+              showLabel={false}
+              ariaLabel="Pick text color"
+              onChange={(hex, op) => update({ color: hex, opacity: op ?? current.opacity })}
+            />
+            <input
+              type="text"
+              size={1}
+              aria-label="Font color hex"
+              value={hexDraft}
+              onFocus={(e) => {
+                setHexFocused(true);
+                e.currentTarget.select();
+              }}
+              onBlur={commitHex}
+              onChange={(e) => {
+                const v = e.target.value.toUpperCase();
+                if (/^#?[0-9A-F]{0,6}$/.test(v)) {
+                  setHexDraft(v);
+                  if (/^#?[0-9A-F]{6}$/.test(v)) {
+                    update({ color: v.startsWith('#') ? v : `#${v}` });
+                  }
+                }
+              }}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter') {
+                  e.preventDefault();
+                  commitHex();
+                } else if (e.key === 'Escape') {
+                  e.preventDefault();
+                  setHexDraft(current.color);
+                  setHexFocused(false);
+                  e.currentTarget.blur();
+                }
+              }}
+              {...stylex.props(styles.hexInput)}
+            />
+          </div>
+          <span {...stylex.props(styles.groupDivider)} />
+          <ScrubNumberField
+            size="sm"
+            variant="embedded"
+            ariaLabel="Font opacity"
+            value={current.opacity}
+            defaultValue={100}
+            min={0}
+            max={100}
+            unit="%"
+            onChange={(opacity) => update({ opacity })}
+          />
+        </div>
       </div>
 
       <div {...stylex.props(styles.preview)}>
@@ -212,11 +296,14 @@ export function FontPicker({
           style={{
             fontFamily: fontStack,
             fontWeight: Number(current.weight),
-            fontSize: Math.min(34, current.size),
-            lineHeight: 1.2,
+            fontSize: Math.min(28, current.size),
+            lineHeight: 1.25,
             textTransform: cssTransform,
             color: current.color,
             opacity: current.opacity / 100,
+            whiteSpace: 'nowrap',
+            overflow: 'hidden',
+            textOverflow: 'ellipsis',
           }}
         >
           {sampleText}

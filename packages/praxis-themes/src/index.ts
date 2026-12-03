@@ -41,13 +41,13 @@ export const PLATFORM_PROFILES: Record<PraxisPlatform, PlatformProfileMeta> = {
   desktop: {
     id: 'desktop',
     label: 'Desktop',
-    tagline: 'Windows Fluent 2 × Apple Liquid Glass (WWDC25) studio precision',
-    designLanguage: 'Fluent 2 × Liquid Glass (WWDC25)',
-    controlHeightPx: 28,
-    touchTargetMinPx: 28,
+    tagline: 'Windows Fluent 2 desktop ergonomics & flat tactile precision',
+    designLanguage: 'Windows Fluent 2 (Desktop)',
+    controlHeightPx: 32,
+    touchTargetMinPx: 32,
     defaultDensity: 'compact',
     inputHighlights: [
-      'Frosted translucent Liquid Glass chrome + specular top rims',
+      'Flat Fluent 2 buttons (4px radius, 14px padding) & rectangular switches',
       'Circular Fluent/macOS slider handles + Shift 10× fine scrub',
       'Double-click or Alt+Click to reset controls',
       'Docked Script Editor + Copilot & multi-touch desktop screen support',

@@ -38,12 +38,19 @@ const styles = stylex.create({
   },
   primary: {
     backgroundColor: praxisVars.buttonPrimaryBg,
-    backgroundImage: 'linear-gradient(180deg, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0) 100%)',
     color: praxisVars.buttonPrimaryText,
     boxShadow: praxisVars.specularHighlight,
     ':hover': {
       backgroundColor: praxisVars.buttonPrimaryHover,
     },
+  },
+  desktopFlatPrimary: {
+    boxShadow: 'none',
+    fontSize: '13px',
+    fontWeight: 600,
+    paddingInline: '14px',
+    height: '32px',
+    borderRadius: praxisVars.radiusControl,
   },
   secondary: {
     backgroundColor: praxisVars.buttonSecondaryBg,
@@ -55,6 +62,15 @@ const styles = stylex.create({
       borderColor: praxisVars.borderStrong,
     },
   },
+  desktopFlatSecondary: {
+    boxShadow: 'none',
+    fontSize: '13px',
+    fontWeight: 600,
+    paddingInline: '14px',
+    height: '32px',
+    borderRadius: praxisVars.radiusControl,
+    borderBottomColor: praxisVars.borderStrong,
+  },
   ghost: {
     backgroundColor: 'transparent',
     color: praxisVars.textSecondary,
@@ -65,8 +81,10 @@ const styles = stylex.create({
     },
   },
   desktopSize: {
-    fontSize: '12px',
-    paddingInline: '10px',
+    fontSize: '13px',
+    fontWeight: 600,
+    paddingInline: '14px',
+    height: '32px',
   },
   mobileExpressive: {
     borderRadius: praxisVars.radiusPill,
@@ -143,6 +161,8 @@ export function PraxisButton({
           variant === 'secondary' && styles.secondary,
           variant === 'ghost' && styles.ghost,
           isDesktop && styles.desktopSize,
+          isDesktop && variant === 'primary' && styles.desktopFlatPrimary,
+          isDesktop && variant === 'secondary' && styles.desktopFlatSecondary,
           isMobile && styles.mobileExpressive,
           isDisabled && styles.disabled,
         ),

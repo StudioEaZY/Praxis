@@ -4,6 +4,7 @@ import { Minus, Plus } from 'lucide-react';
 import { praxisVars } from '@praxis/themes/tokens.stylex';
 import { mergeSx } from '../utils/mergeSx.ts';
 import { ColorSwatchTrigger } from './ColorPicker.tsx';
+import { PraxisSelect } from './PraxisSelect.tsx';
 import { ScrubNumberField } from './ScrubNumberField.tsx';
 
 export type GradientType = 'linear' | 'radial' | 'conic';
@@ -345,22 +346,25 @@ export function GradientPicker({ value, onChange }: GradientPickerProps) {
       <div {...stylex.props(styles.topRow)}>
         <div {...stylex.props(styles.fieldCol)}>
           <span {...stylex.props(styles.fieldLabel)}>Gradient</span>
-          <select
-            aria-label="Gradient type"
+          <PraxisSelect<GradientType>
+            size="sm"
+            fullWidth
+            ariaLabel="Gradient type"
             value={grad.type}
-            onChange={(e) => update({ ...grad, type: e.target.value as GradientType })}
-            {...stylex.props(styles.select)}
-          >
-            <option value="linear">Linear</option>
-            <option value="radial">Radial</option>
-            <option value="conic">Conic</option>
-          </select>
+            onChange={(nextType) => update({ ...grad, type: nextType })}
+            options={[
+              { value: 'linear', label: 'Linear' },
+              { value: 'radial', label: 'Radial' },
+              { value: 'conic', label: 'Conic' },
+            ]}
+          />
         </div>
 
         <div {...stylex.props(styles.fieldCol)}>
           <span {...stylex.props(styles.fieldLabel)}>Angle</span>
           <ScrubNumberField
             size="sm"
+            fullWidth
             ariaLabel="Gradient angle"
             disabled={grad.type === 'radial'}
             value={grad.angle}
@@ -494,6 +498,7 @@ export function GradientPicker({ value, onChange }: GradientPickerProps) {
           >
             <ScrubNumberField
               size="sm"
+              fullWidth
               ariaLabel={`Stop ${idx + 1} position`}
               value={stop.position}
               defaultValue={idx === 0 ? 0 : idx === grad.stops.length - 1 ? 100 : 50}

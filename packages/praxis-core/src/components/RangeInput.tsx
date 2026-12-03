@@ -8,7 +8,7 @@ const styles = stylex.create({
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'space-between',
-    gap: '12px',
+    gap: '10px',
     width: '100%',
   },
   fullStack: {
@@ -27,10 +27,12 @@ const styles = stylex.create({
     display: 'grid',
     gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
     gap: '6px',
+    width: '100%',
   },
   compactPair: {
-    width: '56%',
-    minWidth: '150px',
+    width: 'auto',
+    minWidth: '164px',
+    flex: '0 1 62%',
   },
 });
 
@@ -85,6 +87,7 @@ export function RangeInput({
         step={step}
         unit={unit}
         size="sm"
+        fullWidth
         onChange={(nextStart) => commit([Math.min(nextStart, pair[1]), pair[1]])}
       />
       <ScrubNumberField
@@ -96,6 +99,7 @@ export function RangeInput({
         step={step}
         unit={unit}
         size="sm"
+        fullWidth
         onChange={(nextEnd) => commit([pair[0], Math.max(nextEnd, pair[0])])}
       />
     </div>

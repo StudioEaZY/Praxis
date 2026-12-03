@@ -6,6 +6,7 @@ import {
   AdaptiveCommandSurface,
   AnchorGrid,
   ChannelMixer,
+  ColorHarmonyPad,
   ColorPalette,
   ColorPicker,
   ColorSwatchPicker,
@@ -20,6 +21,7 @@ import {
   PraxisButton,
   PraxisKbd,
   PraxisSegmented,
+  PraxisSelect,
   PraxisSlider,
   PraxisSwitch,
   RangeInput,
@@ -365,6 +367,7 @@ const PANEL_CONTROLLABLE = new Set([
   'RangeInput',
   'FontPicker',
   'FileDrop',
+  'ColorHarmonyPad',
   'ScrubNumberField',
   'NumberInput',
   'RotaryKnob',
@@ -396,6 +399,7 @@ function ComponentLiveDemo({
   const [rangePair, setRangePair] = useState<[number, number]>([24, 180]);
   const [switchVal, setSwitchVal] = useState(true);
   const [segVal, setSegVal] = useState('color');
+  const [selectVal, setSelectVal] = useState('linear');
   const [dialogOpen, setDialogOpen] = useState(false);
 
   const maybeWrap = (node: React.ReactNode, width = 320, onReset?: () => void) => {
@@ -599,6 +603,26 @@ function ComponentLiveDemo({
 
     case 'FileDrop':
       return maybeWrap(<FileDrop />, 330);
+
+    case 'ColorHarmonyPad':
+      return maybeWrap(<ColorHarmonyPad />, 320);
+
+    case 'Select':
+      return (
+        <div style={{ display: 'flex', justifyContent: 'center', gap: 10 }}>
+          <PraxisSelect
+            ariaLabel="Blend mode"
+            value={selectVal}
+            onChange={setSelectVal}
+            options={[
+              { value: 'linear', label: 'LinearDodge' },
+              { value: 'screen', label: 'Screen' },
+              { value: 'overlay', label: 'Overlay' },
+              { value: 'multiply', label: 'Multiply' },
+            ]}
+          />
+        </div>
+      );
 
     case 'RotaryKnob':
       return maybeWrap(
@@ -867,26 +891,14 @@ export function ComponentsPage() {
             ))}
           </div>
 
-          <select
-            aria-label="Filter by category"
+          <PraxisSelect
+            size="sm"
+            fullWidth
+            ariaLabel="Filter by category"
             value={categoryFilter}
-            onChange={(e) => setCategoryFilter(e.target.value)}
-            style={{
-              height: 30,
-              borderRadius: 'var(--praxis-radius-control)',
-              border: '1px solid var(--praxis-border-subtle)',
-              background: 'var(--praxis-surface-inset)',
-              color: 'var(--praxis-text-primary)',
-              fontSize: 12,
-              paddingInline: 8,
-            }}
-          >
-            {categories.map((cat) => (
-              <option key={cat} value={cat}>
-                {cat}
-              </option>
-            ))}
-          </select>
+            onChange={setCategoryFilter}
+            options={categories.map((cat) => ({ value: cat, label: cat }))}
+          />
 
           <div {...stylex.props(styles.listScroll)}>
             {filtered.map((item) => {
@@ -1080,6 +1092,20 @@ export function ComponentsPage() {
                         {item.name === 'FileDrop' && (
                           <div style={{ padding: '12px', borderRadius: 8, border: '1px dashed var(--praxis-border-strong)', background: 'var(--praxis-surface-inset)', fontSize: 11, textAlign: 'center', color: 'var(--praxis-text-secondary)' }}>
                             Drop texture / image
+                          </div>
+                        )}
+                        {item.name === 'ColorHarmonyPad' && (
+                          <div className="praxis-micro-grid" style={{ height: 82, borderRadius: 12, background: 'var(--praxis-surface-inset)', border: '1px solid var(--praxis-border-subtle)', position: 'relative' }}>
+                            <span style={{ position: 'absolute', left: '65%', top: '55%', width: 24, height: 24, borderRadius: 99, background: '#f472b6', border: '2px solid #fff', transform: 'translate(-50%,-50%)' }} />
+                            <span style={{ position: 'absolute', left: '52%', top: '34%', width: 14, height: 14, borderRadius: 99, background: '#a78bfa', border: '2px solid #fff', transform: 'translate(-50%,-50%)' }} />
+                            <span style={{ position: 'absolute', left: '70%', top: '28%', width: 12, height: 12, borderRadius: 99, background: '#fb7185', border: '2px solid #fff', transform: 'translate(-50%,-50%)' }} />
+                          </div>
+                        )}
+                        {item.name === 'Select' && (
+                          <div style={{ display: 'flex', justifyContent: 'center' }}>
+                            <div style={{ padding: '5px 10px', borderRadius: 6, border: '1px solid var(--praxis-border-strong)', background: 'var(--praxis-surface-inset)', fontSize: 11.5 }}>
+                              Linear ▾
+                            </div>
                           </div>
                         )}
                         {(item.name === 'ScrubNumberField' || item.name === 'NumberInput') && (

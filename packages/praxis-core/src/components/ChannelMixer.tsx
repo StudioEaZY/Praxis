@@ -132,6 +132,7 @@ export function ChannelMixer({ value, onChange }: ChannelMixerProps) {
           baseValue={baseDefaults.r}
           defaultValue={baseDefaults.r}
           unit="%"
+          trackGradient="linear-gradient(to right, #00d4ff 0%, rgba(128, 128, 138, 0.35) 50%, #ff3b30 100%)"
           value={current.r}
           onChange={(r) => updateChannel({ r })}
         />
@@ -144,6 +145,7 @@ export function ChannelMixer({ value, onChange }: ChannelMixerProps) {
           baseValue={baseDefaults.g}
           defaultValue={baseDefaults.g}
           unit="%"
+          trackGradient="linear-gradient(to right, #ff2d92 0%, rgba(128, 128, 138, 0.35) 50%, #30d158 100%)"
           value={current.g}
           onChange={(g) => updateChannel({ g })}
         />
@@ -156,6 +158,7 @@ export function ChannelMixer({ value, onChange }: ChannelMixerProps) {
           baseValue={baseDefaults.b}
           defaultValue={baseDefaults.b}
           unit="%"
+          trackGradient="linear-gradient(to right, #ffd60a 0%, rgba(128, 128, 138, 0.35) 50%, #0a84ff 100%)"
           value={current.b}
           onChange={(b) => updateChannel({ b })}
         />

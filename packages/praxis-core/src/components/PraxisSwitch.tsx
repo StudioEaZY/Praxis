@@ -27,9 +27,9 @@ const styles = stylex.create({
     cursor: 'pointer',
   },
   trackDesktop: {
-    width: '34px',
+    width: '36px',
     height: '18px',
-    borderRadius: praxisVars.radiusPill,
+    borderRadius: '4px',
   },
   trackMobile: {
     width: '52px',
@@ -58,6 +58,9 @@ const styles = stylex.create({
   thumbDesktop: {
     width: '12px',
     height: '12px',
+    borderRadius: '2px',
+    left: '2px',
+    boxShadow: 'none',
   },
   thumbMobileOff: {
     left: '6px',
@@ -96,7 +99,7 @@ export function PraxisSwitch({ label, checked, onChange }: PraxisSwitchProps) {
   const isMobile = platform === 'mobile' || touchCapable;
   const isDesktop = platform === 'desktop' && !touchCapable;
 
-  const translateX = isDesktop ? (checked ? 16 : 0) : isMobile ? (checked ? 20 : 0) : checked ? 16 : 0;
+  const translateX = isDesktop ? (checked ? 18 : 0) : isMobile ? (checked ? 20 : 0) : checked ? 16 : 0;
 
   return (
     <label {...stylex.props(styles.row)}>

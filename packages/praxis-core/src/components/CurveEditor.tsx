@@ -191,20 +191,28 @@ export interface CurveEditorProps {
   value?: CurvesValue;
   interpolation?: CurveInterpolation;
   variant?: 'rgb' | 'single';
+  showChannelTint?: boolean;
   onChange?: (next: CurvesValue) => void;
   onInterpolationChange?: (mode: CurveInterpolation) => void;
 }
 
+const DIAGONAL_TINTS: Record<Exclude<CurveChannel, 'RGB'>, { primary: string; opposite: string }> = {
+  R: { primary: '#ff3b30', opposite: '#00d4ff' },
+  G: { primary: '#30d158', opposite: '#ff2d92' },
+  B: { primary: '#0a84ff', opposite: '#ffd60a' },
+};
+
 /**
  * (NEW) Praxis CurveEditor (Toolcraft CurvesControl UX + Linear/Smooth toggle):
  * - Smooth monotone Hermite spline vs Linear polyline toggle
- * - RGB + R/G/B channel tabs with background channel previews
+ * - RGB + R/G/B channel tabs with toggleable diagonal linear-opposite color tint (`\` red->cyan, green->magenta, blue->yellow)
  * - Click curve to insert point, drag with Shift fine mode, double-click or Delete to remove point
  */
 export function CurveEditor({
   value,
   interpolation: controlledInterp,
   variant = 'rgb',
+  showChannelTint = true,
   onChange,
   onInterpolationChange,
 }: CurveEditorProps) {
@@ -212,6 +220,7 @@ export function CurveEditor({
   const [internalVal, setInternalVal] = useState<CurvesValue>(DEFAULT_CURVES_VALUE);
   const [internalInterp, setInternalInterp] = useState<CurveInterpolation>('smooth');
   const [channel, setChannel] = useState<CurveChannel>('RGB');
+  const [tintEnabled, setTintEnabled] = useState(showChannelTint);
   const [selectedIndex, setSelectedIndex] = useState<number | null>(1);
   const [draggingIdx, setDraggingIdx] = useState<number | null>(null);
   const svgRef = useRef<SVGSVGElement>(null);
@@ -290,18 +299,32 @@ export function CurveEditor({
           <span style={{ fontSize: 12, fontWeight: 600 }}>Tone Curve</span>
         )}
 
-        <div role="group" aria-label="Curve interpolation" {...stylex.props(styles.tabGroup)}>
-          {(['smooth', 'linear'] as const).map((mode) => (
+        <div style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+          {variant === 'rgb' && channel !== 'RGB' && showChannelTint && (
             <button
-              key={mode}
               type="button"
-              aria-pressed={interp === mode}
-              onClick={() => setInterp(mode)}
-              {...stylex.props(styles.tabBtn, interp === mode && styles.tabBtnActive)}
+              aria-pressed={tintEnabled}
+              onClick={() => setTintEnabled((t) => !t)}
+              title="Toggle diagonal channel/opposite color backdrop"
+              {...stylex.props(styles.presetBtn)}
+              style={tintEnabled ? { borderColor: CHANNEL_COLORS[channel], color: CHANNEL_COLORS[channel] } : { opacity: 0.6 }}
             >
-              {mode === 'smooth' ? 'Smooth' : 'Linear'}
+              Tint
             </button>
-          ))}
+          )}
+          <div role="group" aria-label="Curve interpolation" {...stylex.props(styles.tabGroup)}>
+            {(['smooth', 'linear'] as const).map((mode) => (
+              <button
+                key={mode}
+                type="button"
+                aria-pressed={interp === mode}
+                onClick={() => setInterp(mode)}
+                {...stylex.props(styles.tabBtn, interp === mode && styles.tabBtnActive)}
+              >
+                {mode === 'smooth' ? 'Smooth' : 'Linear'}
+              </button>
+            ))}
+          </div>
         </div>
       </div>
 
@@ -326,6 +349,31 @@ export function CurveEditor({
           onPointerUp={() => setDraggingIdx(null)}
           onPointerCancel={() => setDraggingIdx(null)}
         >
+          {/* Toggleable diagonal `\` R/G/B vs Cyan/Magenta/Yellow showcase */}
+          {showChannelTint && tintEnabled && channel !== 'RGB' && (
+            <>
+              <defs>
+                <linearGradient
+                  id={`praxis-curve-tint-${channel}`}
+                  x1="0%"
+                  y1="0%"
+                  x2="100%"
+                  y2="100%"
+                >
+                  <stop offset="0%" stopColor={DIAGONAL_TINTS[channel].primary} stopOpacity="0.22" />
+                  <stop offset="50%" stopColor={DIAGONAL_TINTS[channel].primary} stopOpacity="0" />
+                  <stop offset="100%" stopColor={DIAGONAL_TINTS[channel].opposite} stopOpacity="0.22" />
+                </linearGradient>
+              </defs>
+              <rect
+                x={INSET}
+                y={INSET}
+                width={SIZE}
+                height={SIZE}
+                fill={`url(#praxis-curve-tint-${channel})`}
+              />
+            </>
+          )}
           {/* 4x4 grid + diagonal identity */}
           {[0.25, 0.5, 0.75].map((stop) => {
             const pos = INSET + stop * SIZE;

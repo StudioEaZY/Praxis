@@ -15,11 +15,11 @@
   --praxis-text-primary: #11141a;
   --praxis-text-secondary: #475162;
   --praxis-text-muted: #6b7588;
-  --praxis-accent-primary: #0067c0;
-  --praxis-accent-soft: rgba(0, 103, 192, 0.13);
+  --praxis-accent-primary: #0f6cbd;
+  --praxis-accent-soft: rgba(15, 108, 189, 0.13);
   --praxis-accent-contrast: #ffffff;
-  --praxis-control-height: 28px;
-  --praxis-radius-control: 6px;
+  --praxis-control-height: 32px;
+  --praxis-radius-control: 4px;
   --praxis-radius-panel: 10px;
   --praxis-dot-color: rgba(15, 23, 42, 0.18);
   --praxis-grid-minor: rgba(15, 23, 42, 0.08);
@@ -40,11 +40,11 @@
   --praxis-text-primary: #f0f3f8;
   --praxis-text-secondary: #9ea8b8;
   --praxis-text-muted: #6f7889;
-  --praxis-accent-primary: #3898ff;
-  --praxis-accent-soft: rgba(56, 152, 255, 0.18);
+  --praxis-accent-primary: #479ef5;
+  --praxis-accent-soft: rgba(71, 158, 245, 0.18);
   --praxis-accent-contrast: #ffffff;
-  --praxis-control-height: 28px;
-  --praxis-radius-control: 6px;
+  --praxis-control-height: 32px;
+  --praxis-radius-control: 4px;
   --praxis-radius-panel: 10px;
   --praxis-dot-color: rgba(255, 255, 255, 0.16);
   --praxis-grid-minor: rgba(255, 255, 255, 0.06);
@@ -203,6 +203,24 @@
     linear-gradient(to right, var(--praxis-grid-minor, rgba(255, 255, 255, 0.06)) 1px, transparent 1px),
     linear-gradient(to bottom, var(--praxis-grid-minor, rgba(255, 255, 255, 0.06)) 1px, transparent 1px);
   background-size: 96px 96px, 96px 96px, 24px 24px, 24px 24px;
+}
+
+/* Very fine 6px micro coordinate grid for orbital color harmony canvas */
+.praxis-micro-grid {
+  background-image:
+    linear-gradient(to right, var(--praxis-grid-minor, rgba(128, 134, 148, 0.14)) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--praxis-grid-minor, rgba(128, 134, 148, 0.14)) 1px, transparent 1px);
+  background-size: 6px 6px;
+}
+
+/* Hide scrollbars while preserving touch/wheel horizontal scroll */
+.praxis-no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.praxis-no-scrollbar::-webkit-scrollbar {
+  display: none;
 }
 
 /* High-contrast alpha & material preview checkerboard */

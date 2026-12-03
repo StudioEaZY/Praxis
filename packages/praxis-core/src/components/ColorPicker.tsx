@@ -7,6 +7,7 @@ import { praxisVars } from '@praxis/themes/tokens.stylex';
 import { useDoubleClickReset } from '../behavior/useDoubleClickReset.ts';
 import { usePraxisBehavior } from '../behavior/usePraxisBehavior.ts';
 import { mergeSx } from '../utils/mergeSx.ts';
+import { PraxisSelect } from './PraxisSelect.tsx';
 import { ScrubNumberField } from './ScrubNumberField.tsx';
 
 export type ColorModel = 'HEX' | 'RGB' | 'HSL';
@@ -218,6 +219,26 @@ const styles = stylex.create({
     cursor: 'ew-resize',
     touchAction: 'none',
     width: '100%',
+  },
+  sliderGroup: {
+    display: 'flex',
+    flexDirection: 'column',
+    gap: '4px',
+    width: '100%',
+  },
+  sliderMeta: {
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    fontSize: '10.5px',
+    fontFamily: praxisVars.fontMono,
+    color: praxisVars.textMuted,
+  },
+  alphaOverlay: {
+    position: 'absolute',
+    inset: 0,
+    borderRadius: 'inherit',
+    pointerEvents: 'none',
   },
   sliderPin: {
     position: 'absolute',
@@ -559,43 +580,49 @@ export function ColorPicker({
             />
           </div>
 
-          <div
-            ref={hueRef}
-            role="slider"
-            tabIndex={0}
-            aria-label="Brightness"
-            aria-valuemin={0}
-            aria-valuemax={100}
-            aria-valuenow={hsv.v}
-            onDoubleClick={(e) => e.stopPropagation()}
-            onPointerDown={(e) => {
-              hueDragRef.current = true;
-              e.currentTarget.setPointerCapture(e.pointerId);
-              updateHueOrVal(e.clientX, 'val');
-            }}
-            onPointerMove={(e) => {
-              if (hueDragRef.current) updateHueOrVal(e.clientX, 'val');
-            }}
-            onPointerUp={() => {
-              hueDragRef.current = false;
-            }}
-            onPointerCancel={() => {
-              hueDragRef.current = false;
-            }}
-            onKeyDown={(e) => {
-              const step = e.shiftKey ? 1 : 5;
-              if (e.key === 'ArrowRight' || e.key === 'ArrowUp') {
-                e.preventDefault();
-                commitHsv({ ...hsv, v: clamp(hsv.v + step, 0, 100) });
-              } else if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') {
-                e.preventDefault();
-                commitHsv({ ...hsv, v: clamp(hsv.v - step, 0, 100) });
-              }
-            }}
-            {...stylex.props(styles.sliderTrack)}
-            style={{ background: `linear-gradient(to right, #000000, ${pureBrightnessEnd})` }}
-          >
-            <div {...stylex.props(styles.sliderPin)} style={{ left: `${hsv.v}%`, backgroundColor: hex }} />
+          <div {...stylex.props(styles.sliderGroup)}>
+            <div {...stylex.props(styles.sliderMeta)}>
+              <span>Brightness</span>
+              <span>{hsv.v}%</span>
+            </div>
+            <div
+              ref={hueRef}
+              role="slider"
+              tabIndex={0}
+              aria-label="Brightness"
+              aria-valuemin={0}
+              aria-valuemax={100}
+              aria-valuenow={hsv.v}
+              onDoubleClick={(e) => e.stopPropagation()}
+              onPointerDown={(e) => {
+                hueDragRef.current = true;
+                e.currentTarget.setPointerCapture(e.pointerId);
+                updateHueOrVal(e.clientX, 'val');
+              }}
+              onPointerMove={(e) => {
+                if (hueDragRef.current) updateHueOrVal(e.clientX, 'val');
+              }}
+              onPointerUp={() => {
+                hueDragRef.current = false;
+              }}
+              onPointerCancel={() => {
+                hueDragRef.current = false;
+              }}
+              onKeyDown={(e) => {
+                const step = e.shiftKey ? 1 : 5;
+                if (e.key === 'ArrowRight' || e.key === 'ArrowUp') {
+                  e.preventDefault();
+                  commitHsv({ ...hsv, v: clamp(hsv.v + step, 0, 100) });
+                } else if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') {
+                  e.preventDefault();
+                  commitHsv({ ...hsv, v: clamp(hsv.v - step, 0, 100) });
+                }
+              }}
+              {...stylex.props(styles.sliderTrack)}
+              style={{ background: `linear-gradient(to right, #000000, ${pureBrightnessEnd})` }}
+            >
+              <div {...stylex.props(styles.sliderPin)} style={{ left: `${hsv.v}%`, backgroundColor: hex }} />
+            </div>
           </div>
         </div>
       ) : (
@@ -646,106 +673,122 @@ export function ColorPicker({
             />
           </div>
 
-          <div
-            ref={hueRef}
-            role="slider"
-            tabIndex={0}
-            aria-label="Hue"
-            aria-valuemin={0}
-            aria-valuemax={360}
-            aria-valuenow={hsv.h}
-            onDoubleClick={(e) => e.stopPropagation()}
-            onPointerDown={(e) => {
-              hueDragRef.current = true;
-              e.currentTarget.setPointerCapture(e.pointerId);
-              updateHueOrVal(e.clientX, 'hue');
-            }}
-            onPointerMove={(e) => {
-              if (hueDragRef.current) updateHueOrVal(e.clientX, 'hue');
-            }}
-            onPointerUp={() => {
-              hueDragRef.current = false;
-            }}
-            onPointerCancel={() => {
-              hueDragRef.current = false;
-            }}
-            onKeyDown={(e) => {
-              const step = e.shiftKey ? 1 : 6;
-              if (e.key === 'ArrowRight' || e.key === 'ArrowUp') {
-                e.preventDefault();
-                commitHsv({ ...hsv, h: (hsv.h + step) % 360 });
-              } else if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') {
-                e.preventDefault();
-                commitHsv({ ...hsv, h: (hsv.h - step + 360) % 360 });
-              }
-            }}
-            {...stylex.props(styles.sliderTrack)}
-            style={{
-              background:
-                'linear-gradient(to right, #ff0000 0%, #ffff00 17%, #00ff00 33%, #00ffff 50%, #0000ff 67%, #ff00ff 83%, #ff0000 100%)',
-            }}
-          >
+          <div {...stylex.props(styles.sliderGroup)}>
+            <div {...stylex.props(styles.sliderMeta)}>
+              <span>Hue</span>
+              <span>{hsv.h}°</span>
+            </div>
             <div
-              {...stylex.props(styles.sliderPin)}
-              style={{ left: `${(hsv.h / 360) * 100}%`, backgroundColor: `hsl(${hsv.h}deg 100% 50%)` }}
-            />
+              ref={hueRef}
+              role="slider"
+              tabIndex={0}
+              aria-label="Hue"
+              aria-valuemin={0}
+              aria-valuemax={360}
+              aria-valuenow={hsv.h}
+              onDoubleClick={(e) => e.stopPropagation()}
+              onPointerDown={(e) => {
+                hueDragRef.current = true;
+                e.currentTarget.setPointerCapture(e.pointerId);
+                updateHueOrVal(e.clientX, 'hue');
+              }}
+              onPointerMove={(e) => {
+                if (hueDragRef.current) updateHueOrVal(e.clientX, 'hue');
+              }}
+              onPointerUp={() => {
+                hueDragRef.current = false;
+              }}
+              onPointerCancel={() => {
+                hueDragRef.current = false;
+              }}
+              onKeyDown={(e) => {
+                const step = e.shiftKey ? 1 : 6;
+                if (e.key === 'ArrowRight' || e.key === 'ArrowUp') {
+                  e.preventDefault();
+                  commitHsv({ ...hsv, h: (hsv.h + step) % 360 });
+                } else if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') {
+                  e.preventDefault();
+                  commitHsv({ ...hsv, h: (hsv.h - step + 360) % 360 });
+                }
+              }}
+              {...stylex.props(styles.sliderTrack)}
+              style={{
+                background:
+                  'linear-gradient(to right, #ff0000 0%, #ffff00 17%, #00ff00 33%, #00ffff 50%, #0000ff 67%, #ff00ff 83%, #ff0000 100%)',
+              }}
+            >
+              <div
+                {...stylex.props(styles.sliderPin)}
+                style={{ left: `${(hsv.h / 360) * 100}%`, backgroundColor: `hsl(${hsv.h}deg 100% 50%)` }}
+              />
+            </div>
           </div>
         </>
       )}
 
-      {/* Alpha slider */}
-      <div
-        ref={alphaRef}
-        role="slider"
-        tabIndex={0}
-        aria-label="Color opacity"
-        aria-valuemin={0}
-        aria-valuemax={100}
-        aria-valuenow={opacity}
-        onDoubleClick={(e) => e.stopPropagation()}
-        onPointerDown={(e) => {
-          alphaDragRef.current = true;
-          e.currentTarget.setPointerCapture(e.pointerId);
-          updateAlpha(e.clientX);
-        }}
-        onPointerMove={(e) => {
-          if (alphaDragRef.current) updateAlpha(e.clientX);
-        }}
-        onPointerUp={() => {
-          alphaDragRef.current = false;
-        }}
-        onPointerCancel={() => {
-          alphaDragRef.current = false;
-        }}
-        onKeyDown={(e) => {
-          const step = e.shiftKey ? 1 : 5;
-          if (e.key === 'ArrowRight') {
-            e.preventDefault();
-            commitHexAndOp(hex, clamp(opacity + step, 0, 100));
-          } else if (e.key === 'ArrowLeft') {
-            e.preventDefault();
-            commitHexAndOp(hex, clamp(opacity - step, 0, 100));
-          }
-        }}
-        {...mergeSx(stylex.props(styles.sliderTrack), 'praxis-checkerboard', {
-          backgroundImage: `linear-gradient(to right, transparent, ${hex})`,
-        })}
-      >
-        <div {...stylex.props(styles.sliderPin)} style={{ left: `${opacity}%`, backgroundColor: hex }} />
+      {/* Alpha slider: dedicated inner gradient overlay preserves checkerboard stripes cleanly */}
+      <div {...stylex.props(styles.sliderGroup)}>
+        <div {...stylex.props(styles.sliderMeta)}>
+          <span>Opacity</span>
+          <span>{opacity}%</span>
+        </div>
+        <div
+          ref={alphaRef}
+          role="slider"
+          tabIndex={0}
+          aria-label="Color opacity"
+          aria-valuemin={0}
+          aria-valuemax={100}
+          aria-valuenow={opacity}
+          onDoubleClick={(e) => e.stopPropagation()}
+          onPointerDown={(e) => {
+            alphaDragRef.current = true;
+            e.currentTarget.setPointerCapture(e.pointerId);
+            updateAlpha(e.clientX);
+          }}
+          onPointerMove={(e) => {
+            if (alphaDragRef.current) updateAlpha(e.clientX);
+          }}
+          onPointerUp={() => {
+            alphaDragRef.current = false;
+          }}
+          onPointerCancel={() => {
+            alphaDragRef.current = false;
+          }}
+          onKeyDown={(e) => {
+            const step = e.shiftKey ? 1 : 5;
+            if (e.key === 'ArrowRight') {
+              e.preventDefault();
+              commitHexAndOp(hex, clamp(opacity + step, 0, 100));
+            } else if (e.key === 'ArrowLeft') {
+              e.preventDefault();
+              commitHexAndOp(hex, clamp(opacity - step, 0, 100));
+            }
+          }}
+          {...mergeSx(stylex.props(styles.sliderTrack), 'praxis-checkerboard')}
+        >
+          <div
+            {...stylex.props(styles.alphaOverlay)}
+            style={{ backgroundImage: `linear-gradient(to right, transparent, ${hex})` }}
+          />
+          <div {...stylex.props(styles.sliderPin)} style={{ left: `${opacity}%`, backgroundColor: hex }} />
+        </div>
       </div>
 
-      {/* Model switcher + HEX / Opacity % + EyeDropper */}
+      {/* Aligned PraxisSelect Color Model + HEX / Opacity % + EyeDropper */}
       <div {...stylex.props(styles.controlsRow)}>
-        <select
-          aria-label="Color model"
+        <PraxisSelect<ColorModel>
+          size="sm"
+          monospace
+          ariaLabel="Color model"
           value={model}
-          onChange={(e) => setModel(e.target.value as ColorModel)}
-          {...stylex.props(styles.modelSelect)}
-        >
-          <option value="HEX">HEX</option>
-          <option value="RGB">RGB</option>
-          <option value="HSL">HSL</option>
-        </select>
+          onChange={setModel}
+          options={[
+            { value: 'HEX', label: 'HEX' },
+            { value: 'RGB', label: 'RGB' },
+            { value: 'HSL', label: 'HSL' },
+          ]}
+        />
 
         {model === 'HEX' && (
           <input
@@ -818,6 +861,7 @@ export function ColorPicker({
         <div {...stylex.props(styles.channelTriplet)}>
           <ScrubNumberField
             size="sm"
+            fullWidth
             axis="R"
             value={r}
             defaultValue={0}
@@ -828,6 +872,7 @@ export function ColorPicker({
           />
           <ScrubNumberField
             size="sm"
+            fullWidth
             axis="G"
             value={g}
             defaultValue={118}
@@ -838,6 +883,7 @@ export function ColorPicker({
           />
           <ScrubNumberField
             size="sm"
+            fullWidth
             axis="B"
             value={b}
             defaultValue={255}
@@ -853,6 +899,7 @@ export function ColorPicker({
         <div {...stylex.props(styles.channelTriplet)}>
           <ScrubNumberField
             size="sm"
+            fullWidth
             axis="H"
             value={hslH}
             defaultValue={212}
@@ -866,6 +913,7 @@ export function ColorPicker({
           />
           <ScrubNumberField
             size="sm"
+            fullWidth
             axis="S"
             value={hslS}
             defaultValue={100}
@@ -879,6 +927,7 @@ export function ColorPicker({
           />
           <ScrubNumberField
             size="sm"
+            fullWidth
             axis="L"
             value={hslL}
             defaultValue={50}

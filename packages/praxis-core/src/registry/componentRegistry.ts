@@ -45,16 +45,31 @@ const PRAXIS_OVERRIDES: Record<string, PraxisOverrideMeta> = {
     status: 'ready',
     praxisExportName: 'PraxisButton',
     summary:
-      'Adaptive action button with platform density, tactile grain on Mobile, and automatic shortcut keycaps on Desktop.',
+      'Adaptive action button: flat Windows Fluent 2 padding on Desktop, M3 Expressive pills on Mobile, monochrome precision on Web.',
     behavioralNotes: {
-      desktop: 'Compact 26px studio bevel, crisp hairline border, inline <Kbd> shortcut badge.',
-      mobile: '44px+ pill button with subtle fractalNoise grain and spring scale feedback.',
-      web: '34px balanced studio button; inherits Desktop shortcuts or Mobile touch padding by viewport.',
+      desktop: 'Flat Windows Fluent 2 button (32px height, 14px padding, 4px corners) + inline <Kbd> badge.',
+      mobile: '44px+ M3 Expressive pill button with fractalNoise grain and spring morph feedback.',
+      web: '32px crisp monochrome primary / hairline secondary adapting to touch or shortcuts.',
     },
     relationships: {
       extendsAstryx: 'Button',
       composedOf: ['Kbd'],
       usedIn: ['AdaptiveCommandSurface'],
+    },
+  },
+  Select: {
+    status: 'ready',
+    praxisExportName: 'PraxisSelect',
+    summary:
+      'Single-line StyleX dropdown selector with portaled viewport-clamped popover, active check indicator, and keyboard arrow navigation.',
+    behavioralNotes: {
+      desktop: 'Fluent 2 crisp 4px control with ChevronDown alignment and keyboard cycling.',
+      mobile: 'Touch-friendly portaled menu with prominent selected option highlight.',
+      web: 'Zero-wrap label truncation with clean portaled list matching active theme tokens.',
+    },
+    relationships: {
+      extendsAstryx: 'Select',
+      usedIn: ['ColorPicker', 'GradientPicker', 'FontPicker'],
     },
   },
   Slider: {
@@ -77,11 +92,11 @@ const PRAXIS_OVERRIDES: Record<string, PraxisOverrideMeta> = {
   Switch: {
     status: 'ready',
     praxisExportName: 'PraxisSwitch',
-    summary: 'Platform-adaptive binary toggle morphing from crisp studio switch to Material You / iOS spring capsule.',
+    summary: 'Platform-adaptive binary toggle morphing from rectangular Desktop Fluent 2 switch to Material You spring capsule.',
     behavioralNotes: {
-      desktop: 'Compact 32×18px chamfered studio toggle.',
-      mobile: '50×28px rounded pill switch with tactile thumb.',
-      web: '40×22px studio capsule adapting to coarse pointers.',
+      desktop: 'Compact 36×18px rectangular Fluent 2 toggle with crisp 2px thumb.',
+      mobile: '52×32px rounded pill switch with tactile expanding thumb + check mark.',
+      web: '36×20px crisp capsule switch.',
     },
     relationships: {
       extendsAstryx: 'Switch',
@@ -455,6 +470,23 @@ const PRAXIS_NEW_COMPONENTS: PraxisComponentRecord[] = [
       web: 'Displays instant image preview + clear/replace controls.',
     },
     relationships: {},
+  },
+  {
+    name: 'ColorHarmonyPad',
+    importPath: '@praxis/core',
+    praxisImportPath: '@praxis/core',
+    category: 'Praxis Studio & Tactile',
+    status: 'new',
+    summary:
+      'Orbital 3-node X/Y color harmony picker with Auto/Light/Dark modes, ultra-fine micro-grid, coupled Primary/Secondary/Tertiary orbs, and RotaryKnob noise control.',
+    behavioralNotes: {
+      desktop: 'Drag any orb across the micro-grid to sculpt coupled X/Y color harmonies.',
+      mobile: 'Touch-friendly orbital dots, scrollbar-free hue carousel, and wave + noise controls.',
+      web: 'Click Primary/Secondary/Tertiary swatches to copy hex codes instantly.',
+    },
+    relationships: {
+      composedOf: ['Slider', 'RotaryKnob'],
+    },
   },
 ];
 

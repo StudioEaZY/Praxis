@@ -5,6 +5,7 @@ import { praxisVars } from '@praxis/themes/tokens.stylex';
 import { usePraxisBehavior } from '../behavior/usePraxisBehavior.ts';
 import { PraxisSlider } from './PraxisSlider.tsx';
 import { ColorSwatchTrigger } from './ColorPicker.tsx';
+import { mergeSx } from '../utils/mergeSx.ts';
 
 const styles = stylex.create({
   mobileStrip: {
@@ -30,9 +31,13 @@ const styles = stylex.create({
   dotsRow: {
     display: 'flex',
     alignItems: 'center',
+    justifyContent: 'center',
     gap: '7px',
-    overflowX: 'auto',
-    paddingBlock: '4px',
+    overflow: 'hidden',
+    paddingBlock: '6px',
+    paddingInline: '2px',
+    flex: 1,
+    minWidth: 0,
   },
   dotBtn: {
     width: '24px',
@@ -138,7 +143,7 @@ export function ColorSwatchPicker({
   const [page, setPage] = useState(0);
 
   if (colorPickerLayout === 'dot-carousel') {
-    const windowSize = 8;
+    const windowSize = 5;
     const maxPage = Math.max(0, swatches.length - windowSize);
     const visible = swatches.slice(page, page + windowSize);
     return (
@@ -152,7 +157,7 @@ export function ColorSwatchPicker({
         >
           <ChevronLeft size={16} />
         </button>
-        <div {...stylex.props(styles.dotsRow)}>
+        <div {...mergeSx(stylex.props(styles.dotsRow), 'praxis-no-scrollbar')}>
           {visible.map((hex) => {
             const active = hex.toLowerCase() === value.toLowerCase();
             return (

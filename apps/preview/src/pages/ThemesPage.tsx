@@ -76,6 +76,7 @@ const styles = stylex.create({
 export function ThemesPage() {
   const { colorMode } = usePraxisBehavior();
   const [val, setVal] = useState(60);
+  const [steps, setSteps] = useState(60);
   const [knob, setKnob] = useState(50);
   const [enabled, setEnabled] = useState(true);
 
@@ -121,7 +122,7 @@ export function ThemesPage() {
                 </div>
 
                 <PraxisSlider label="Contrast" value={val} defaultValue={60} onChange={setVal} />
-                <PraxisSlider label="Steps" variant="discrete" ticks={6} step={20} value={60} onChange={() => {}} />
+                <PraxisSlider label="Steps" variant="discrete" ticks={6} step={20} value={steps} defaultValue={60} onChange={setSteps} />
 
                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
                   <PraxisSwitch label="Tactile Mode" checked={enabled} onChange={setEnabled} />

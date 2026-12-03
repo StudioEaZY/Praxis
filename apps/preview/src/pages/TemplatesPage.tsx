@@ -1,10 +1,11 @@
 import React, { useState } from 'react';
 import * as stylex from '@stylexjs/stylex';
-import { Box, Layers, Sliders, Play, Sparkles, Plus, Minus } from 'lucide-react';
+import { Box, Layers, Sliders, Play, Sparkles } from 'lucide-react';
 import {
   AdaptiveCommandSurface,
   AnchorGrid,
   ChannelMixer,
+  ColorHarmonyPad,
   ColorPalette,
   ColorPicker,
   ColorSwatchPicker,
@@ -12,6 +13,7 @@ import {
   CurveEditor,
   DEFAULT_CURVES_VALUE,
   DEFAULT_GRADIENT_VALUE,
+  DEFAULT_HARMONY_VALUE,
   FileDrop,
   FontPicker,
   GradientPicker,
@@ -22,12 +24,12 @@ import {
   PraxisSlider,
   PraxisSwitch,
   RangeInput,
-  RotaryKnob,
   ScrubNumberField,
   VectorPad,
   mergeSx,
   usePraxisBehavior,
   type AnchorPoint,
+  type ColorHarmonyValue,
   type CurveInterpolation,
   type CurvesValue,
   type GradientValue,
@@ -123,9 +125,7 @@ export function TemplatesPage() {
   const [inputRange, setInputRange] = useState<[number, number]>([25, 50]);
   const [bandPass, setBandPass] = useState<[number, number]>([20, 80]);
   const [letterSpacing, setLetterSpacing] = useState(0);
-  const [knobGrain, setKnobGrain] = useState(62);
-  const [waveProgress, setWaveProgress] = useState(48);
-  const [orbScale, setOrbScale] = useState(1);
+  const [harmony, setHarmony] = useState<ColorHarmonyValue>(DEFAULT_HARMONY_VALUE);
   const [sheetOpen, setSheetOpen] = useState(false);
 
   const isCompact = platform === 'mobile' && posture !== 'foldable';
@@ -403,109 +403,26 @@ export function TemplatesPage() {
               <ColorPicker value={matColor} defaultView="wheel" onChange={(hex) => setMatColor(hex)} />
             </InspectorPanel>
 
-            {/* Tactile Mobile Card (Image 1) */}
+            {/* Interactive Color Harmony Pad (Orbital Tactile Picker from reference image) */}
             <InspectorPanel
-              title="Orbital Tactile Pad"
-              subtitle="Noise + Wave + Knob"
+              title="Color Harmony Pad"
+              subtitle="Primary · Secondary · Tertiary"
               pattern="noise"
-              onReset={() => {
-                setOrbScale(1);
-                setWaveProgress(48);
-                setKnobGrain(62);
-              }}
+              onReset={() => setHarmony(DEFAULT_HARMONY_VALUE)}
             >
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-                <div
-                  className="praxis-dot-matrix"
-                  style={{
-                    height: 150,
-                    borderRadius: 14,
-                    backgroundColor: 'var(--praxis-surface-inset)',
-                    border: '1px solid var(--praxis-border-subtle)',
-                    position: 'relative',
-                    overflow: 'hidden',
-                  }}
-                >
-                  <div
-                    style={{
-                      position: 'absolute',
-                      right: '26%',
-                      top: '22%',
-                      width: 24 * orbScale,
-                      height: 24 * orbScale,
-                      borderRadius: '9999px',
-                      background: '#f9a8d4',
-                      border: '3px solid #ffffff',
-                      boxShadow: '0 3px 10px rgba(0,0,0,0.18)',
-                    }}
-                  />
-                  <div
-                    style={{
-                      position: 'absolute',
-                      right: '20%',
-                      top: '46%',
-                      width: 42 * orbScale,
-                      height: 42 * orbScale,
-                      borderRadius: '9999px',
-                      background: '#f472b6',
-                      border: '4px solid #ffffff',
-                      boxShadow: '0 4px 12px rgba(0,0,0,0.2)',
-                    }}
-                  />
-                  <div
-                    style={{
-                      position: 'absolute',
-                      bottom: 8,
-                      left: '50%',
-                      transform: 'translateX(-50%)',
-                      display: 'flex',
-                      gap: 10,
-                    }}
-                  >
-                    <button
-                      type="button"
-                      aria-label="Zoom out"
-                      onClick={() => setOrbScale((s) => Math.max(0.7, Number((s - 0.1).toFixed(1))))}
-                      style={{ border: 'none', background: 'transparent', color: 'var(--praxis-text-secondary)', cursor: 'pointer' }}
-                    >
-                      <Minus size={16} />
-                    </button>
-                    <button
-                      type="button"
-                      aria-label="Zoom in"
-                      onClick={() => setOrbScale((s) => Math.min(1.3, Number((s + 0.1).toFixed(1))))}
-                      style={{ border: 'none', background: 'transparent', color: 'var(--praxis-text-secondary)', cursor: 'pointer' }}
-                    >
-                      <Plus size={16} />
-                    </button>
-                  </div>
-                </div>
-
-                <ColorSwatchPicker value={matColor} onChange={setMatColor} />
-
-                <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-                  <div style={{ display: 'grid', gridTemplateColumns: '1fr auto', gap: 12, alignItems: 'center' }}>
-                    <PraxisSlider
-                      label="Harmonic Wave"
-                      value={waveProgress}
-                      defaultValue={48}
-                      waveTrack
-                      onChange={setWaveProgress}
-                    />
-                    <RotaryKnob label="Dial" value={knobGrain} defaultValue={62} size={56} onChange={setKnobGrain} />
-                  </div>
-                </div>
-              </div>
+              <ColorHarmonyPad value={harmony} onChange={(next) => setHarmony(next)} />
             </InspectorPanel>
 
-            {/* Channel Mixer & Range Input (Toolcraft Studio Controls) */}
+            {/* Channel Mixer with Cyan / Magenta / Yellow opposite gradients */}
             <InspectorPanel title="Channel Mixer" pattern="none">
               <ChannelMixer />
             </InspectorPanel>
 
+            {/* Typography & Range cleanly proportioned */}
             <InspectorPanel title="Typography & Range" pattern="none">
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-                <RangeInput label="Output bounds" layout="compact" />
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+                <RangeInput label="Output bounds" layout="full" />
+                <div style={{ height: 1, background: 'var(--praxis-border-subtle)' }} />
                 <FontPicker />
               </div>
             </InspectorPanel>

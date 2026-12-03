@@ -13,6 +13,11 @@ export { useDoubleClickReset, type DoubleClickResetResult } from './behavior/use
 // Praxis Ready & NEW behavioral components (StyleX-authored)
 export { PraxisKbd, type PraxisKbdProps } from './components/PraxisKbd.tsx';
 export { PraxisButton, type PraxisButtonProps } from './components/PraxisButton.tsx';
+export {
+  PraxisSelect,
+  type PraxisSelectOption,
+  type PraxisSelectProps,
+} from './components/PraxisSelect.tsx';
 export { InspectorPanel, type InspectorPanelProps } from './components/InspectorPanel.tsx';
 export { PraxisSlider, type PraxisSliderProps } from './components/PraxisSlider.tsx';
 export { RotaryKnob, type RotaryKnobProps } from './components/RotaryKnob.tsx';
@@ -79,6 +84,14 @@ export {
   type FontTextCase,
 } from './components/FontPicker.tsx';
 export { FileDrop, type FileDropProps, type FileDropValue } from './components/FileDrop.tsx';
+export {
+  ColorHarmonyPad,
+  DEFAULT_HARMONY_VALUE,
+  type ColorHarmonyPadProps,
+  type ColorHarmonyValue,
+  type HarmonyColors,
+  type HarmonySurfaceMode,
+} from './components/ColorHarmonyPad.tsx';
 
 // Component registry & 174+ Astryx catalog
 export {
