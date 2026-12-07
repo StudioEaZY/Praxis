@@ -1,0 +1,904 @@
+import React, { useEffect, useMemo, useState } from 'react';
+import * as stylex from '@stylexjs/stylex';
+import {
+  ArrowUpRight,
+  Check,
+  Copy,
+  Flag,
+  Grid3x3,
+  Layers,
+  Search,
+  SlidersHorizontal,
+  Sparkles,
+  Trash2,
+} from 'lucide-react';
+import * as AstryxCore from '@praxis/core';
+import {
+  AnchorGrid,
+  PRAXIS_COMPONENT_REGISTRY,
+  PraxisBreadcrumbItem,
+  PraxisButton,
+  PraxisCheckboxInput,
+  PraxisCheckboxListItem,
+  PraxisFieldLabel,
+  PraxisFieldStatus,
+  PraxisIconButton,
+  PraxisInputGroupText,
+  PraxisKbd,
+  PraxisLink,
+  PraxisProvider,
+  PraxisRadioListItem,
+  PraxisSegmentedControlItem,
+  PraxisSelect,
+  PraxisSelectorOption,
+  PraxisSlider,
+  PraxisSwitch,
+  PraxisTab,
+  PraxisTextArea,
+  PraxisTextInput,
+  PraxisToggleButton,
+  RotaryKnob,
+  ScrubNumberField,
+  usePraxisBehavior,
+  type AnchorPoint,
+  type PraxisComponentRecord,
+} from '@praxis/core';
+import { praxisVars } from '@praxis/themes/tokens.stylex';
+import { ErrorBoundary } from './ErrorBoundary.tsx';
+
+export const BATCH_1_ATOM_NAMES = new Set<string>([
+  'IconButton',
+  'ToggleButton',
+  'TextInput',
+  'TextArea',
+  'FieldLabel',
+  'FieldStatus',
+  'InputGroupText',
+  'CheckboxInput',
+  'CheckboxListItem',
+  'RadioListItem',
+  'SelectorOption',
+  'Link',
+  'Tab',
+  'BreadcrumbItem',
+  'SegmentedControlItem',
+]);
+
+export const CORE_ATOM_NAMES = new Set<string>([
+  'Button',
+  'Slider',
+  'Switch',
+  'Kbd',
+  'NumberInput',
+  'ScrubNumberField',
+  'Select',
+  'RotaryKnob',
+  'AnchorGrid',
+]);
+
+type ReviewVerdict = 'unreviewed' | 'approved' | 'flagged';
+type ReviewBucket = 'batch1' | 'core' | 'ready' | 'pending' | 'all';
+
+interface AtomReviewEntry {
+  verdict: ReviewVerdict;
+  note?: string;
+}
+
+const REVIEW_STORAGE_KEY = 'praxis-atom-review-v1';
+
+const styles = stylex.create({
+  root: {
+    display: 'flex',
+    flexDirection: 'column',
+    gap: '16px',
+  },
+  toolbar: {
+    display: 'flex',
+    flexWrap: 'wrap',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: '10px',
+    padding: '12px 14px',
+    borderRadius: praxisVars.radiusPanel,
+    backgroundColor: praxisVars.surfacePanel,
+    borderWidth: '1px',
+    borderStyle: 'solid',
+    borderColor: praxisVars.borderSubtle,
+  },
+  tabsRow: {
+    display: 'flex',
+    flexWrap: 'wrap',
+    gap: '6px',
+    alignItems: 'center',
+  },
+  tabPill: {
+    height: '30px',
+    paddingInline: '11px',
+    borderRadius: praxisVars.radiusControl,
+    borderWidth: '1px',
+    borderStyle: 'solid',
+    borderColor: praxisVars.borderSubtle,
+    backgroundColor: praxisVars.surfaceInset,
+    color: praxisVars.textSecondary,
+    fontSize: '12px',
+    fontWeight: 600,
+    cursor: 'pointer',
+    ':hover': {
+      borderColor: praxisVars.borderStrong,
+      color: praxisVars.textPrimary,
+    },
+  },
+  tabPillActive: {
+    backgroundColor: praxisVars.accentSoft,
+    borderColor: praxisVars.accentPrimary,
+    color: praxisVars.accentPrimary,
+  },
+  metaRow: {
+    display: 'flex',
+    alignItems: 'center',
+    gap: '8px',
+    flexWrap: 'wrap',
+    fontSize: '11.5px',
+    fontFamily: praxisVars.fontMono,
+  },
+  card: {
+    borderRadius: praxisVars.radiusPanel,
+    backgroundColor: praxisVars.surfacePanel,
+    borderWidth: '1px',
+    borderStyle: 'solid',
+    borderColor: praxisVars.borderSubtle,
+    overflow: 'hidden',
+    display: 'flex',
+    flexDirection: 'column',
+  },
+  cardApproved: {
+    borderColor: 'rgba(34, 197, 94, 0.45)',
+  },
+  cardFlagged: {
+    borderColor: 'rgba(245, 158, 11, 0.55)',
+  },
+  cardHeader: {
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    flexWrap: 'wrap',
+    gap: '10px',
+    padding: '12px 16px',
+    borderBottomWidth: '1px',
+    borderBottomStyle: 'solid',
+    borderBottomColor: praxisVars.borderSubtle,
+    backgroundColor: praxisVars.surfaceStage,
+  },
+  verdictBtn: {
+    height: '26px',
+    paddingInline: '9px',
+    borderRadius: praxisVars.radiusInner,
+    borderWidth: '1px',
+    borderStyle: 'solid',
+    borderColor: praxisVars.borderSubtle,
+    backgroundColor: praxisVars.surfaceInset,
+    color: praxisVars.textSecondary,
+    fontSize: '11.5px',
+    fontWeight: 600,
+    display: 'inline-flex',
+    alignItems: 'center',
+    gap: '4px',
+    cursor: 'pointer',
+  },
+  verdictApproved: {
+    backgroundColor: 'rgba(34, 197, 94, 0.16)',
+    borderColor: 'rgba(34, 197, 94, 0.5)',
+    color: '#22c55e',
+  },
+  verdictFlagged: {
+    backgroundColor: 'rgba(245, 158, 11, 0.16)',
+    borderColor: 'rgba(245, 158, 11, 0.55)',
+    color: '#f59e0b',
+  },
+  compareGrid: {
+    display: 'grid',
+    gridTemplateColumns: 'repeat(3, minmax(0, 1fr))',
+    gap: '12px',
+    padding: '14px',
+    '@media (max-width: 1020px)': {
+      gridTemplateColumns: '1fr',
+    },
+  },
+  platformCell: {
+    borderRadius: praxisVars.radiusControl,
+    borderWidth: '1px',
+    borderStyle: 'solid',
+    borderColor: praxisVars.borderSubtle,
+    backgroundColor: praxisVars.surfaceStage,
+    padding: '12px',
+    display: 'flex',
+    flexDirection: 'column',
+    gap: '10px',
+    minWidth: 0,
+  },
+  platformHead: {
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: '6px',
+    paddingBottom: '7px',
+    borderBottomWidth: '1px',
+    borderBottomStyle: 'solid',
+    borderBottomColor: praxisVars.borderSubtle,
+  },
+  noteInput: {
+    height: '28px',
+    flex: 1,
+    minWidth: '200px',
+    paddingInline: '10px',
+    borderRadius: praxisVars.radiusInner,
+    borderWidth: '1px',
+    borderStyle: 'solid',
+    borderColor: praxisVars.borderSubtle,
+    backgroundColor: praxisVars.surfaceInset,
+    color: praxisVars.textPrimary,
+    fontSize: '12px',
+  },
+});
+
+/**
+ * Interactive stateful demo for every Ready/NEW Atom (Batch 1 + Core 9) and clean Base preview fallback.
+ * Used both inside 3-Platform Review Matrix and inside ComponentsPage Workbench.
+ */
+export function AtomInteractivePreview({
+  record,
+  variantTab,
+}: {
+  record: PraxisComponentRecord;
+  variantTab?: string;
+}) {
+  const [textVal, setTextVal] = useState('Shader Layer 01');
+  const [areaVal, setAreaVal] = useState('Cube.roughness = 0.25');
+  const [toggleA, setToggleA] = useState(true);
+  const [toggleB, setToggleB] = useState(false);
+  const [checkA, setCheckA] = useState(true);
+  const [checkB, setCheckB] = useState(false);
+  const [radioIdx, setRadioIdx] = useState(0);
+  const [selectorIdx, setSelectorIdx] = useState(1);
+  const [tabIdx, setTabIdx] = useState(0);
+  const [segIdx, setSegIdx] = useState(0);
+  const [crumbIdx, setCrumbIdx] = useState(2);
+  const [sliderVal, setSliderVal] = useState(68);
+  const [knobVal, setKnobVal] = useState(55);
+  const [numVal, setNumVal] = useState(24);
+  const [selectVal, setSelectVal] = useState('linear');
+  const [anchorVal, setAnchorVal] = useState<AnchorPoint>('center');
+  const [appliedCount, setAppliedCount] = useState(0);
+
+  switch (record.name) {
+    // --- BATCH 1: Actions ---
+    case 'IconButton':
+      return (
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+          <PraxisIconButton
+            icon={<Sparkles size={15} />}
+            ariaLabel="Generate"
+            variant="primary"
+            shortcut={['mod', 'g']}
+            onClick={() => setAppliedCount((c) => c + 1)}
+          />
+          <PraxisIconButton
+            icon={<SlidersHorizontal size={15} />}
+            ariaLabel="Properties"
+            variant="secondary"
+            shortcut="P"
+            onClick={() => setAppliedCount((c) => c + 1)}
+          />
+          <PraxisIconButton
+            icon={<Trash2 size={15} />}
+            ariaLabel="Delete"
+            variant="ghost"
+            size="sm"
+            onClick={() => setAppliedCount((c) => c + 1)}
+          />
+          {appliedCount > 0 && (
+            <span style={{ fontSize: 11, fontFamily: 'var(--praxis-font-mono)', color: 'var(--praxis-text-muted)' }}>
+              {appliedCount}×
+            </span>
+          )}
+        </div>
+      );
+
+    case 'ToggleButton':
+      return (
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+          <PraxisToggleButton
+            label="Snap Grid"
+            icon={<Grid3x3 size={13} />}
+            pressed={toggleA}
+            shortcut={['mod', 'g']}
+            onChange={setToggleA}
+          />
+          <PraxisToggleButton
+            label="Wireframe"
+            icon={<Layers size={13} />}
+            pressed={toggleB}
+            onChange={setToggleB}
+          />
+        </div>
+      );
+
+    // --- BATCH 1: Inputs ---
+    case 'TextInput':
+      return (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+          <PraxisTextInput
+            value={textVal}
+            onChange={setTextVal}
+            leadingIcon={<Search size={13} />}
+            shortcut={['mod', 'k']}
+            isInvalid={variantTab === 'Invalid'}
+            placeholder="Layer or command..."
+            ariaLabel="Layer name"
+          />
+        </div>
+      );
+
+    case 'TextArea':
+      return (
+        <PraxisTextArea
+          rows={2}
+          maxLength={140}
+          value={areaVal}
+          onChange={setAreaVal}
+          onSubmit={() => setAppliedCount((c) => c + 1)}
+          placeholder="Enter material snippet..."
+          ariaLabel="Shader snippet"
+        />
+      );
+
+    case 'FieldLabel':
+      return (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+          <PraxisFieldLabel label="Specular Intensity" isRequired hint="0..100%" />
+          <PraxisFieldLabel label="Material Tag" optional hint="ASCII" />
+        </div>
+      );
+
+    case 'FieldStatus':
+      return (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+          <PraxisFieldStatus tone="success" message="Contrast ratio AA/AAA passes (7.4:1)" />
+          <PraxisFieldStatus tone="error" message="Token slug must be lowercase" />
+        </div>
+      );
+
+    case 'InputGroupText':
+      return (
+        <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
+          <PraxisInputGroupText>https://</PraxisInputGroupText>
+          <PraxisTextInput
+            value={textVal}
+            onChange={setTextVal}
+            clearable={false}
+            ariaLabel="Domain slug"
+          />
+          <PraxisInputGroupText>.ui</PraxisInputGroupText>
+        </div>
+      );
+
+    // --- BATCH 1: Choices ---
+    case 'CheckboxInput':
+      return (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+          <PraxisCheckboxInput label="Double-click reset" checked={checkA} onChange={setCheckA} />
+          <PraxisCheckboxInput
+            label="Indeterminate batch"
+            checked={checkB}
+            indeterminate={!checkB}
+            onChange={setCheckB}
+          />
+        </div>
+      );
+
+    case 'CheckboxListItem':
+      return (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+          <PraxisCheckboxListItem
+            label="Shift 10× Fine Scrub"
+            description="Sub-pixel precision drag"
+            checked={checkA}
+            shortcut={['shift']}
+            onChange={setCheckA}
+          />
+          <PraxisCheckboxListItem
+            label="Subtle Grain Overlay"
+            description="Applies .praxis-noise-subtle"
+            checked={checkB}
+            onChange={setCheckB}
+          />
+        </div>
+      );
+
+    case 'RadioListItem':
+      return (
+        <div role="radiogroup" style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+          <PraxisRadioListItem
+            label="Perspective Camera"
+            description="35mm lens viewport"
+            badge="3D"
+            checked={radioIdx === 0}
+            onSelect={() => setRadioIdx(0)}
+          />
+          <PraxisRadioListItem
+            label="Orthographic UV"
+            description="Flat grid alignment"
+            badge="2D"
+            checked={radioIdx === 1}
+            onSelect={() => setRadioIdx(1)}
+          />
+        </div>
+      );
+
+    case 'SelectorOption':
+      return (
+        <div role="listbox" style={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
+          {[
+            { label: 'Linear Ramp', desc: 'Uniform step rate', key: '1' },
+            { label: 'Cubic Ease-In-Out', desc: 'Smooth studio curve', key: '2' },
+            { label: 'M3 Expressive Spring', desc: 'Overshoot physics', key: '3' },
+          ].map((opt, idx) => (
+            <PraxisSelectorOption
+              key={opt.label}
+              label={opt.label}
+              description={opt.desc}
+              shortcut={['mod', opt.key]}
+              isSelected={selectorIdx === idx}
+              onSelect={() => setSelectorIdx(idx)}
+            />
+          ))}
+        </div>
+      );
+
+    // --- BATCH 1: Navigation ---
+    case 'Link':
+      return (
+        <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
+          <PraxisLink href="#docs">Astryx Tokens</PraxisLink>
+          <PraxisLink href="https://github.com/facebook/astryx" external underline="always">
+            Meta Upstream
+          </PraxisLink>
+        </div>
+      );
+
+    case 'Tab':
+      return (
+        <div role="tablist" style={{ display: 'flex', alignItems: 'center', gap: 4, flexWrap: 'wrap' }}>
+          {(['Inspect', 'Tokens', 'Diff'] as const).map((lbl, idx) => (
+            <PraxisTab
+              key={lbl}
+              label={lbl}
+              badge={idx === 1 ? 14 : undefined}
+              isActive={tabIdx === idx}
+              onClick={() => setTabIdx(idx)}
+            />
+          ))}
+        </div>
+      );
+
+    case 'BreadcrumbItem':
+      return (
+        <nav aria-label="Breadcrumb" style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 2 }}>
+          {(['Praxis', 'Atoms', 'Breadcrumb'] as const).map((lbl, idx) => (
+            <PraxisBreadcrumbItem
+              key={lbl}
+              label={lbl}
+              isCurrent={crumbIdx === idx}
+              showSeparator={idx < 2}
+              onClick={() => setCrumbIdx(idx)}
+            />
+          ))}
+        </nav>
+      );
+
+    case 'SegmentedControlItem':
+      return (
+        <div
+          role="tablist"
+          style={{
+            display: 'inline-flex',
+            gap: 2,
+            padding: 3,
+            borderRadius: 'var(--praxis-radius-control)',
+            background: 'var(--praxis-surface-inset)',
+            border: '1px solid var(--praxis-border-subtle)',
+          }}
+        >
+          {(['RGB', 'HSL', 'OKLCH'] as const).map((lbl, idx) => (
+            <PraxisSegmentedControlItem
+              key={lbl}
+              label={lbl}
+              isActive={segIdx === idx}
+              onClick={() => setSegIdx(idx)}
+            />
+          ))}
+        </div>
+      );
+
+    // --- CORE 9 Ready Atoms ---
+    case 'Button':
+      return (
+        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
+          <PraxisButton label="Apply" variant="primary" shortcut={['mod', 'enter']} touchHint="Tap" />
+          <PraxisButton label="Reset" variant="secondary" />
+        </div>
+      );
+
+    case 'Slider':
+      return <PraxisSlider label="Opacity" value={sliderVal} defaultValue={68} onChange={setSliderVal} />;
+
+    case 'Switch':
+      return <PraxisSwitch label="Snap Bounds" checked={toggleA} onChange={setToggleA} />;
+
+    case 'Kbd':
+      return (
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+          <PraxisKbd keys={['mod', 'k']} />
+          <PraxisKbd keys={['shift', 'drag']} touchFallback="Multi-touch" hideOnMobile={false} />
+        </div>
+      );
+
+    case 'NumberInput':
+    case 'ScrubNumberField':
+      return (
+        <div style={{ maxWidth: 160 }}>
+          <ScrubNumberField axis="X" unit="cm" value={numVal} defaultValue={24} onChange={setNumVal} />
+        </div>
+      );
+
+    case 'Select':
+      return (
+        <PraxisSelect
+          value={selectVal}
+          onChange={setSelectVal}
+          options={[
+            { value: 'linear', label: 'Linear Ease' },
+            { value: 'cubic', label: 'Cubic Bezier' },
+            { value: 'spring', label: 'M3 Spring' },
+          ]}
+        />
+      );
+
+    case 'RotaryKnob':
+      return <RotaryKnob label="Gain" value={knobVal} defaultValue={55} size={46} onChange={setKnobVal} />;
+
+    case 'AnchorGrid':
+      return <AnchorGrid value={anchorVal} onChange={setAnchorVal} />;
+
+    default: {
+      const Exported = (AstryxCore as Record<string, unknown>)[record.name];
+      if (typeof Exported === 'function') {
+        const Comp = Exported as React.ComponentType<Record<string, unknown>>;
+        if (record.name === 'Badge') return <Comp label="12" variant="blue" />;
+        if (record.name === 'Token') return <Comp label={record.name} />;
+        if (record.name === 'Spinner') return <Comp />;
+        if (record.name === 'Divider') return <Comp />;
+        if (record.name === 'Heading') return <Comp level={4}>Heading</Comp>;
+        if (record.name === 'Text') return <Comp>Astryx Base Text</Comp>;
+        if (record.name === 'StatusDot') return <Comp status="success" label="Ready" />;
+      }
+      return (
+        <div
+          style={{
+            padding: '10px 12px',
+            borderRadius: 'var(--praxis-radius-inner)',
+            border: '1px dashed var(--praxis-border-subtle)',
+            fontSize: 11.5,
+            fontFamily: 'var(--praxis-font-mono)',
+            color: 'var(--praxis-text-muted)',
+          }}
+        >
+          Scheduled for Batch 2/3 · Astryx Base ({record.category})
+        </div>
+      );
+    }
+  }
+}
+
+function PlatformTraitCaption({ record }: { record: PraxisComponentRecord }) {
+  const { basePlatform } = usePraxisBehavior();
+  const note =
+    basePlatform === 'mobile'
+      ? record.behavioralNotes.mobile
+      : basePlatform === 'desktop'
+        ? record.behavioralNotes.desktop
+        : record.behavioralNotes.web;
+  return (
+    <div style={{ fontSize: 11, lineHeight: 1.4, color: 'var(--praxis-text-muted)' }}>{note}</div>
+  );
+}
+
+export interface AtomReviewMatrixProps {
+  onInspectInWorkbench: (name: string) => void;
+}
+
+/**
+ * 3-Platform Side-by-Side Manual Review Matrix for Atoms:
+ * Inspect Desktop (Fluent 2), Mobile (M3 Expressive), and Web (Toolcraft × shadcn) live in one view,
+ * approve/flag each atom locally, and copy review notes in 1 click.
+ */
+export function AtomReviewMatrix({ onInspectInWorkbench }: AtomReviewMatrixProps) {
+  const { colorMode } = usePraxisBehavior();
+  const [bucket, setBucket] = useState<ReviewBucket>('batch1');
+  const [verdictFilter, setVerdictFilter] = useState<'all' | ReviewVerdict>('all');
+  const [query, setQuery] = useState('');
+  const [copiedSummary, setCopiedSummary] = useState(false);
+  const [reviews, setReviews] = useState<Record<string, AtomReviewEntry>>(() => {
+    try {
+      const raw = localStorage.getItem(REVIEW_STORAGE_KEY);
+      return raw ? (JSON.parse(raw) as Record<string, AtomReviewEntry>) : {};
+    } catch {
+      return {};
+    }
+  });
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(REVIEW_STORAGE_KEY, JSON.stringify(reviews));
+    } catch {
+      // ignore storage quota errors
+    }
+  }, [reviews]);
+
+  const allAtoms = useMemo(
+    () => PRAXIS_COMPONENT_REGISTRY.filter((c) => c.atomicLevel === 'atom'),
+    [],
+  );
+
+  const visibleAtoms = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    return allAtoms.filter((a) => {
+      if (bucket === 'batch1' && !BATCH_1_ATOM_NAMES.has(a.name)) return false;
+      if (bucket === 'core' && !CORE_ATOM_NAMES.has(a.name)) return false;
+      if (bucket === 'ready' && a.status === 'base') return false;
+      if (bucket === 'pending' && a.status !== 'base') return false;
+      const verdict = reviews[a.name]?.verdict ?? 'unreviewed';
+      if (verdictFilter !== 'all' && verdict !== verdictFilter) return false;
+      if (q && !a.name.toLowerCase().includes(q) && !a.summary.toLowerCase().includes(q)) {
+        return false;
+      }
+      return true;
+    });
+  }, [allAtoms, bucket, verdictFilter, query, reviews]);
+
+  const counts = useMemo(() => {
+    let approved = 0;
+    let flagged = 0;
+    for (const a of allAtoms) {
+      const v = reviews[a.name]?.verdict;
+      if (v === 'approved') approved += 1;
+      else if (v === 'flagged') flagged += 1;
+    }
+    return { approved, flagged, total: allAtoms.length };
+  }, [allAtoms, reviews]);
+
+  const setVerdict = (name: string, next: ReviewVerdict) => {
+    setReviews((prev) => {
+      const existing = prev[name];
+      const toggled = existing?.verdict === next ? 'unreviewed' : next;
+      return {
+        ...prev,
+        [name]: { ...existing, verdict: toggled },
+      };
+    });
+  };
+
+  const setNote = (name: string, note: string) => {
+    setReviews((prev) => ({
+      ...prev,
+      [name]: { verdict: prev[name]?.verdict ?? 'flagged', note },
+    }));
+  };
+
+  const copyReviewSummary = () => {
+    const lines = allAtoms
+      .filter((a) => reviews[a.name]?.verdict === 'flagged' || reviews[a.name]?.note)
+      .map((a) => `- ${a.name}: ${reviews[a.name]?.note || 'Needs refinement'}`);
+    const payload =
+      lines.length > 0
+        ? `Praxis Atom Review Notes:\n${lines.join('\n')}`
+        : `Praxis Atom Review: ${counts.approved}/${counts.total} approved, 0 flagged.`;
+    navigator.clipboard?.writeText(payload);
+    setCopiedSummary(true);
+    setTimeout(() => setCopiedSummary(false), 1500);
+  };
+
+  return (
+    <div {...stylex.props(styles.root)}>
+      <div {...stylex.props(styles.toolbar)}>
+        <div {...stylex.props(styles.tabsRow)}>
+          {(
+            [
+              { id: 'batch1', label: 'Batch 1: Action, Input, Choice & Nav (15)' },
+              { id: 'core', label: 'Core Studio Atoms (9)' },
+              { id: 'ready', label: 'All Ready Atoms (24)' },
+              { id: 'pending', label: 'Pending Batch 2 & 3 (30)' },
+              { id: 'all', label: `All (${allAtoms.length})` },
+            ] as const
+          ).map((b) => (
+            <button
+              key={b.id}
+              type="button"
+              onClick={() => setBucket(b.id)}
+              {...stylex.props(styles.tabPill, bucket === b.id && styles.tabPillActive)}
+            >
+              {b.label}
+            </button>
+          ))}
+        </div>
+
+        <div {...stylex.props(styles.metaRow)}>
+          <span style={{ color: '#22c55e', fontWeight: 700 }}>Approved: {counts.approved}</span>
+          <span style={{ color: '#f59e0b', fontWeight: 700 }}>Flagged: {counts.flagged}</span>
+          <button type="button" onClick={copyReviewSummary} {...stylex.props(styles.verdictBtn)}>
+            {copiedSummary ? <Check size={12} /> : <Copy size={12} />}
+            <span>{copiedSummary ? 'Copied Notes' : 'Copy Review Notes'}</span>
+          </button>
+        </div>
+      </div>
+
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 8 }}>
+        <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+          {(
+            [
+              { id: 'all', label: 'All Verdicts' },
+              { id: 'unreviewed', label: 'Unreviewed' },
+              { id: 'approved', label: 'Approved' },
+              { id: 'flagged', label: 'Flagged' },
+            ] as const
+          ).map((vf) => (
+            <button
+              key={vf.id}
+              type="button"
+              onClick={() => setVerdictFilter(vf.id)}
+              {...stylex.props(styles.verdictBtn, verdictFilter === vf.id && styles.tabPillActive)}
+            >
+              {vf.label}
+            </button>
+          ))}
+        </div>
+
+        <input
+          type="search"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          placeholder="Filter atoms in review..."
+          aria-label="Filter atoms in review"
+          {...stylex.props(styles.noteInput)}
+          style={{ flex: '0 1 240px' }}
+        />
+      </div>
+
+      {visibleAtoms.map((atom, index) => {
+        const entry = reviews[atom.name] ?? { verdict: 'unreviewed' as ReviewVerdict };
+        const isBatch1 = BATCH_1_ATOM_NAMES.has(atom.name);
+        const batchBadge = isBatch1 ? 'BATCH 1' : atom.status !== 'base' ? 'CORE READY' : 'PENDING BASE';
+
+        return (
+          <section
+            key={atom.name}
+            {...stylex.props(
+              styles.card,
+              entry.verdict === 'approved' && styles.cardApproved,
+              entry.verdict === 'flagged' && styles.cardFlagged,
+            )}
+          >
+            <div {...stylex.props(styles.cardHeader)}>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+                  <span style={{ fontSize: 12, fontFamily: 'var(--praxis-font-mono)', color: 'var(--praxis-text-muted)' }}>
+                    #{index + 1}
+                  </span>
+                  <h3 style={{ margin: 0, fontSize: 15.5, fontWeight: 700 }}>{atom.name}</h3>
+                  <span
+                    style={{
+                      fontSize: 10,
+                      fontFamily: 'var(--praxis-font-mono)',
+                      fontWeight: 700,
+                      padding: '2px 7px',
+                      borderRadius: 9999,
+                      background: isBatch1 ? 'var(--praxis-accent-soft)' : 'var(--praxis-surface-inset)',
+                      color: isBatch1 ? 'var(--praxis-accent-primary)' : 'var(--praxis-text-secondary)',
+                    }}
+                  >
+                    {batchBadge}
+                  </span>
+                </div>
+                <div style={{ fontSize: 12, color: 'var(--praxis-text-secondary)' }}>{atom.summary}</div>
+              </div>
+
+              <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
+                <button
+                  type="button"
+                  onClick={() => setVerdict(atom.name, 'approved')}
+                  {...stylex.props(
+                    styles.verdictBtn,
+                    entry.verdict === 'approved' && styles.verdictApproved,
+                  )}
+                >
+                  <Check size={12} />
+                  <span>Approve</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setVerdict(atom.name, 'flagged')}
+                  {...stylex.props(
+                    styles.verdictBtn,
+                    entry.verdict === 'flagged' && styles.verdictFlagged,
+                  )}
+                >
+                  <Flag size={12} />
+                  <span>Flag</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onInspectInWorkbench(atom.name)}
+                  {...stylex.props(styles.verdictBtn)}
+                >
+                  <span>Workbench</span>
+                  <ArrowUpRight size={12} />
+                </button>
+              </div>
+            </div>
+
+            {entry.verdict === 'flagged' && (
+              <div
+                style={{
+                  padding: '8px 16px',
+                  borderBottom: '1px solid var(--praxis-border-subtle)',
+                  background: 'rgba(245, 158, 11, 0.06)',
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: 8,
+                }}
+              >
+                <span style={{ fontSize: 11.5, fontWeight: 600, color: '#f59e0b' }}>Review Note:</span>
+                <input
+                  type="text"
+                  value={entry.note ?? ''}
+                  onChange={(e) => setNote(atom.name, e.target.value)}
+                  placeholder="What should change on Desktop / Mobile / Web?"
+                  {...stylex.props(styles.noteInput)}
+                />
+              </div>
+            )}
+
+            <div {...stylex.props(styles.compareGrid)}>
+              {(
+                [
+                  { id: 'desktop', label: 'Desktop', sub: 'Fluent 2 × Glass' },
+                  { id: 'mobile', label: 'Mobile', sub: 'M3 Expressive' },
+                  { id: 'web', label: 'Web', sub: 'Toolcraft × shadcn' },
+                ] as const
+              ).map((col) => (
+                <PraxisProvider key={col.id} platform={col.id} colorMode={colorMode}>
+                  <div {...stylex.props(styles.platformCell)}>
+                    <div {...stylex.props(styles.platformHead)}>
+                      <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--praxis-text-primary)' }}>
+                        {col.label}
+                      </span>
+                      <span style={{ fontSize: 10.5, fontFamily: 'var(--praxis-font-mono)', color: 'var(--praxis-text-muted)' }}>
+                        {col.sub}
+                      </span>
+                    </div>
+                    <div style={{ minHeight: 54, display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
+                      <ErrorBoundary resetKey={`${atom.name}-${col.id}-${colorMode}`}>
+                        <AtomInteractivePreview record={atom} />
+                      </ErrorBoundary>
+                    </div>
+                    <PlatformTraitCaption record={atom} />
+                  </div>
+                </PraxisProvider>
+              ))}
+            </div>
+          </section>
+        );
+      })}
+    </div>
+  );
+}

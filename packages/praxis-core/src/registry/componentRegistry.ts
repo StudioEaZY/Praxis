@@ -244,6 +244,230 @@ const PRAXIS_OVERRIDES: Record<string, PraxisOverrideMeta> = {
       usedIn: ['Button', 'AdaptiveCommandSurface'],
     },
   },
+  // Batch 1 Optimized Praxis Atoms (15)
+  IconButton: {
+    status: 'ready',
+    atomicLevel: 'atom',
+    praxisExportName: 'PraxisIconButton',
+    summary: 'Compact square tool action adapting between Fluent 4px buttons, M3 circular touch morphs, and Toolcraft hairline icons.',
+    behavioralNotes: {
+      desktop: '32px/26px 4px square Fluent icon action with native keyboard shortcut tooltip.',
+      mobile: '44px/36px circular M3 Expressive tonal touch button that morphs corner radius on tap.',
+      web: '32px crisp monochrome primary or hairline secondary square tool button.',
+    },
+    relationships: {
+      extendsAstryx: 'IconButton',
+      morphsTo: ['Button', 'ToggleButton'],
+    },
+  },
+  ToggleButton: {
+    status: 'ready',
+    atomicLevel: 'atom',
+    praxisExportName: 'PraxisToggleButton',
+    summary: 'Stateful latched tool toggle with bottom Fluent indicator, M3 pill→squircle morph, and monochrome inversion.',
+    behavioralNotes: {
+      desktop: '32px Fluent flat toggle with bottom 2px accent indicator & inline Kbd hint.',
+      mobile: '44px M3 Expressive pill that morphs smoothly to a 14px rounded rectangle when pressed.',
+      web: '32px Toolcraft hairline toggle flipping to solid monochrome high-contrast when active.',
+    },
+    relationships: {
+      extendsAstryx: 'ToggleButton',
+      composedOf: ['Kbd'],
+      morphsTo: ['Switch'],
+    },
+  },
+  TextInput: {
+    status: 'ready',
+    atomicLevel: 'atom',
+    praxisExportName: 'PraxisTextInput',
+    summary: 'Single-line field adapting bottom-accent Fluent focus, spacious M3 tonal containers, and crisp Toolcraft hairlines.',
+    behavioralNotes: {
+      desktop: '32px 4px Fluent field with 2px bottom accent focus bar & empty-state Kbd shortcut hint.',
+      mobile: '46px M3 Expressive 14px tonal rounded input with generous 26px touch clear button.',
+      web: '32px crisp monochrome hairline studio field with sharp focus outline.',
+    },
+    relationships: {
+      extendsAstryx: 'TextInput',
+      composedOf: ['FieldLabel', 'FieldStatus', 'InputGroupText', 'Kbd'],
+    },
+  },
+  TextArea: {
+    status: 'ready',
+    atomicLevel: 'atom',
+    praxisExportName: 'PraxisTextArea',
+    summary: 'Multiline text & prompt editor with adaptive footer shortcut (`Ctrl/Cmd+Enter`), tabular char counter, and M3 padding.',
+    behavioralNotes: {
+      desktop: 'Fluent bottom-accent focus surface with footer Cmd/Ctrl+Enter keycap apply cue.',
+      mobile: '14px rounded M3 tonal container with comfortable 14px touch typography.',
+      web: 'Clean Toolcraft monospace-counter studio textarea.',
+    },
+    relationships: {
+      extendsAstryx: 'TextArea',
+      composedOf: ['FieldLabel', 'FieldStatus', 'Kbd'],
+    },
+  },
+  FieldLabel: {
+    status: 'ready',
+    atomicLevel: 'atom',
+    praxisExportName: 'PraxisFieldLabel',
+    summary: 'Form/inspector label scaling optical size and optional/unit hints across inspector and touch screens.',
+    behavioralNotes: {
+      desktop: 'Compact 11.5px inspector label with right-aligned monospace unit/shortcut hint.',
+      mobile: 'Spacious 13.5px M3 field header above 46px inputs.',
+      web: '12px high-contrast shadcn form label.',
+    },
+    relationships: {
+      extendsAstryx: 'FieldLabel',
+      usedIn: ['TextInput', 'TextArea'],
+    },
+  },
+  FieldStatus: {
+    status: 'ready',
+    atomicLevel: 'atom',
+    praxisExportName: 'PraxisFieldStatus',
+    summary: 'Semantic validation/helper row rendering inline on Desktop/Web and as an M3 tinted feedback pill on Mobile.',
+    behavioralNotes: {
+      desktop: '12px compact inline semantic icon + status text directly below dense fields.',
+      mobile: 'Tinted 10px M3 Expressive surface pill for clear mobile error/success legibility.',
+      web: 'Clean hairline status caption paired with ARIA live region semantics.',
+    },
+    relationships: {
+      extendsAstryx: 'FieldStatus',
+      usedIn: ['TextInput', 'TextArea'],
+    },
+  },
+  InputGroupText: {
+    status: 'ready',
+    atomicLevel: 'atom',
+    praxisExportName: 'PraxisInputGroupText',
+    summary: 'Prefix/suffix unit badge (`https://`, `px`, `@`) optically locked to TextInput heights across all 3 platforms.',
+    behavioralNotes: {
+      desktop: '32px 4px Fluent elevated monospace prefix/suffix chip.',
+      mobile: '46px 14px M3 tonal cap aligned with tall touch inputs.',
+      web: '32px 6px Toolcraft hairline unit addon.',
+    },
+    relationships: {
+      extendsAstryx: 'InputGroupText',
+      usedIn: ['TextInput'],
+    },
+  },
+  CheckboxInput: {
+    status: 'ready',
+    atomicLevel: 'atom',
+    praxisExportName: 'PraxisCheckboxInput',
+    summary: 'Tri-state checkbox (checked, unchecked, indeterminate) morphing corner radii and 44px touch targets across platforms.',
+    behavioralNotes: {
+      desktop: '16px 3px Fluent square check with accent fill.',
+      mobile: '20px 6px M3 rounded checkbox wrapped inside an accessible 44px touch target.',
+      web: '16px monochrome high-contrast shadcn checkbox.',
+    },
+    relationships: {
+      extendsAstryx: 'CheckboxInput',
+      usedIn: ['CheckboxListItem'],
+    },
+  },
+  CheckboxListItem: {
+    status: 'ready',
+    atomicLevel: 'atom',
+    praxisExportName: 'PraxisCheckboxListItem',
+    summary: 'Selectable option row combining PraxisCheckboxInput, description subline, and platform-native selection framing.',
+    behavioralNotes: {
+      desktop: '34px compact inspector row with Fluent 2px left accent bar & shortcut Kbd.',
+      mobile: '54px M3 tonal rounded card row with tactile accent highlight when active.',
+      web: '40px hairline studio row with clean hover state.',
+    },
+    relationships: {
+      extendsAstryx: 'CheckboxListItem',
+      composedOf: ['CheckboxInput', 'Kbd'],
+    },
+  },
+  RadioListItem: {
+    status: 'ready',
+    atomicLevel: 'atom',
+    praxisExportName: 'PraxisRadioListItem',
+    summary: 'Exclusive choice list row with left Fluent indicator, M3 Expressive tonal cards, and monochrome Web ring.',
+    behavioralNotes: {
+      desktop: 'Compact 34px radio row with Fluent accent dot & 2px left selection bar.',
+      mobile: '54px M3 tonal card container with enlarged 20px ring and subtle surface noise.',
+      web: '40px hairline monochrome radio row with optional status badge.',
+    },
+    relationships: {
+      extendsAstryx: 'RadioListItem',
+    },
+  },
+  SelectorOption: {
+    status: 'ready',
+    atomicLevel: 'atom',
+    praxisExportName: 'PraxisSelectorOption',
+    summary: 'Menu/palette option row adapting left-bar Fluent selection, M3 active pill framing, and Web checkmark clarity.',
+    behavioralNotes: {
+      desktop: '28px dense command/menu row with Fluent vertical accent stripe & Kbd.',
+      mobile: '48px full-pill M3 active selection container for thumb accuracy.',
+      web: '32px crisp studio dropdown option with trailing checkmark.',
+    },
+    relationships: {
+      extendsAstryx: 'SelectorOption',
+      composedOf: ['Kbd'],
+      usedIn: ['Select'],
+    },
+  },
+  Link: {
+    status: 'ready',
+    atomicLevel: 'atom',
+    praxisExportName: 'PraxisLink',
+    summary: 'Navigational link adapting Fluent hover underline, M3 pill touch chip, and shadcn offset underline.',
+    behavioralNotes: {
+      desktop: 'Fluent accent blue link revealing underline cleanly on pointer hover.',
+      mobile: 'M3 Expressive tinted pill link chip for reliable thumb tapping.',
+      web: 'High-contrast shadcn link with crisp 4px underline offset.',
+    },
+    relationships: {
+      extendsAstryx: 'Link',
+    },
+  },
+  Tab: {
+    status: 'ready',
+    atomicLevel: 'atom',
+    praxisExportName: 'PraxisTab',
+    summary: 'Navigation tab atom flipping between Fluent bottom accent pill, M3 Expressive tonal pills, and Web hairline bars.',
+    behavioralNotes: {
+      desktop: '30px Fluent tab with 2px accent bottom indicator & optional badge.',
+      mobile: '40px M3 Expressive full-pill tab with high-contrast solid active fill.',
+      web: '32px clean monochrome underline tab bar item.',
+    },
+    relationships: {
+      extendsAstryx: 'Tab',
+    },
+  },
+  BreadcrumbItem: {
+    status: 'ready',
+    atomicLevel: 'atom',
+    praxisExportName: 'PraxisBreadcrumbItem',
+    summary: 'Hierarchy crumb item using chevron vs `/` separators and M3 touch pill chips on mobile.',
+    behavioralNotes: {
+      desktop: 'Compact 12px Fluent crumb with chevron separator & subtle hover rectangle.',
+      mobile: '32px M3 tonal rounded pill chips with `/` separators.',
+      web: 'Clean 12.5px inline monospace/UI breadcrumb trail.',
+    },
+    relationships: {
+      extendsAstryx: 'BreadcrumbItem',
+    },
+  },
+  SegmentedControlItem: {
+    status: 'ready',
+    atomicLevel: 'atom',
+    praxisExportName: 'PraxisSegmentedControlItem',
+    summary: 'Standalone segment atom matching PraxisSegmented density and platform pill/radius geometry.',
+    behavioralNotes: {
+      desktop: '24px tight Fluent/C4D attribute toggle segment.',
+      mobile: '36px M3 Expressive pill segment flipping to solid primary pill when active.',
+      web: '28px elevated Toolcraft switcher segment.',
+    },
+    relationships: {
+      extendsAstryx: 'SegmentedControlItem',
+      usedIn: ['SegmentedControl'],
+    },
+  },
   Dialog: {
     status: 'ready',
     atomicLevel: 'organism',

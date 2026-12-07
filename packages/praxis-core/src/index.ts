@@ -114,6 +114,46 @@ export {
   type HarmonySurfaceMode,
 } from './components/ColorHarmonyPad.tsx';
 
+// Batch 1 Adaptive Atoms (15 core UI atoms across Desktop / Mobile / Web)
+export {
+  PraxisIconButton,
+  PraxisToggleButton,
+  type PraxisIconButtonProps,
+  type PraxisToggleButtonProps,
+} from './components/atoms/PraxisActionAtoms.tsx';
+export {
+  PraxisTextInput,
+  PraxisTextArea,
+  PraxisFieldLabel,
+  PraxisFieldStatus,
+  PraxisInputGroupText,
+  type PraxisTextInputProps,
+  type PraxisTextAreaProps,
+  type PraxisFieldLabelProps,
+  type PraxisFieldStatusProps,
+  type PraxisInputGroupTextProps,
+} from './components/atoms/PraxisInputAtoms.tsx';
+export {
+  PraxisCheckboxInput,
+  PraxisCheckboxListItem,
+  PraxisRadioListItem,
+  PraxisSelectorOption,
+  type PraxisCheckboxInputProps,
+  type PraxisCheckboxListItemProps,
+  type PraxisRadioListItemProps,
+  type PraxisSelectorOptionProps,
+} from './components/atoms/PraxisChoiceAtoms.tsx';
+export {
+  PraxisLink,
+  PraxisTab,
+  PraxisBreadcrumbItem,
+  PraxisSegmentedControlItem,
+  type PraxisLinkProps,
+  type PraxisTabProps,
+  type PraxisBreadcrumbItemProps,
+  type PraxisSegmentedControlItemProps,
+} from './components/atoms/PraxisNavAtoms.tsx';
+
 // Component registry & 174+ Astryx catalog
 export {
   PRAXIS_COMPONENT_REGISTRY,

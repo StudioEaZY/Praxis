@@ -5,6 +5,7 @@ import {
   Blocks,
   Boxes,
   Check,
+  Columns3,
   Copy,
   ExternalLink,
   Layers,
@@ -61,6 +62,11 @@ import {
   SavedCompositeStage,
   type SavedCustomComposite,
 } from '../components/AtomicComposer.tsx';
+import {
+  AtomInteractivePreview,
+  AtomReviewMatrix,
+  BATCH_1_ATOM_NAMES,
+} from '../components/AtomReviewMatrix.tsx';
 import { DeviceFrame } from '../components/DeviceFrame.tsx';
 import { ErrorBoundary } from '../components/ErrorBoundary.tsx';
 import { RelationshipGraph } from '../components/RelationshipGraph.tsx';
@@ -495,6 +501,7 @@ const COMPONENT_VARIANTS: Record<string, string[]> = {
   GradientPicker: ['Linear', 'Radial', 'Conic'],
   RangeInput: ['Compact', 'Full width'],
   Button: ['All Variants', 'With Shortcuts'],
+  TextInput: ['Default', 'Invalid'],
 };
 
 const PANEL_CONTROLLABLE = new Set([
@@ -513,6 +520,11 @@ const PANEL_CONTROLLABLE = new Set([
   'ColorHarmonyPad',
   'ScrubNumberField',
   'NumberInput',
+  'TextInput',
+  'TextArea',
+  'CheckboxListItem',
+  'RadioListItem',
+  'SelectorOption',
   'RotaryKnob',
 ]);
 
@@ -953,6 +965,9 @@ function ComponentLiveDemo({
     }
 
     default:
+      if (BATCH_1_ATOM_NAMES.has(record.name)) {
+        return maybeWrap(<AtomInteractivePreview record={record} variantTab={variantTab} />, 360);
+      }
       break;
   }
 
@@ -1008,9 +1023,10 @@ export function ComponentsPage({ onNavigate }: { onNavigate?: (route: PreviewRou
   const [query, setQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState<'all' | PraxisReadinessStatus>('all');
   const [categoryFilter, setCategoryFilter] = useState<string>('All');
-  const [viewMode, setViewMode] = useState<'workbench' | 'library'>('workbench');
-  const [selectedKey, setSelectedKey] = useState<string>('GradientPicker');
-  const [variantTab, setVariantTab] = useState<string>('Linear');
+  const [viewMode, setViewMode] = useState<'workbench' | 'library' | 'review'>('workbench');
+  const [compareAllPlatforms, setCompareAllPlatforms] = useState<boolean>(false);
+  const [selectedKey, setSelectedKey] = useState<string>('IconButton');
+  const [variantTab, setVariantTab] = useState<string>('Preview');
   const [wrapInPanel, setWrapInPanel] = useState<boolean>(false);
   const [copied, setCopied] = useState(false);
 
@@ -1128,6 +1144,9 @@ export function ComponentsPage({ onNavigate }: { onNavigate?: (route: PreviewRou
     setCategoryFilter('All');
     setStatusFilter('all');
     setQuery('');
+    if (viewMode === 'review' && next !== 'atom') {
+      setViewMode('workbench');
+    }
     if (next !== 'compose') {
       const firstCustom = customEntries.find((c) => c.record.atomicLevel === next);
       const firstBuiltIn = PRAXIS_COMPONENT_REGISTRY.find((c) => c.atomicLevel === next);
@@ -1205,12 +1224,23 @@ export function ComponentsPage({ onNavigate }: { onNavigate?: (route: PreviewRou
           <span style={{ color: 'var(--praxis-accent-primary)', fontWeight: 700 }}>● {stats.newCount} NEW</span>
           <span style={{ color: 'var(--praxis-text-muted)' }}>● {stats.base} Base</span>
           {activeAtomicTab !== 'compose' && (
-            <PraxisButton
-              label={viewMode === 'library' ? 'Workbench View' : 'Browse Tier Grid'}
-              variant="secondary"
-              icon={<LayoutGrid size={13} />}
-              onClick={() => setViewMode((v) => (v === 'library' ? 'workbench' : 'library'))}
-            />
+            <>
+              <PraxisButton
+                label="3-Platform Review (Atoms)"
+                variant={viewMode === 'review' ? 'primary' : 'secondary'}
+                icon={<Columns3 size={13} />}
+                onClick={() => {
+                  setActiveAtomicTab('atom');
+                  setViewMode((v) => (v === 'review' ? 'workbench' : 'review'));
+                }}
+              />
+              <PraxisButton
+                label={viewMode === 'library' ? 'Workbench View' : 'Browse Tier Grid'}
+                variant="secondary"
+                icon={<LayoutGrid size={13} />}
+                onClick={() => setViewMode((v) => (v === 'library' ? 'workbench' : 'library'))}
+              />
+            </>
           )}
         </div>
       </div>
@@ -1272,6 +1302,10 @@ export function ComponentsPage({ onNavigate }: { onNavigate?: (route: PreviewRou
 
       {activeAtomicTab === 'compose' ? (
         <AtomicComposer onSaveComposite={handleSaveComposite} />
+      ) : viewMode === 'review' ? (
+        <AtomReviewMatrix
+          onInspectInWorkbench={(name) => selectEntry(name, true)}
+        />
       ) : (
         <div {...stylex.props(styles.layout)}>
           <aside {...stylex.props(styles.sidebar)}>
@@ -1570,6 +1604,9 @@ export function ComponentsPage({ onNavigate }: { onNavigate?: (route: PreviewRou
                             Modal ↔ BottomSheet
                           </div>
                         )}
+                        {!customComposite && BATCH_1_ATOM_NAMES.has(item.name) && (
+                          <AtomInteractivePreview record={item} />
+                        )}
                         {!customComposite && item.status === 'base' && (
                           <div style={{ fontSize: 11, fontFamily: 'var(--praxis-font-mono)', textAlign: 'center', color: 'var(--praxis-text-muted)' }}>
                             {item.atomicLevel.toUpperCase()} · {item.category}
@@ -1633,22 +1670,33 @@ export function ComponentsPage({ onNavigate }: { onNavigate?: (route: PreviewRou
               </div>
 
               <div {...stylex.props(styles.toolcraftStage)}>
-                {(tabsForSelected.length > 1 || showPanelToggle) && (
-                  <div {...stylex.props(styles.variantTabBar)}>
-                    <div role="tablist" aria-label={`${selected.name} variants`} {...stylex.props(styles.variantTabsLeft)}>
-                      {tabsForSelected.map((tab) => (
-                        <button
-                          key={tab}
-                          type="button"
-                          role="tab"
-                          aria-selected={activeTab === tab}
-                          onClick={() => setVariantTab(tab)}
-                          {...stylex.props(styles.variantTab, activeTab === tab && styles.variantTabActive)}
-                        >
-                          {tab}
-                        </button>
-                      ))}
-                    </div>
+                <div {...stylex.props(styles.variantTabBar)}>
+                  <div role="tablist" aria-label={`${selected.name} variants`} {...stylex.props(styles.variantTabsLeft)}>
+                    {tabsForSelected.map((tab) => (
+                      <button
+                        key={tab}
+                        type="button"
+                        role="tab"
+                        aria-selected={activeTab === tab}
+                        onClick={() => setVariantTab(tab)}
+                        {...stylex.props(styles.variantTab, activeTab === tab && styles.variantTabActive)}
+                      >
+                        {tab}
+                      </button>
+                    ))}
+                  </div>
+
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
+                    <button
+                      type="button"
+                      aria-pressed={compareAllPlatforms}
+                      onClick={() => setCompareAllPlatforms((c) => !c)}
+                      {...stylex.props(styles.shellToggle, compareAllPlatforms && styles.shellToggleActive)}
+                      title="Compare Desktop, Mobile, and Web side-by-side"
+                    >
+                      <Columns3 size={12} />
+                      <span>{compareAllPlatforms ? '3-Platform Split' : 'Compare 3 Platforms'}</span>
+                    </button>
 
                     {showPanelToggle && (
                       <button
@@ -1663,30 +1711,58 @@ export function ComponentsPage({ onNavigate }: { onNavigate?: (route: PreviewRou
                       </button>
                     )}
                   </div>
-                )}
+                </div>
 
-                <DeviceFrame
-                  platform={platform}
-                  colorMode={colorMode}
-                  posture={posture}
-                  touchCapable={touchCapable}
-                  title={`${selected.name} · ${activeTab}`}
-                >
-                  <ErrorBoundary resetKey={`${selectedEntry.key}-${activeTab}-${platform}-${colorMode}-${wrapInPanel}`}>
-                    {selectedCustom ? (
-                      <div style={{ maxWidth: 420, marginInline: 'auto' }}>
-                        <SavedCompositeStage composite={selectedCustom} />
-                      </div>
-                    ) : (
-                      <ComponentLiveDemo
-                        record={selected}
-                        variantTab={activeTab}
-                        wrapInPanel={wrapInPanel}
-                        onNavigate={onNavigate}
-                      />
-                    )}
-                  </ErrorBoundary>
-                </DeviceFrame>
+                {compareAllPlatforms ? (
+                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: 12 }}>
+                    {(['desktop', 'mobile', 'web'] as const).map((plat) => (
+                      <DeviceFrame
+                        key={plat}
+                        platform={plat}
+                        colorMode={colorMode}
+                        posture={posture}
+                        touchCapable={plat === 'mobile'}
+                        title={`${selected.name} · ${plat}`}
+                      >
+                        <ErrorBoundary resetKey={`${selectedEntry.key}-${activeTab}-${plat}-${colorMode}-${wrapInPanel}`}>
+                          {selectedCustom ? (
+                            <SavedCompositeStage composite={selectedCustom} />
+                          ) : (
+                            <ComponentLiveDemo
+                              record={selected}
+                              variantTab={activeTab}
+                              wrapInPanel={wrapInPanel}
+                              onNavigate={onNavigate}
+                            />
+                          )}
+                        </ErrorBoundary>
+                      </DeviceFrame>
+                    ))}
+                  </div>
+                ) : (
+                  <DeviceFrame
+                    platform={platform}
+                    colorMode={colorMode}
+                    posture={posture}
+                    touchCapable={touchCapable}
+                    title={`${selected.name} · ${activeTab}`}
+                  >
+                    <ErrorBoundary resetKey={`${selectedEntry.key}-${activeTab}-${platform}-${colorMode}-${wrapInPanel}`}>
+                      {selectedCustom ? (
+                        <div style={{ maxWidth: 420, marginInline: 'auto' }}>
+                          <SavedCompositeStage composite={selectedCustom} />
+                        </div>
+                      ) : (
+                        <ComponentLiveDemo
+                          record={selected}
+                          variantTab={activeTab}
+                          wrapInPanel={wrapInPanel}
+                          onNavigate={onNavigate}
+                        />
+                      )}
+                    </ErrorBoundary>
+                  </DeviceFrame>
+                )}
               </div>
 
               {/* Atomic Hierarchy Progression Strip */}
