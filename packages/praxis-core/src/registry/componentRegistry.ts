@@ -4,6 +4,7 @@ import {
 } from './astryxCatalog.generated.ts';
 
 export type PraxisReadinessStatus = 'ready' | 'new' | 'base';
+export type AtomicLevel = 'atom' | 'molecule' | 'organism' | 'template' | 'page';
 
 export type ComponentCategory = AstryxCatalogCategory | 'Praxis Studio & Tactile';
 
@@ -26,6 +27,7 @@ export interface PraxisComponentRecord {
   praxisImportPath: string;
   category: ComponentCategory;
   status: PraxisReadinessStatus;
+  atomicLevel: AtomicLevel;
   summary: string;
   behavioralNotes: BehavioralNotes;
   relationships: ComponentRelationships;
@@ -33,6 +35,7 @@ export interface PraxisComponentRecord {
 
 interface PraxisOverrideMeta {
   status: 'ready' | 'new';
+  atomicLevel: AtomicLevel;
   category?: ComponentCategory;
   praxisExportName?: string;
   summary: string;
@@ -40,15 +43,137 @@ interface PraxisOverrideMeta {
   relationships: ComponentRelationships;
 }
 
+const ASTRYX_TEMPLATE_NAMES = new Set([
+  'AppShell',
+  'Layout',
+  'LayoutContent',
+  'LayoutFooter',
+  'LayoutHeader',
+  'LayoutPanel',
+]);
+
+const ASTRYX_ORGANISM_NAMES = new Set([
+  'AlertDialog',
+  'BottomSheet',
+  'BottomSheetSwitcher',
+  'Calendar',
+  'Card',
+  'Carousel',
+  'ChatComposer',
+  'ChatComposerDrawer',
+  'ChatLayout',
+  'ChatMessage',
+  'ChatMessageList',
+  'ClickableCard',
+  'CollapsibleGroup',
+  'CommandPalette',
+  'CommandPaletteGroup',
+  'CommandPaletteList',
+  'ComplexSelector',
+  'Dialog',
+  'Drawer',
+  'DropdownMenu',
+  'FormLayout',
+  'InternationalizationProvider',
+  'Lightbox',
+  'LinkProvider',
+  'List',
+  'Markdown',
+  'MediaTheme',
+  'MetadataList',
+  'MobileNav',
+  'PowerSearch',
+  'SelectableCard',
+  'SideNav',
+  'SideNavCollapseButton',
+  'SideNavHeading',
+  'SideNavItem',
+  'SideNavSection',
+  'Table',
+  'TableBody',
+  'TableFooter',
+  'TableHeader',
+  'TableRow',
+  'TableSelectionToolbar',
+  'Theme',
+  'TopNav',
+  'TopNavMegaMenu',
+  'TopNavMegaMenuFeaturedCard',
+  'TopNavMegaMenuItem',
+  'TopNavMenu',
+  'TreeList',
+]);
+
+const ASTRYX_ATOM_NAMES = new Set([
+  'AspectRatio',
+  'Avatar',
+  'AvatarStatusDot',
+  'Badge',
+  'Blockquote',
+  'BreadcrumbItem',
+  'Button',
+  'Center',
+  'CheckboxInput',
+  'CheckboxListItem',
+  'Citation',
+  'Code',
+  'DialogHeader',
+  'Divider',
+  'DrawerHeader',
+  'DropdownMenuCheckboxItem',
+  'DropdownMenuDivider',
+  'DropdownMenuItem',
+  'DropdownMenuRadioItem',
+  'FieldLabel',
+  'FieldStatus',
+  'Heading',
+  'Icon',
+  'IconButton',
+  'InfoTip',
+  'InputGroupText',
+  'Item',
+  'Kbd',
+  'Link',
+  'NavIcon',
+  'NumberInput',
+  'RadioListItem',
+  'SegmentedControlItem',
+  'SelectorOption',
+  'Skeleton',
+  'Slider',
+  'Spinner',
+  'StatusDot',
+  'Step',
+  'Switch',
+  'Tab',
+  'Text',
+  'TextArea',
+  'TextInput',
+  'Thumbnail',
+  'Timer',
+  'Timestamp',
+  'ToggleButton',
+  'Token',
+  'VisuallyHidden',
+]);
+
+function inferAstryxAtomicLevel(name: string): AtomicLevel {
+  if (ASTRYX_TEMPLATE_NAMES.has(name)) return 'template';
+  if (ASTRYX_ORGANISM_NAMES.has(name)) return 'organism';
+  if (ASTRYX_ATOM_NAMES.has(name)) return 'atom';
+  return 'molecule';
+}
+
 const PRAXIS_OVERRIDES: Record<string, PraxisOverrideMeta> = {
   Button: {
     status: 'ready',
+    atomicLevel: 'atom',
     praxisExportName: 'PraxisButton',
     summary:
-      'Adaptive action button: flat Windows Fluent 2 padding on Desktop, M3 Expressive pills on Mobile, monochrome precision on Web.',
+      'Adaptive action button controlled by buttonStyle trait: flat Windows Fluent 2 padding, M3 Expressive pills, or Toolcraft monochrome.',
     behavioralNotes: {
       desktop: 'Flat Windows Fluent 2 button (32px height, 14px padding, 4px corners) + inline <Kbd> badge.',
-      mobile: '44px+ M3 Expressive pill button with fractalNoise grain and spring morph feedback.',
+      mobile: '44px+ M3 Expressive pill button with subtle grain and spring morph feedback.',
       web: '32px crisp monochrome primary / hairline secondary adapting to touch or shortcuts.',
     },
     relationships: {
@@ -57,46 +182,33 @@ const PRAXIS_OVERRIDES: Record<string, PraxisOverrideMeta> = {
       usedIn: ['AdaptiveCommandSurface'],
     },
   },
-  Select: {
-    status: 'ready',
-    praxisExportName: 'PraxisSelect',
-    summary:
-      'Single-line StyleX dropdown selector with portaled viewport-clamped popover, active check indicator, and keyboard arrow navigation.',
-    behavioralNotes: {
-      desktop: 'Fluent 2 crisp 4px control with ChevronDown alignment and keyboard cycling.',
-      mobile: 'Touch-friendly portaled menu with prominent selected option highlight.',
-      web: 'Zero-wrap label truncation with clean portaled list matching active theme tokens.',
-    },
-    relationships: {
-      extendsAstryx: 'Select',
-      usedIn: ['ColorPicker', 'GradientPicker', 'FontPicker'],
-    },
-  },
   Slider: {
     status: 'ready',
+    atomicLevel: 'atom',
     praxisExportName: 'PraxisSlider',
     summary:
-      'Single/dual-range parameter slider with tick marks, Mobile sinusoidal wave track, inline ScrubNumberField readout, Shift 10× fine scrub, and double-click to reset.',
+      'Single/dual-range parameter slider driven by sliderStyle & fineScrubModifier traits, paired with inline ScrubNumberField readout.',
     behavioralNotes: {
-      desktop: 'Precision studio rail with circular specular glass thumb, Shift+Drag 0.1× scrubbing & 2×-click reset.',
-      mobile: 'Expressive 14px M3 track with vertical gap pill thumb (or harmonic wave) & double-tap reset.',
-      web: '2px Toolcraft rail with 8×14px vertical bar handle, dual-thumb range, and bipolar center mode.',
+      desktop: 'Circular specular thumb (`fluent-circle`), configurable fine modifier & 2×-click reset.',
+      mobile: 'Expressive 14px M3 track with vertical gap pill thumb (`m3-thick` / `wave`) & double-tap reset.',
+      web: '2px Toolcraft rail with 8×14px vertical bar handle (`toolcraft-bar`), dual-thumb range, and bipolar mode.',
     },
     relationships: {
       extendsAstryx: 'Slider',
       morphsTo: ['RotaryKnob', 'ScrubNumberField'],
       composedOf: ['ScrubNumberField'],
-      usedIn: ['ColorSwatchPicker', 'ChannelMixer'],
+      usedIn: ['ColorSwatchPicker', 'ChannelMixer', 'ColorHarmonyPad'],
     },
   },
   Switch: {
     status: 'ready',
+    atomicLevel: 'atom',
     praxisExportName: 'PraxisSwitch',
-    summary: 'Platform-adaptive binary toggle morphing from rectangular Desktop Fluent 2 switch to Material You spring capsule.',
+    summary: 'Trait-driven binary toggle morphing cleanly between Rectangular, Stadium Capsule, and M3 Expressive.',
     behavioralNotes: {
-      desktop: 'Compact 36×18px rectangular Fluent 2 toggle with crisp 2px thumb.',
-      mobile: '52×32px rounded pill switch with tactile expanding thumb + check mark.',
-      web: '36×20px crisp capsule switch.',
+      desktop: 'Compact 36×18px rectangular Fluent 2 toggle (`rectangular`) with crisp 2px thumb.',
+      mobile: '52×32px rounded pill switch (`m3-expressive`) with tactile expanding thumb + check mark.',
+      web: '36×20px crisp capsule switch (`capsule`).',
     },
     relationships: {
       extendsAstryx: 'Switch',
@@ -104,11 +216,12 @@ const PRAXIS_OVERRIDES: Record<string, PraxisOverrideMeta> = {
   },
   SegmentedControl: {
     status: 'ready',
+    atomicLevel: 'molecule',
     praxisExportName: 'PraxisSegmented',
-    summary: 'Mode & attribute tab selector (Basic / Color / Reflectence on Desktop; icon pills on Mobile).',
+    summary: 'Mode & attribute tab selector adapting padding/targets by active density and touch traits.',
     behavioralNotes: {
       desktop: 'Tight 24px inspector tab strip matching C4D/Blender attribute headers.',
-      mobile: '36px+ rounded icon-first segmented pill bar.',
+      mobile: '36px+ rounded touch segmented pill bar.',
       web: 'Balanced studio tab selector with crisp elevated active pill.',
     },
     relationships: {
@@ -118,12 +231,13 @@ const PRAXIS_OVERRIDES: Record<string, PraxisOverrideMeta> = {
   },
   Kbd: {
     status: 'ready',
+    atomicLevel: 'atom',
     praxisExportName: 'PraxisKbd',
-    summary: 'Context-aware keyboard shortcut cap that auto-adapts or hides on touch-only Mobile viewports.',
+    summary: 'Context-aware keyboard shortcut cap controlled by `showKeyboardHints` trait.',
     behavioralNotes: {
-      desktop: 'Renders crisp monospace keycaps (Ctrl+↵, Shift, Alt+Click).',
+      desktop: 'Renders crisp monospace keycaps (⌘+↵, Shift, Alt+Click).',
       mobile: 'Hides keyboard clutter or transforms into a compact touch-gesture pill.',
-      web: 'Shown on fine-pointer wide viewports; hidden when inheriting Mobile touch rules.',
+      web: 'Shown when `showKeyboardHints` is true; switches cleanly on touch viewports.',
     },
     relationships: {
       extendsAstryx: 'Kbd',
@@ -132,12 +246,13 @@ const PRAXIS_OVERRIDES: Record<string, PraxisOverrideMeta> = {
   },
   Dialog: {
     status: 'ready',
+    atomicLevel: 'organism',
     praxisExportName: 'PraxisAdaptiveDialog',
-    summary: 'Unified overlay container that morphs from a centered Desktop window to a thumb-reachable Mobile BottomSheet.',
+    summary: 'Unified overlay container governed by `dialogPresentation` (`modal` ↔ `bottom-sheet`).',
     behavioralNotes: {
-      desktop: 'Centered floating window with backdrop blur and Escape dismissal.',
-      mobile: 'Bottom-anchored sheet with drag handle and swipe-friendly target height.',
-      web: 'Floating modal on wide screens; bottom sheet when viewport is compact or coarse-touch.',
+      desktop: 'Centered floating window (`modal`) with backdrop blur and Escape dismissal.',
+      mobile: 'Bottom-anchored sheet (`bottom-sheet`) with drag handle and swipe-friendly target height.',
+      web: 'Floating modal on wide screens; bottom sheet when inheriting mobile touch ergonomics.',
     },
     relationships: {
       extendsAstryx: 'Dialog',
@@ -146,11 +261,12 @@ const PRAXIS_OVERRIDES: Record<string, PraxisOverrideMeta> = {
   },
   BottomSheet: {
     status: 'ready',
+    atomicLevel: 'organism',
     praxisExportName: 'PraxisAdaptiveDialog',
-    summary: 'Mobile-native sheet behavior paired directly with Dialog via PraxisAdaptiveDialog.',
+    summary: 'Bottom-sheet modal presentation paired directly with Dialog via PraxisAdaptiveDialog.',
     behavioralNotes: {
-      desktop: 'Promoted to floating Dialog on Desktop.',
-      mobile: 'Primary modal presentation with drag handle and tactile noise surface.',
+      desktop: 'Promoted to floating Dialog modal on Desktop.',
+      mobile: 'Primary sheet presentation with drag handle and tactile noise surface.',
       web: 'Activates automatically on compact touch viewports.',
     },
     relationships: {
@@ -160,12 +276,13 @@ const PRAXIS_OVERRIDES: Record<string, PraxisOverrideMeta> = {
   },
   Card: {
     status: 'ready',
+    atomicLevel: 'organism',
     praxisExportName: 'InspectorPanel',
-    summary: 'Extended as optional Praxis InspectorPanel container with header Reset (↺) and collapsible drawer. All Praxis controls also render standalone without headers.',
+    summary: 'Extended as optional Praxis InspectorPanel container with header Reset (↺) and collapsible drawer. Controls work standalone too.',
     behavioralNotes: {
-      desktop: 'Compact 7px-radius docked panel with hairline borders.',
-      mobile: '22px-radius frosted ceramic card with optional fractalNoise texture.',
-      web: '12px-radius matte obsidian/paper panel container.',
+      desktop: 'Compact docked panel with hairline borders.',
+      mobile: 'Generous 24px frosted ceramic card with optional subtle grain.',
+      web: 'Clean matte obsidian/paper panel container.',
     },
     relationships: {
       extendsAstryx: 'Card',
@@ -174,12 +291,13 @@ const PRAXIS_OVERRIDES: Record<string, PraxisOverrideMeta> = {
   },
   CommandPalette: {
     status: 'ready',
+    atomicLevel: 'organism',
     praxisExportName: 'AdaptiveCommandSurface',
-    summary: 'Evolved alongside ChatLayout into AdaptiveCommandSurface for Desktop scripting vs Mobile AI Command Bar.',
+    summary: 'Evolved alongside ChatLayout into AdaptiveCommandSurface governed by `commandPresentation`.',
     behavioralNotes: {
-      desktop: 'Full keyboard-driven palette & docked script/AI split.',
-      mobile: 'Surfaces as a 1/4-screen AI intent bar with quick chips.',
-      web: 'Responsive command surface inheriting Desktop or Mobile ergonomics.',
+      desktop: 'Full keyboard-driven script editor & AI copilot split (`docked-script`).',
+      mobile: 'Abstracted to 1/4-screen AI intent bar (`ai-quarter-sheet`) with quick chips.',
+      web: 'Supports `split-foldable` dual pane when foldable posture is active.',
     },
     relationships: {
       extendsAstryx: 'CommandPalette',
@@ -188,6 +306,7 @@ const PRAXIS_OVERRIDES: Record<string, PraxisOverrideMeta> = {
   },
   ChatLayout: {
     status: 'ready',
+    atomicLevel: 'organism',
     praxisExportName: 'AdaptiveCommandSurface',
     summary: 'Integrated as the AI copilot surface inside AdaptiveCommandSurface across platforms.',
     behavioralNotes: {
@@ -202,11 +321,12 @@ const PRAXIS_OVERRIDES: Record<string, PraxisOverrideMeta> = {
   },
   NumberInput: {
     status: 'ready',
+    atomicLevel: 'atom',
     praxisExportName: 'ScrubNumberField',
-    summary: 'Upgraded into atomic ScrubNumberField with horizontal body scrub + double-click reset and vertical unit-handle scrub.',
+    summary: 'Upgraded into atomic ScrubNumberField with horizontal body scrub + double-click reset and unit stepper arrows.',
     behavioralNotes: {
-      desktop: '26px compact X/Y/Z axis field with horizontal body scrub, click-to-edit, and vertical unit scrub.',
-      mobile: '36px+ touch-friendly numeric field & double-tap body reset.',
+      desktop: 'Fixed-width axis field with horizontal body scrub, click-to-edit, and vertical unit stepper.',
+      mobile: 'Touch-friendly numeric field with double-tap body reset.',
       web: 'Seamless keyboard entry + dual-axis pointer scrubbing.',
     },
     relationships: {
@@ -217,67 +337,18 @@ const PRAXIS_OVERRIDES: Record<string, PraxisOverrideMeta> = {
 };
 
 const PRAXIS_NEW_COMPONENTS: PraxisComponentRecord[] = [
-  {
-    name: 'RotaryKnob',
-    importPath: '@praxis/core',
-    praxisImportPath: '@praxis/core',
-    category: 'Praxis Studio & Tactile',
-    status: 'new',
-    summary:
-      'Brushed-metallic noise dial with radial indicator dots. Supports vertical scrub, Shift fine-tune, and double-click reset.',
-    behavioralNotes: {
-      desktop: 'Vertical drag + Shift 0.1× fine adjustment + double-click / Alt+Click reset.',
-      mobile: '68px+ touch dial with multi-touch capture & double-tap reset.',
-      web: 'Adapts dial size and glow ring based on pointer precision.',
-    },
-    relationships: {
-      morphsTo: ['Slider', 'ScrubNumberField'],
-    },
-  },
-  {
-    name: 'VectorPad',
-    importPath: '@praxis/core',
-    praxisImportPath: '@praxis/core',
-    category: 'Praxis Studio & Tactile',
-    status: 'new',
-    summary:
-      '2D micro-dot coordinate pad with crosshair axes. Drag across X/Y [-1, 1] and double-click to center at (0, 0).',
-    behavioralNotes: {
-      desktop: 'Crosshair cursor, Shift 0.2× damping, double-click to center.',
-      mobile: 'Finger-friendly dot matrix surface with double-tap center reset.',
-      web: 'Matte obsidian inset pad with crisp puck ring.',
-    },
-    relationships: {
-      morphsTo: ['ScrubNumberField', 'Slider'],
-    },
-  },
-  {
-    name: 'InspectorPanel',
-    importPath: '@praxis/core',
-    praxisImportPath: '@praxis/core',
-    category: 'Praxis Studio & Tactile',
-    status: 'new',
-    summary:
-      'Optional collapsible studio wrapper card with header Reset (↺) button and selectable noise/dot-matrix surfaces. Controls work standalone without it.',
-    behavioralNotes: {
-      desktop: 'Tight 7px corners, 1px hairline border, compact 10px padding.',
-      mobile: '22px squircle surface with optional fractalNoise grain & 34px touch buttons.',
-      web: '12px clean panel container accepting any standalone control as children.',
-    },
-    relationships: {
-      extendsAstryx: 'Card',
-    },
-  },
+  // ATOMS
   {
     name: 'ScrubNumberField',
     importPath: '@praxis/core',
     praxisImportPath: '@praxis/core',
     category: 'Praxis Studio & Tactile',
     status: 'new',
+    atomicLevel: 'atom',
     summary:
-      'Atomic numeric scrub primitive used across all numeric fields: drag body left/right (with double-click reset & single-click edit), or drag the right unit slot up/down (without double-click reset).',
+      'Atomic numeric scrub primitive used across all numeric fields: horizontal body scrub + double-click reset, fixed-width click-to-edit, and hover up/down stepper arrows in the measuring unit slot.',
     behavioralNotes: {
-      desktop: 'Body: ew-resize + Shift 0.1× + dblclick reset + click edit; Unit cap: ns-resize vertical scrub.',
+      desktop: 'Fixed-width edit mode, ew-resize body + 2×-click reset, unit cap ±1 stepper & vertical scrub.',
       mobile: '36px+ touch height with double-tap body reset and direct numeric keypad entry.',
       web: 'Powers Slider readouts, GradientPicker, ColorPicker, RangeInput, and FontPicker.',
     },
@@ -287,90 +358,94 @@ const PRAXIS_NEW_COMPONENTS: PraxisComponentRecord[] = [
     },
   },
   {
-    name: 'ColorSwatchPicker',
+    name: 'Select',
     importPath: '@praxis/core',
     praxisImportPath: '@praxis/core',
     category: 'Praxis Studio & Tactile',
     status: 'new',
+    atomicLevel: 'atom',
     summary:
-      'Cross-platform color selector that morphs from Mobile dot carousel to Web #HEX pills to Desktop RGB sliders + summonable Color Wheel.',
+      'Single-line StyleX dropdown (`PraxisSelect`) with portaled viewport-clamped menu, active check indicator, and keyboard arrow navigation.',
     behavioralNotes: {
-      desktop: 'Compact gradient RGB sliders + swatch trigger (summons Color Wheel) + #HEX readout.',
-      mobile: 'Scrollable circular dots with < / > navigation arrows.',
-      web: '2-column #HEX pill swatch cards with active outline.',
+      desktop: 'Fluent 2 crisp control with aligned ChevronDown and arrow-key cycling.',
+      mobile: 'Touch-friendly portaled listbox inheriting base platform theme tokens.',
+      web: 'Zero-wrap ellipsis trigger with clean portaled list.',
     },
     relationships: {
-      composedOf: ['Slider', 'ColorPicker'],
+      usedIn: ['ColorPicker', 'GradientPicker', 'FontPicker'],
     },
   },
   {
-    name: 'AdaptiveCommandSurface',
+    name: 'RotaryKnob',
     importPath: '@praxis/core',
     praxisImportPath: '@praxis/core',
     category: 'Praxis Studio & Tactile',
     status: 'new',
+    atomicLevel: 'atom',
     summary:
-      'Enacts behavioral UI abstraction: full Script Editor + AI Copilot on Desktop, 1/4-screen AI Command Bar on Mobile, and hinge-split on Foldable.',
+      'Brushed-metallic noise dial with radial indicator dots. Supports vertical scrub, fine scrub modifier, and reset gesture.',
     behavioralNotes: {
-      desktop: 'Full docked Script Editor + AI Copilot + Ctrl+Enter Run shortcut.',
-      mobile: 'Abstracts heavy script editor behind secondary drawer; leads with 1/4-screen AI Command Bar.',
-      web: 'Inherits Desktop split on wide screens; AI-first drawer on compact/foldable posture.',
+      desktop: 'Vertical drag + configurable fine modifier + reset gesture.',
+      mobile: '68px+ touch dial with multi-touch capture & double-tap reset.',
+      web: 'Adapts dial size and glow ring based on pointer precision.',
     },
     relationships: {
-      extendsAstryx: 'CommandPalette',
-      morphsTo: ['ChatLayout'],
-      composedOf: ['Button', 'Kbd'],
+      morphsTo: ['Slider', 'ScrubNumberField'],
+      usedIn: ['ColorHarmonyPad'],
     },
   },
   {
-    name: 'CurveEditor',
+    name: 'AnchorGrid',
     importPath: '@praxis/core',
     praxisImportPath: '@praxis/core',
     category: 'Praxis Studio & Tactile',
     status: 'new',
+    atomicLevel: 'atom',
     summary:
-      'Toolcraft-grade RGB/Single tone curve editor with Smooth (monotone Hermite) vs Linear toggle, presets, and full keyboard nudging.',
+      '3×3 transform origin and alignment grid modeled on Toolcraft AnchorGridControl with arrow-key radiogroup navigation.',
     behavioralNotes: {
-      desktop: 'Precision crosshair curve canvas, Shift 0.2× fine point drag, Arrow/Delete keyboard editing.',
-      mobile: 'Larger touch handles, tap-to-insert points, quick Linear/Smooth pill toggle.',
-      web: 'Supports RGB + R/G/B ghost curves and accessible SVG slider roles.',
+      desktop: 'Full-width 3-column cell grid with emphasized border & scaling center dot.',
+      mobile: 'Expanded 44px touch cells.',
+      web: 'Full keyboard arrow-key radiogroup navigation.',
     },
     relationships: {},
   },
+
+  // MOLECULES
   {
-    name: 'GradientPicker',
+    name: 'RangeInput',
     importPath: '@praxis/core',
     praxisImportPath: '@praxis/core',
     category: 'Praxis Studio & Tactile',
     status: 'new',
+    atomicLevel: 'molecule',
     summary:
-      'Toolcraft-grade Linear/Radial/Conic gradient builder with perched stop pins above the checkerboard track, atomic ScrubNumberFields, and Color Wheel triggers.',
+      'Dual start/end numeric range control built atomically from two ScrubNumberFields with automatic min<=max clamping.',
     behavioralNotes: {
-      desktop: 'Floating pin badges above bar, joined [Swatch+Hex | Opacity %] InputGroups, Angle ° scrubber.',
-      mobile: 'Touch-friendly gradient bar & expandable stop inspector.',
-      web: 'Real-time CSS gradient preview with click-to-insert & double-click pin removal.',
+      desktop: 'Compact inline pair or full-width stacked start/end scrub fields.',
+      mobile: 'Touch-sized paired inputs with automatic min<=max clamping.',
+      web: 'Supports horizontal body scrub, unit vertical stepper, and double-click reset.',
     },
     relationships: {
-      composedOf: ['ColorPicker', 'ScrubNumberField'],
+      composedOf: ['ScrubNumberField'],
     },
   },
   {
-    name: 'ColorPicker',
+    name: 'VectorPad',
     importPath: '@praxis/core',
     praxisImportPath: '@praxis/core',
     category: 'Praxis Studio & Tactile',
     status: 'new',
+    atomicLevel: 'molecule',
     summary:
-      'Toolcraft-grade Color Wheel & 2D SV Square picker with HSV-preserving boundary drags, rainbow Hue/Alpha sliders, HEX/RGB/HSL ScrubNumberFields, and EyeDropper.',
+      '2D micro-dot coordinate pad with crosshair axes. Drag across X/Y [-1, 1] and reset to center at (0, 0).',
     behavioralNotes: {
-      desktop: 'Hue-preserving SV/Wheel drag, atomic ScrubNumberFields for Opacity/RGB/HSL, EyeDropper API.',
-      mobile: 'Touch-captured wheel/square surfaces + portal popover adapting to BottomSheet.',
-      web: 'Buffered HEX entry + WCAG accessible slider roles with checkerboard alpha track.',
+      desktop: 'Crosshair cursor, fine damping, double-click to center.',
+      mobile: 'Finger-friendly dot matrix surface with double-tap center reset.',
+      web: 'Matte obsidian inset pad with crisp puck ring.',
     },
     relationships: {
-      morphsTo: ['ColorPalette', 'ColorSwatchPicker'],
-      composedOf: ['ScrubNumberField'],
-      usedIn: ['GradientPicker', 'ColorSwatchPicker', 'FontPicker'],
+      morphsTo: ['ScrubNumberField', 'Slider'],
     },
   },
   {
@@ -379,8 +454,9 @@ const PRAXIS_NEW_COMPONENTS: PraxisComponentRecord[] = [
     praxisImportPath: '@praxis/core',
     category: 'Praxis Studio & Tactile',
     status: 'new',
+    atomicLevel: 'molecule',
     summary:
-      '5×5 studio hue bank with double-ring active outline paired beside a hairline divider and 11-step discrete vertical shade rail (Toolcraft PaletteControlView).',
+      '5×5 studio hue bank with double-ring active outline paired beside a hairline divider and 11-step discrete vertical shade rail.',
     behavioralNotes: {
       desktop: '26px circular swatches with outer double ring & 20px vertical discrete shade rail.',
       mobile: '30px+ touch swatches and finger-friendly shade rail.',
@@ -391,17 +467,92 @@ const PRAXIS_NEW_COMPONENTS: PraxisComponentRecord[] = [
     },
   },
   {
-    name: 'AnchorGrid',
+    name: 'ColorPicker',
     importPath: '@praxis/core',
     praxisImportPath: '@praxis/core',
     category: 'Praxis Studio & Tactile',
     status: 'new',
+    atomicLevel: 'molecule',
     summary:
-      '3×3 transform origin and alignment grid modeled on Toolcraft AnchorGridControl with 36px cells and arrow-key radiogroup navigation.',
+      'Color Wheel & 2D SV Square picker with HSV-preserving boundary drags, rainbow Hue/Alpha tracks, PraxisSelect model switcher, and EyeDropper.',
     behavioralNotes: {
-      desktop: 'Full-width 3-column cell grid with emphasized border & scaling center dot.',
-      mobile: 'Expanded 44px touch cells.',
-      web: 'Full keyboard arrow-key radiogroup navigation.',
+      desktop: 'Hue-preserving SV/Wheel drag, atomic ScrubNumberFields for Opacity/RGB/HSL, EyeDropper API.',
+      mobile: 'Touch-captured wheel/square surfaces + portal popover adapting to `dialogPresentation`.',
+      web: 'Buffered HEX entry + checkerboard alpha preview with explicit track labels.',
+    },
+    relationships: {
+      morphsTo: ['ColorPalette', 'ColorSwatchPicker'],
+      composedOf: ['ScrubNumberField', 'Select'],
+      usedIn: ['GradientPicker', 'ColorSwatchPicker', 'FontPicker'],
+    },
+  },
+  {
+    name: 'ColorSwatchPicker',
+    importPath: '@praxis/core',
+    praxisImportPath: '@praxis/core',
+    category: 'Praxis Studio & Tactile',
+    status: 'new',
+    atomicLevel: 'molecule',
+    summary:
+      'Cross-platform color selector governed by `colorPickerLayout`: scrollbar-free 5-dot carousel, 2-column #HEX pills, or RGB gradient sliders.',
+    behavioralNotes: {
+      desktop: 'Compact gradient RGB sliders (`inspector-sliders`) + Color Wheel trigger.',
+      mobile: '5 unclipped circular swatches (`dot-carousel`) with < / > arrows and no scrollbar.',
+      web: '2-column #HEX pill swatch cards (`hex-pills`) with active outline.',
+    },
+    relationships: {
+      composedOf: ['Slider', 'ColorPicker'],
+    },
+  },
+  {
+    name: 'FileDrop',
+    importPath: '@praxis/core',
+    praxisImportPath: '@praxis/core',
+    category: 'Praxis Studio & Tactile',
+    status: 'new',
+    atomicLevel: 'molecule',
+    summary:
+      'Drag-and-drop media and 3D texture uploader with image thumbnail preview and instant sample presets.',
+    behavioralNotes: {
+      desktop: 'Drag-and-drop target with active drop highlight and file browser trigger.',
+      mobile: 'Full-width tap-to-upload card with quick asset chips.',
+      web: 'Displays instant image preview + clear/replace controls.',
+    },
+    relationships: {},
+  },
+
+  // ORGANISMS
+  {
+    name: 'GradientPicker',
+    importPath: '@praxis/core',
+    praxisImportPath: '@praxis/core',
+    category: 'Praxis Studio & Tactile',
+    status: 'new',
+    atomicLevel: 'organism',
+    summary:
+      'Linear/Radial/Conic gradient studio with perched stop pins, PraxisSelect type picker, ScrubNumberFields, and Color Wheel triggers.',
+    behavioralNotes: {
+      desktop: 'Floating pin badges above bar, joined [Swatch+Hex | Opacity %] InputGroups, Angle ° scrubber.',
+      mobile: 'Touch-friendly gradient bar & expandable stop inspector.',
+      web: 'Real-time CSS gradient preview with click-to-insert & double-click pin removal.',
+    },
+    relationships: {
+      composedOf: ['ColorPicker', 'ScrubNumberField', 'Select'],
+    },
+  },
+  {
+    name: 'CurveEditor',
+    importPath: '@praxis/core',
+    praxisImportPath: '@praxis/core',
+    category: 'Praxis Studio & Tactile',
+    status: 'new',
+    atomicLevel: 'organism',
+    summary:
+      'RGB/Single tone curve editor with Smooth vs Linear toggle, toggleable diagonal R/G/B-to-CMY tints, presets, and keyboard nudging.',
+    behavioralNotes: {
+      desktop: 'Precision crosshair curve canvas, fine drag, Arrow/Delete editing & diagonal channel tint.',
+      mobile: 'Larger touch handles, tap-to-insert points, quick Linear/Smooth pill toggle.',
+      web: 'Supports RGB + R/G/B ghost curves and accessible SVG slider roles.',
     },
     relationships: {},
   },
@@ -411,10 +562,11 @@ const PRAXIS_NEW_COMPONENTS: PraxisComponentRecord[] = [
     praxisImportPath: '@praxis/core',
     category: 'Praxis Studio & Tactile',
     status: 'new',
+    atomicLevel: 'organism',
     summary:
-      'Toolcraft-grade R/G/B output channel mixer with 3 bipolar (-200% to +200%) source sliders and per-channel identity reset.',
+      'R/G/B output channel mixer with 3 bipolar (-200% to +200%) complementary gradient sliders (Cyan/Magenta/Yellow opposites).',
     behavioralNotes: {
-      desktop: 'Compact R/G/B segmented selector + 3 bipolar percentage sliders with Shift 0.1× precision.',
+      desktop: 'Compact R/G/B segmented selector + 3 complementary gradient sliders with identity reset.',
       mobile: 'Touch-friendly segmented pills and thick M3 sliders.',
       web: 'Live input→output matrix preview strip.',
     },
@@ -423,53 +575,22 @@ const PRAXIS_NEW_COMPONENTS: PraxisComponentRecord[] = [
     },
   },
   {
-    name: 'RangeInput',
-    importPath: '@praxis/core',
-    praxisImportPath: '@praxis/core',
-    category: 'Praxis Studio & Tactile',
-    status: 'new',
-    summary:
-      'Toolcraft-grade dual start/end numeric range control built on atomic ScrubNumberFields with compact and full-width layouts.',
-    behavioralNotes: {
-      desktop: 'Compact inline pair or full-width stacked start/end scrub fields.',
-      mobile: 'Touch-sized paired inputs with automatic min<=max clamping.',
-      web: 'Supports horizontal body scrub, vertical unit scrub, and double-click reset.',
-    },
-    relationships: {
-      composedOf: ['ScrubNumberField'],
-    },
-  },
-  {
     name: 'FontPicker',
     importPath: '@praxis/core',
     praxisImportPath: '@praxis/core',
     category: 'Praxis Studio & Tactile',
     status: 'new',
+    atomicLevel: 'organism',
     summary:
-      'Toolcraft-grade typography control with typeface selector, weight, atomic Size (px) ScrubNumberField, case transform, Color Wheel trigger, and specimen preview.',
+      'Typography control composing PraxisSelect dropdowns (Typeface, Weight, Case), ScrubNumberField Size/Opacity, Color Wheel trigger, and specimen preview.',
     behavioralNotes: {
-      desktop: 'Dense inspector layout with live ScrubNumberField size & opacity scrubbing.',
-      mobile: 'Responsive stacked controls with touch-accessible native selectors.',
+      desktop: 'Dense inspector layout with single-line dropdowns & live ScrubNumberField size scrubbing.',
+      mobile: 'Responsive grid with touch-accessible portaled menus.',
       web: 'Real-time rendered specimen bar reflecting family, weight, case, color & opacity.',
     },
     relationships: {
-      composedOf: ['ScrubNumberField', 'ColorPicker'],
+      composedOf: ['Select', 'ScrubNumberField', 'ColorPicker'],
     },
-  },
-  {
-    name: 'FileDrop',
-    importPath: '@praxis/core',
-    praxisImportPath: '@praxis/core',
-    category: 'Praxis Studio & Tactile',
-    status: 'new',
-    summary:
-      'Toolcraft-grade drag-and-drop media and 3D texture uploader with image thumbnail preview and instant sample presets.',
-    behavioralNotes: {
-      desktop: 'Drag-and-drop target with active drop highlight and file browser trigger.',
-      mobile: 'Full-width tap-to-upload card with quick asset chips.',
-      web: 'Displays instant image preview + clear/replace controls.',
-    },
-    relationships: {},
   },
   {
     name: 'ColorHarmonyPad',
@@ -477,8 +598,9 @@ const PRAXIS_NEW_COMPONENTS: PraxisComponentRecord[] = [
     praxisImportPath: '@praxis/core',
     category: 'Praxis Studio & Tactile',
     status: 'new',
+    atomicLevel: 'organism',
     summary:
-      'Orbital 3-node X/Y color harmony picker with Auto/Light/Dark modes, ultra-fine micro-grid, coupled Primary/Secondary/Tertiary orbs, and RotaryKnob noise control.',
+      'Orbital 3-node X/Y color harmony picker with Auto/Light/Dark modes, 6px micro-grid, coupled Primary/Secondary/Tertiary orbs, and Noise knob.',
     behavioralNotes: {
       desktop: 'Drag any orb across the micro-grid to sculpt coupled X/Y color harmonies.',
       mobile: 'Touch-friendly orbital dots, scrollbar-free hue carousel, and wave + noise controls.',
@@ -486,6 +608,172 @@ const PRAXIS_NEW_COMPONENTS: PraxisComponentRecord[] = [
     },
     relationships: {
       composedOf: ['Slider', 'RotaryKnob'],
+    },
+  },
+  {
+    name: 'InspectorPanel',
+    importPath: '@praxis/core',
+    praxisImportPath: '@praxis/core',
+    category: 'Praxis Studio & Tactile',
+    status: 'new',
+    atomicLevel: 'organism',
+    summary:
+      'Optional collapsible studio wrapper card with header Reset (↺) button and selectable noise/dot-matrix surfaces. Controls work standalone without it.',
+    behavioralNotes: {
+      desktop: 'Compact padding when `density === "compact"`, 1px hairline border.',
+      mobile: '24px squircle surface with optional subtle grain & 34px touch header buttons.',
+      web: '10px clean panel container accepting any standalone control as children.',
+    },
+    relationships: {
+      extendsAstryx: 'Card',
+    },
+  },
+  {
+    name: 'AdaptiveCommandSurface',
+    importPath: '@praxis/core',
+    praxisImportPath: '@praxis/core',
+    category: 'Praxis Studio & Tactile',
+    status: 'new',
+    atomicLevel: 'organism',
+    summary:
+      'Enacts behavioral abstraction via `commandPresentation`: full Script Editor + AI Copilot, 1/4-screen AI Bar, or Foldable hinge-split.',
+    behavioralNotes: {
+      desktop: 'Full docked Script Editor + AI Copilot (`docked-script`).',
+      mobile: 'Abstracts heavy script editor behind secondary drawer; leads with AI Command Bar (`ai-quarter-sheet`).',
+      web: 'Inherits docked split on wide screens; switches to `split-foldable` on foldable posture.',
+    },
+    relationships: {
+      extendsAstryx: 'CommandPalette',
+      morphsTo: ['ChatLayout'],
+      composedOf: ['Button', 'Kbd'],
+    },
+  },
+
+  // TEMPLATES (Real Preview Templates)
+  {
+    name: 'Studio3DTemplate',
+    importPath: '@praxis/preview',
+    praxisImportPath: '@praxis/preview/templates',
+    category: 'Praxis Studio & Tactile',
+    status: 'new',
+    atomicLevel: 'template',
+    summary:
+      '3D Creative Studio workspace combining Perspective Viewport, Timeline ScrubNumberFields, Attributes Inspector, and AdaptiveCommandSurface.',
+    behavioralNotes: {
+      desktop: '2-column docked studio viewport + Inspector + full Script Editor.',
+      mobile: 'Single-column stacked viewport + 1/4-screen AI Command Bar.',
+      web: 'Responsive viewport split adapting to screen width & posture.',
+    },
+    relationships: {
+      composedOf: ['InspectorPanel', 'ScrubNumberField', 'ColorSwatchPicker', 'Slider', 'AdaptiveCommandSurface'],
+    },
+  },
+  {
+    name: 'GenerativeControlsTemplate',
+    importPath: '@praxis/preview',
+    praxisImportPath: '@praxis/preview/templates',
+    category: 'Praxis Studio & Tactile',
+    status: 'new',
+    atomicLevel: 'template',
+    summary:
+      'Full Toolcraft + Orbital studio control showcase combining GradientPicker, ColorHarmonyPad, CurveEditor, ChannelMixer, ColorPalette, AnchorGrid, and FontPicker.',
+    behavioralNotes: {
+      desktop: 'Dense multi-column inspector grid.',
+      mobile: 'Single-column touch-adapted parameter cards.',
+      web: 'Responsive auto-fit grid showcasing every studio organism together.',
+    },
+    relationships: {
+      composedOf: ['GradientPicker', 'ColorHarmonyPad', 'CurveEditor', 'ChannelMixer', 'ColorPalette', 'FontPicker', 'RangeInput'],
+    },
+  },
+  {
+    name: 'AdaptiveShellTemplate',
+    importPath: '@praxis/preview',
+    praxisImportPath: '@praxis/preview/templates',
+    category: 'Praxis Studio & Tactile',
+    status: 'new',
+    atomicLevel: 'template',
+    summary:
+      'Posture & presentation shell demonstrating Dialog↔BottomSheet and Script↔AI surface morphs.',
+    behavioralNotes: {
+      desktop: 'Modal dialogs + docked scripting shell.',
+      mobile: 'BottomSheet dialogs + quarter-screen AI bar.',
+      web: 'Supports Foldable hinge split.',
+    },
+    relationships: {
+      composedOf: ['InspectorPanel', 'Dialog', 'BottomSheet', 'AdaptiveCommandSurface'],
+    },
+  },
+
+  // PAGES (Real Preview Routes)
+  {
+    name: 'HomePage',
+    importPath: '@praxis/preview',
+    praxisImportPath: '@praxis/preview/pages',
+    category: 'Praxis Studio & Tactile',
+    status: 'new',
+    atomicLevel: 'page',
+    summary:
+      'Editorial landing page pairing left-aligned orbital hero, live interactive behavioral stage, principles strip, and architecture metrics.',
+    behavioralNotes: {
+      desktop: 'Full wide editorial layout + live stage.',
+      mobile: 'Compact stacked hero + mobile bezel stage.',
+      web: 'Default web entry route.',
+    },
+    relationships: {
+      composedOf: ['Studio3DTemplate', 'AdaptiveCommandSurface', 'Button'],
+    },
+  },
+  {
+    name: 'DocsPage',
+    importPath: '@praxis/preview',
+    praxisImportPath: '@praxis/preview/pages',
+    category: 'Praxis Studio & Tactile',
+    status: 'new',
+    atomicLevel: 'page',
+    summary:
+      'Full upstream Astryx docs mirror (415+ docs across Architecture, Design, Families, CLI & RFC Specs) layered with collapsible Praxis diff overrides.',
+    behavioralNotes: {
+      desktop: 'Sticky grouped sidebar + diff & markdown pane.',
+      mobile: 'Responsive readable docs reader.',
+      web: 'Lazy-loaded section JSON cache.',
+    },
+    relationships: {},
+  },
+  {
+    name: 'ComponentsWorkbenchPage',
+    importPath: '@praxis/preview',
+    praxisImportPath: '@praxis/preview/pages',
+    category: 'Praxis Studio & Tactile',
+    status: 'new',
+    atomicLevel: 'page',
+    summary:
+      'Atomic Design catalog (`Atoms · Molecules · Organisms · Templates · Pages`) plus inline drag-and-drop Atomic Composer.',
+    behavioralNotes: {
+      desktop: 'Scoped atomic sidebar + live workbench & visual drag-and-drop composer.',
+      mobile: 'Touch-friendly preview frame + standalone/panel toggle.',
+      web: 'Supports saving custom wired composites directly into the catalog.',
+    },
+    relationships: {
+      composedOf: ['PraxisSelect', 'Button'],
+    },
+  },
+  {
+    name: 'ThemesStudioPage',
+    importPath: '@praxis/preview',
+    praxisImportPath: '@praxis/preview/pages',
+    category: 'Praxis Studio & Tactile',
+    status: 'new',
+    atomicLevel: 'page',
+    summary:
+      'Side-by-side platform showcase & Open Behavioral Logic Studio where users mix traits and define unlimited custom OS platforms.',
+    behavioralNotes: {
+      desktop: '3-platform comparison + live trait mixer + custom OS creator.',
+      mobile: 'Stacked comparison + tactile noise gallery.',
+      web: 'Exports runnable definePraxisPlatform() TypeScript code.',
+    },
+    relationships: {
+      composedOf: ['Slider', 'Switch', 'RotaryKnob', 'Button', 'PraxisSelect'],
     },
   },
 ];
@@ -499,6 +787,7 @@ const astryxRecords: PraxisComponentRecord[] = ASTRYX_COMPONENT_CATALOG.map((ent
       praxisImportPath: '@praxis/core',
       category: override.category ?? entry.category,
       status: override.status,
+      atomicLevel: override.atomicLevel,
       summary: override.summary,
       behavioralNotes: override.behavioralNotes,
       relationships: override.relationships,
@@ -511,9 +800,10 @@ const astryxRecords: PraxisComponentRecord[] = ASTRYX_COMPONENT_CATALOG.map((ent
     praxisImportPath: '@praxis/core/astryx-all',
     category: entry.category,
     status: 'base',
+    atomicLevel: inferAstryxAtomicLevel(entry.name),
     summary: `Imported from ${entry.importPath}. Styled via Praxis platform theme tokens; queued for progressive Praxis behavioral specialization.`,
     behavioralNotes: {
-      desktop: 'Inherits Praxis Desktop tokens (26px compact sizing, crisp borders, high density).',
+      desktop: 'Inherits Praxis Desktop tokens (compact Fluent sizing, crisp borders, high density).',
       mobile: 'Inherits Praxis Mobile tokens (44px touch targets, squircle radii, spring motion).',
       web: 'Inherits Praxis Web tokens with responsive pointer/viewport adaptation.',
     },
@@ -544,4 +834,18 @@ export function getComponentStats() {
     newCount,
     base,
   };
+}
+
+export function getAtomicStats(): Record<AtomicLevel, number> {
+  const counts: Record<AtomicLevel, number> = {
+    atom: 0,
+    molecule: 0,
+    organism: 0,
+    template: 0,
+    page: 0,
+  };
+  for (const item of PRAXIS_COMPONENT_REGISTRY) {
+    counts[item.atomicLevel] += 1;
+  }
+  return counts;
 }

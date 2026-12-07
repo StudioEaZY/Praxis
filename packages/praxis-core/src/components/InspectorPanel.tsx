@@ -114,8 +114,8 @@ export function InspectorPanel({
   children,
 }: InspectorPanelProps) {
   const [collapsed, setCollapsed] = useState(defaultCollapsed);
-  const { platform, touchCapable } = usePraxisBehavior();
-  const isCompact = platform === 'desktop';
+  const { density, touchCapable } = usePraxisBehavior();
+  const isCompact = density === 'compact';
 
   const patternClass =
     pattern === 'dots' ? 'praxis-dot-matrix' : pattern === 'noise' ? 'praxis-noise-subtle' : undefined;

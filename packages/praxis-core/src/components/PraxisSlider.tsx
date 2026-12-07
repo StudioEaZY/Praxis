@@ -263,15 +263,24 @@ export function PraxisSlider({
   formatValue,
   onChange,
 }: PraxisSliderProps) {
-  const { platform, touchCapable } = usePraxisBehavior();
+  const { sliderStyle, fineScrubModifier, touchCapable, density } = usePraxisBehavior();
   const trackRef = useRef<HTMLDivElement>(null);
   const [activeThumb, setActiveThumb] = useState<0 | 1 | null>(null);
   const [shiftFine, setShiftFine] = useState(false);
 
+  const isFine = (e: { shiftKey: boolean; altKey: boolean; metaKey: boolean }) =>
+    fineScrubModifier === 'Shift'
+      ? e.shiftKey
+      : fineScrubModifier === 'Alt'
+        ? e.altKey
+        : fineScrubModifier === 'Meta'
+          ? e.metaKey
+          : false;
+
   const isRange = Array.isArray(value);
   const fallbackDefault =
     defaultValue ?? (isRange ? [25, 75] : typeof baseValue === 'number' ? baseValue : Math.round((min + max) / 2));
-  const useWave = waveTrack && !isRange && variant !== 'discrete' && !trackGradient;
+  const useWave = (waveTrack || sliderStyle === 'wave') && !isRange && variant !== 'discrete' && !trackGradient;
   const effectiveTicks =
     ticks > 1 ? ticks : variant === 'discrete' ? Math.min(13, Math.max(3, Math.round((max - min) / step) + 1)) : 0;
 
@@ -297,7 +306,8 @@ export function PraxisSlider({
     const rect = trackRef.current.getBoundingClientRect();
     const ratio = Math.min(1, Math.max(0, (e.clientX - rect.left) / rect.width));
     const clickedVal = min + ratio * (max - min);
-    setShiftFine(e.shiftKey);
+    const fine = isFine(e);
+    setShiftFine(fine);
 
     let thumb: 0 | 1 = 0;
     if (isRange) {
@@ -305,12 +315,12 @@ export function PraxisSlider({
       thumb = Math.abs(clickedVal - v0) <= Math.abs(clickedVal - v1) ? 0 : 1;
       const next: [number, number] =
         thumb === 0
-          ? [Math.min(clampAndStep(clickedVal, e.shiftKey), v1), v1]
-          : [v0, Math.max(clampAndStep(clickedVal, e.shiftKey), v0)];
+          ? [Math.min(clampAndStep(clickedVal, fine), v1), v1]
+          : [v0, Math.max(clampAndStep(clickedVal, fine), v0)];
       dragOriginRef.current = { clientX: e.clientX, startVal: next, thumb };
       onChange(next);
     } else {
-      const next = clampAndStep(clickedVal, e.shiftKey);
+      const next = clampAndStep(clickedVal, fine);
       dragOriginRef.current = { clientX: e.clientX, startVal: next, thumb: 0 };
       onChange(next);
     }
@@ -320,20 +330,21 @@ export function PraxisSlider({
   const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
     if (!dragOriginRef.current || !trackRef.current) return;
     const rect = trackRef.current.getBoundingClientRect();
-    setShiftFine(e.shiftKey);
+    const fine = isFine(e);
+    setShiftFine(fine);
     const deltaPx = e.clientX - dragOriginRef.current.clientX;
-    const scale = e.shiftKey ? 0.1 : 1;
+    const scale = fine ? 0.1 : 1;
     const deltaVal = (deltaPx / rect.width) * (max - min) * scale;
 
     if (isRange && Array.isArray(dragOriginRef.current.startVal)) {
       const [s0, s1] = dragOriginRef.current.startVal;
       if (dragOriginRef.current.thumb === 0) {
-        onChange([Math.min(clampAndStep(s0 + deltaVal, e.shiftKey), s1), s1]);
+        onChange([Math.min(clampAndStep(s0 + deltaVal, fine), s1), s1]);
       } else {
-        onChange([s0, Math.max(clampAndStep(s1 + deltaVal, e.shiftKey), s0)]);
+        onChange([s0, Math.max(clampAndStep(s1 + deltaVal, fine), s0)]);
       }
     } else if (typeof dragOriginRef.current.startVal === 'number') {
-      onChange(clampAndStep(dragOriginRef.current.startVal + deltaVal, e.shiftKey));
+      onChange(clampAndStep(dragOriginRef.current.startVal + deltaVal, fine));
     }
   };
 
@@ -395,19 +406,19 @@ export function PraxisSlider({
   const fillLeft = isRange ? pct0 : bipolar ? Math.min(centerPct, pct0) : 0;
   const fillWidth = isRange ? pct1 - pct0 : bipolar ? Math.abs(pct0 - centerPct) : pct0;
 
-  const railStyle =
-    platform === 'mobile'
-      ? styles.railMobile
-      : platform === 'desktop'
-        ? styles.railDesktop
-        : styles.railWeb;
+  const isThickMobile = sliderStyle === 'm3-thick' || sliderStyle === 'wave';
 
-  const thumbStyle =
-    platform === 'mobile'
-      ? styles.thumbMobile
-      : platform === 'desktop'
-        ? styles.thumbDesktop
-        : styles.thumbWeb;
+  const railStyle = isThickMobile
+    ? styles.railMobile
+    : sliderStyle === 'fluent-circle'
+      ? styles.railDesktop
+      : styles.railWeb;
+
+  const thumbStyle = isThickMobile
+    ? styles.thumbMobile
+    : sliderStyle === 'fluent-circle'
+      ? styles.thumbDesktop
+      : styles.thumbWeb;
 
   const waveId = `wave-clip-${label.replace(/[^a-zA-Z0-9_-]/g, '-')}`;
   const wavePath =
@@ -452,7 +463,7 @@ export function PraxisSlider({
         onPointerMove={handlePointerMove}
         onPointerUp={handlePointerUp}
         onPointerCancel={handlePointerUp}
-        {...stylex.props(styles.trackWrap, (platform === 'mobile' || touchCapable) && styles.trackWrapTouch)}
+        {...stylex.props(styles.trackWrap, (density === 'spacious' || touchCapable) && styles.trackWrapTouch)}
       >
         {useWave ? (
           <div style={{ position: 'relative', width: '100%', height: 24 }}>
@@ -507,8 +518,8 @@ export function PraxisSlider({
                     <span
                       key={idx}
                       {...stylex.props(
-                        platform === 'mobile' ? styles.tickDot : styles.tickLine,
-                        inFill && platform !== 'mobile' && styles.tickActive,
+                        isThickMobile ? styles.tickDot : styles.tickLine,
+                        inFill && !isThickMobile && styles.tickActive,
                       )}
                     />
                   );

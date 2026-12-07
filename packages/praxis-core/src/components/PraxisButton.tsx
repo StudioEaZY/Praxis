@@ -129,9 +129,9 @@ export function PraxisButton({
   onClick,
   useAstryxBase = false,
 }: PraxisButtonProps) {
-  const { effectiveBehaviorPlatform, platform } = usePraxisBehavior();
-  const isMobile = effectiveBehaviorPlatform === 'mobile';
-  const isDesktop = platform === 'desktop' && !isMobile;
+  const { buttonStyle, basePlatform, touchCapable } = usePraxisBehavior();
+  const isMobilePill = buttonStyle === 'm3-pill';
+  const isFluent = buttonStyle === 'fluent-flat';
 
   if (useAstryxBase) {
     return (
@@ -139,7 +139,7 @@ export function PraxisButton({
         <AstryxButton
           label={label}
           variant={variant}
-          size={platform === 'desktop' ? 'sm' : platform === 'mobile' ? 'lg' : 'md'}
+          size={basePlatform === 'desktop' ? 'sm' : basePlatform === 'mobile' ? 'lg' : 'md'}
           icon={icon}
           isDisabled={isDisabled}
           onClick={onClick}
@@ -160,13 +160,13 @@ export function PraxisButton({
           variant === 'primary' && styles.primary,
           variant === 'secondary' && styles.secondary,
           variant === 'ghost' && styles.ghost,
-          isDesktop && styles.desktopSize,
-          isDesktop && variant === 'primary' && styles.desktopFlatPrimary,
-          isDesktop && variant === 'secondary' && styles.desktopFlatSecondary,
-          isMobile && styles.mobileExpressive,
+          isFluent && styles.desktopSize,
+          isFluent && variant === 'primary' && styles.desktopFlatPrimary,
+          isFluent && variant === 'secondary' && styles.desktopFlatSecondary,
+          isMobilePill && styles.mobileExpressive,
           isDisabled && styles.disabled,
         ),
-        isMobile ? 'praxis-noise-subtle' : undefined,
+        isMobilePill || touchCapable ? 'praxis-noise-subtle' : undefined,
       )}
     >
       {icon}

@@ -1,6 +1,21 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import * as stylex from '@stylexjs/stylex';
-import { Check, Copy, LayoutGrid, PanelTop, Search, Sparkles } from 'lucide-react';
+import {
+  Atom,
+  Blocks,
+  Boxes,
+  Check,
+  Copy,
+  ExternalLink,
+  Layers,
+  LayoutGrid,
+  LayoutTemplate,
+  PanelTop,
+  Search,
+  Sparkles,
+  Trash2,
+  Wand2,
+} from 'lucide-react';
 import * as AstryxCore from '@praxis/core';
 import {
   AdaptiveCommandSurface,
@@ -28,9 +43,11 @@ import {
   RotaryKnob,
   ScrubNumberField,
   VectorPad,
+  getAtomicStats,
   getComponentStats,
   usePraxisBehavior,
   type AnchorPoint,
+  type AtomicLevel,
   type ColorPickerView,
   type CurveInterpolation,
   type GradientType,
@@ -39,9 +56,15 @@ import {
   type VectorValue,
 } from '@praxis/core';
 import { praxisVars } from '@praxis/themes/tokens.stylex';
+import {
+  AtomicComposer,
+  SavedCompositeStage,
+  type SavedCustomComposite,
+} from '../components/AtomicComposer.tsx';
 import { DeviceFrame } from '../components/DeviceFrame.tsx';
 import { ErrorBoundary } from '../components/ErrorBoundary.tsx';
 import { RelationshipGraph } from '../components/RelationshipGraph.tsx';
+import type { PreviewRoute } from '../components/TopBar.tsx';
 
 const styles = stylex.create({
   page: {
@@ -325,7 +348,127 @@ const styles = stylex.create({
     borderStyle: 'solid',
     borderColor: praxisVars.borderSubtle,
   },
+  atomicStrip: {
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: '8px',
+    flexWrap: 'wrap',
+    padding: '6px 8px',
+    borderRadius: praxisVars.radiusPanel,
+    backgroundColor: praxisVars.surfacePanel,
+    borderWidth: '1px',
+    borderStyle: 'solid',
+    borderColor: praxisVars.borderSubtle,
+  },
+  atomicTabs: {
+    display: 'flex',
+    alignItems: 'center',
+    gap: '4px',
+    flexWrap: 'wrap',
+  },
+  atomicTab: {
+    display: 'inline-flex',
+    alignItems: 'center',
+    gap: '6px',
+    height: '32px',
+    paddingInline: '12px',
+    borderRadius: praxisVars.radiusControl,
+    borderWidth: '1px',
+    borderStyle: 'solid',
+    borderColor: 'transparent',
+    backgroundColor: 'transparent',
+    color: praxisVars.textSecondary,
+    fontSize: '12.5px',
+    fontWeight: 600,
+    cursor: 'pointer',
+    ':hover': {
+      backgroundColor: praxisVars.surfaceInset,
+      color: praxisVars.textPrimary,
+    },
+  },
+  atomicTabActive: {
+    backgroundColor: praxisVars.surfaceElevated,
+    borderColor: praxisVars.borderStrong,
+    color: praxisVars.textPrimary,
+  },
+  atomicTabCompose: {
+    borderColor: praxisVars.accentPrimary,
+    backgroundColor: praxisVars.accentSoft,
+    color: praxisVars.accentPrimary,
+  },
+  atomicCount: {
+    fontSize: '10.5px',
+    fontFamily: praxisVars.fontMono,
+    paddingInline: '6px',
+    paddingBlock: '1px',
+    borderRadius: '9999px',
+    backgroundColor: praxisVars.surfaceInset,
+    color: praxisVars.textMuted,
+  },
+  progressionCard: {
+    padding: '12px 14px',
+    borderRadius: praxisVars.radiusPanel,
+    backgroundColor: praxisVars.surfacePanel,
+    borderWidth: '1px',
+    borderStyle: 'solid',
+    borderColor: praxisVars.borderSubtle,
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: '10px',
+    flexWrap: 'wrap',
+  },
+  tierChip: {
+    display: 'inline-flex',
+    alignItems: 'center',
+    gap: '5px',
+    paddingInline: '8px',
+    paddingBlock: '4px',
+    borderRadius: praxisVars.radiusInner,
+    borderWidth: '1px',
+    borderStyle: 'solid',
+    borderColor: praxisVars.borderSubtle,
+    backgroundColor: praxisVars.surfaceInset,
+    color: praxisVars.textSecondary,
+    fontSize: '11.5px',
+    fontFamily: praxisVars.fontMono,
+    cursor: 'pointer',
+    ':hover': {
+      borderColor: praxisVars.accentPrimary,
+      color: praxisVars.textPrimary,
+    },
+  },
 });
+
+const CUSTOM_COMPOSITES_KEY = 'praxis-custom-composites-v1';
+
+interface CatalogListEntry {
+  key: string;
+  record: PraxisComponentRecord;
+  customComposite?: SavedCustomComposite;
+}
+
+function loadCustomComposites(): SavedCustomComposite[] {
+  try {
+    const raw = localStorage.getItem(CUSTOM_COMPOSITES_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw) as SavedCustomComposite[];
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
+function buildCompositeSnippet(comp: SavedCustomComposite): string {
+  const inner = comp.blocks
+    .map((b) => `  <${b.type} label="${b.label}" /* channel: ${b.bindingKey} */ />`)
+    .join('\n');
+  if (comp.wrapInPanel) {
+    return `<InspectorPanel title="${comp.name}" subtitle="Custom ${comp.atomicLevel}">\n${inner}\n</InspectorPanel>`;
+  }
+  return `<div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>\n${inner}\n</div>`;
+}
 
 function StatusPill({ status }: { status: PraxisReadinessStatus }) {
   const styleMap: Record<PraxisReadinessStatus, React.CSSProperties> = {
@@ -377,10 +520,12 @@ function ComponentLiveDemo({
   record,
   variantTab,
   wrapInPanel,
+  onNavigate,
 }: {
   record: PraxisComponentRecord;
   variantTab: string;
   wrapInPanel: boolean;
+  onNavigate?: (route: PreviewRoute) => void;
 }) {
   const [sliderVal, setSliderVal] = useState(75);
   const [thresholdVal, setThresholdVal] = useState(70);
@@ -733,6 +878,80 @@ function ComponentLiveDemo({
     case 'ChatLayout':
       return <AdaptiveCommandSurface />;
 
+    case 'Studio3DTemplate':
+    case 'GenerativeControlsTemplate':
+    case 'AdaptiveShellTemplate': {
+      return (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+          <InspectorPanel title={record.name} subtitle="Template Preview" onReset={() => setKnobVal(55)}>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', gap: 10 }}>
+              <PraxisSlider label="Primary Value" value={sliderVal} defaultValue={75} onChange={setSliderVal} />
+              <RotaryKnob label="Dial Gain" value={knobVal} defaultValue={55} size={44} onChange={setKnobVal} />
+            </div>
+            <ColorSwatchTrigger ariaLabel="Material Tint" value={colorVal} onChange={setColorVal} />
+          </InspectorPanel>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+            <span style={{ fontSize: 12, color: 'var(--praxis-text-secondary)' }}>
+              Full interactive composition lives on the Templates stage.
+            </span>
+            {onNavigate && (
+              <PraxisButton
+                label="Open Templates Page"
+                variant="primary"
+                icon={<ExternalLink size={13} />}
+                onClick={() => onNavigate('templates')}
+              />
+            )}
+          </div>
+        </div>
+      );
+    }
+
+    case 'HomePage':
+    case 'DocsPage':
+    case 'ComponentsWorkbenchPage':
+    case 'ThemesStudioPage': {
+      const targetRoute: PreviewRoute =
+        record.name === 'HomePage'
+          ? 'home'
+          : record.name === 'DocsPage'
+            ? 'docs'
+            : record.name === 'ThemesStudioPage'
+              ? 'themes'
+              : 'components';
+      return (
+        <div
+          style={{
+            padding: 16,
+            borderRadius: 'var(--praxis-radius-control)',
+            border: '1px solid var(--praxis-border-subtle)',
+            background: 'var(--praxis-surface-inset)',
+            display: 'flex',
+            flexDirection: 'column',
+            gap: 10,
+          }}
+        >
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+            <div>
+              <div style={{ fontSize: 14, fontWeight: 700 }}>{record.name} (Atomic Page)</div>
+              <div style={{ fontSize: 12, color: 'var(--praxis-text-secondary)' }}>{record.summary}</div>
+            </div>
+            {onNavigate && record.name !== 'ComponentsWorkbenchPage' && (
+              <PraxisButton
+                label={`Launch ${record.name}`}
+                variant="primary"
+                icon={<ExternalLink size={13} />}
+                onClick={() => onNavigate(targetRoute)}
+              />
+            )}
+          </div>
+          <div style={{ fontSize: 11.5, fontFamily: 'var(--praxis-font-mono)', color: 'var(--praxis-text-muted)' }}>
+            Composed of: {(record.relationships.composedOf ?? []).join(' · ') || 'Base UI'}
+          </div>
+        </div>
+      );
+    }
+
     default:
       break;
   }
@@ -777,192 +996,400 @@ function ComponentLiveDemo({
   );
 }
 
-export function ComponentsPage() {
+export function ComponentsPage({ onNavigate }: { onNavigate?: (route: PreviewRoute) => void }) {
   const { platform, colorMode, posture, touchCapable } = usePraxisBehavior();
   const stats = getComponentStats();
+  const atomicStats = getAtomicStats();
 
+  const [activeAtomicTab, setActiveAtomicTab] = useState<AtomicLevel | 'compose'>('atom');
+  const [savedComposites, setSavedComposites] = useState<SavedCustomComposite[]>(() =>
+    loadCustomComposites(),
+  );
   const [query, setQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState<'all' | PraxisReadinessStatus>('all');
   const [categoryFilter, setCategoryFilter] = useState<string>('All');
   const [viewMode, setViewMode] = useState<'workbench' | 'library'>('workbench');
-  const [selectedName, setSelectedName] = useState<string>('GradientPicker');
+  const [selectedKey, setSelectedKey] = useState<string>('GradientPicker');
   const [variantTab, setVariantTab] = useState<string>('Linear');
   const [wrapInPanel, setWrapInPanel] = useState<boolean>(false);
   const [copied, setCopied] = useState(false);
 
+  useEffect(() => {
+    try {
+      localStorage.setItem(CUSTOM_COMPOSITES_KEY, JSON.stringify(savedComposites));
+    } catch {
+      // ignore storage errors
+    }
+  }, [savedComposites]);
+
+  // Convert saved custom composites into catalog entries for their chosen atomic tier
+  const customEntries = useMemo<CatalogListEntry[]>(
+    () =>
+      savedComposites.map((sc) => ({
+        key: `custom:${sc.id}`,
+        customComposite: sc,
+        record: {
+          name: sc.name,
+          category: 'Praxis Studio & Tactile',
+          status: 'new',
+          atomicLevel: sc.atomicLevel,
+          importPath: '@praxis/core',
+          praxisImportPath: '@praxis/core',
+          summary: `Saved custom ${sc.atomicLevel} (${sc.blocks.length} wired blocks: ${Array.from(
+            new Set(sc.blocks.map((b) => b.type)),
+          ).join(', ')}).`,
+          behavioralNotes: {
+            desktop: 'Shares reactive state bus across controls with Shift fine-scrub and double-click reset.',
+            mobile: 'Adapts stacking spacing and M3 touch targets cleanly.',
+            web: 'Unified interactive composite scoped to the active PraxisProvider.',
+          },
+          relationships: {
+            composedOf: Array.from(new Set(sc.blocks.map((b) => b.type))),
+            usedIn: [],
+          },
+        },
+      })),
+    [savedComposites],
+  );
+
+  // Scope catalog items to the active Atomic tier (`Atoms`, `Molecules`, `Organisms`, `Templates`, `Pages`)
+  const tierEntries = useMemo<CatalogListEntry[]>(() => {
+    if (activeAtomicTab === 'compose') return [];
+    const customForTier = customEntries.filter((e) => e.record.atomicLevel === activeAtomicTab);
+    const builtInForTier: CatalogListEntry[] = PRAXIS_COMPONENT_REGISTRY.filter(
+      (c) => c.atomicLevel === activeAtomicTab,
+    ).map((record) => ({
+      key: record.name,
+      record,
+    }));
+    return [...customForTier, ...builtInForTier];
+  }, [activeAtomicTab, customEntries]);
+
+  const tierStats = useMemo(() => {
+    let ready = 0;
+    let newCount = 0;
+    let base = 0;
+    for (const { record } of tierEntries) {
+      if (record.status === 'ready') ready += 1;
+      else if (record.status === 'new') newCount += 1;
+      else base += 1;
+    }
+    return { total: tierEntries.length, ready, newCount, base };
+  }, [tierEntries]);
+
   const categories = useMemo(() => {
-    const set = new Set(PRAXIS_COMPONENT_REGISTRY.map((c) => c.category));
+    const set = new Set(tierEntries.map((c) => c.record.category));
     return ['All', ...Array.from(set)];
-  }, []);
+  }, [tierEntries]);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
-    return PRAXIS_COMPONENT_REGISTRY.filter((c) => {
-      if (statusFilter !== 'all' && c.status !== statusFilter) return false;
-      if (categoryFilter !== 'All' && c.category !== categoryFilter) return false;
-      if (q && !c.name.toLowerCase().includes(q) && !c.summary.toLowerCase().includes(q)) return false;
+    return tierEntries.filter(({ record }) => {
+      if (statusFilter !== 'all' && record.status !== statusFilter) return false;
+      if (categoryFilter !== 'All' && record.category !== categoryFilter) return false;
+      if (
+        q &&
+        !record.name.toLowerCase().includes(q) &&
+        !record.summary.toLowerCase().includes(q)
+      ) {
+        return false;
+      }
       return true;
     });
-  }, [query, statusFilter, categoryFilter]);
+  }, [tierEntries, query, statusFilter, categoryFilter]);
 
-  const selected = useMemo(
-    () =>
-      PRAXIS_COMPONENT_REGISTRY.find((c) => c.name === selectedName) ??
-      filtered[0] ??
-      PRAXIS_COMPONENT_REGISTRY[0],
-    [selectedName, filtered],
+  const allEntries = useMemo<CatalogListEntry[]>(
+    () => [
+      ...customEntries,
+      ...PRAXIS_COMPONENT_REGISTRY.map((record) => ({ key: record.name, record })),
+    ],
+    [customEntries],
   );
 
-  const tabsForSelected = COMPONENT_VARIANTS[selected.name] ?? ['Preview'];
+  const selectedEntry = useMemo(
+    () =>
+      tierEntries.find((c) => c.key === selectedKey) ??
+      filtered[0] ??
+      tierEntries[0] ??
+      allEntries[0],
+    [selectedKey, tierEntries, filtered, allEntries],
+  );
+
+  const selected = selectedEntry.record;
+  const selectedCustom = selectedEntry.customComposite;
+
+  const tabsForSelected = selectedCustom
+    ? ['Interactive Composite']
+    : COMPONENT_VARIANTS[selected.name] ?? ['Preview'];
   const activeTab = tabsForSelected.includes(variantTab) ? variantTab : tabsForSelected[0];
 
-  const selectComponent = (name: string) => {
-    setSelectedName(name);
-    setVariantTab((COMPONENT_VARIANTS[name] ?? ['Preview'])[0]);
+  const switchAtomicTab = (next: AtomicLevel | 'compose') => {
+    setActiveAtomicTab(next);
+    setCategoryFilter('All');
+    setStatusFilter('all');
+    setQuery('');
+    if (next !== 'compose') {
+      const firstCustom = customEntries.find((c) => c.record.atomicLevel === next);
+      const firstBuiltIn = PRAXIS_COMPONENT_REGISTRY.find((c) => c.atomicLevel === next);
+      const nextKey = firstCustom?.key ?? firstBuiltIn?.name ?? '';
+      if (nextKey) {
+        setSelectedKey(nextKey);
+        setVariantTab((COMPONENT_VARIANTS[firstBuiltIn?.name ?? ''] ?? ['Preview'])[0]);
+      }
+    }
+  };
+
+  const selectEntry = (entryKey: string, switchTierIfNeeded = false) => {
+    if (switchTierIfNeeded) {
+      const target = allEntries.find((e) => e.key === entryKey || e.record.name === entryKey);
+      if (target) {
+        setActiveAtomicTab(target.record.atomicLevel);
+        setSelectedKey(target.key);
+        setCategoryFilter('All');
+        setVariantTab((COMPONENT_VARIANTS[target.record.name] ?? ['Preview'])[0]);
+        setViewMode('workbench');
+        return;
+      }
+    }
+    setSelectedKey(entryKey);
+    setVariantTab((COMPONENT_VARIANTS[entryKey] ?? ['Preview'])[0]);
     setViewMode('workbench');
   };
 
+  const handleSaveComposite = (comp: SavedCustomComposite) => {
+    setSavedComposites((prev) => [comp, ...prev.filter((item) => item.id !== comp.id)]);
+    setActiveAtomicTab(comp.atomicLevel);
+    setCategoryFilter('All');
+    setStatusFilter('all');
+    setQuery('');
+    setSelectedKey(`custom:${comp.id}`);
+    setViewMode('workbench');
+  };
+
+  const handleDeleteComposite = (id: string) => {
+    setSavedComposites((prev) => prev.filter((item) => item.id !== id));
+    const fallback = PRAXIS_COMPONENT_REGISTRY.find((c) => c.atomicLevel === activeAtomicTab);
+    if (fallback) setSelectedKey(fallback.name);
+  };
+
   const libraryItems = useMemo(
-    () => filtered.filter((c) => c.status !== 'base').slice(0, 32),
+    () => filtered.slice(0, 36),
     [filtered],
   );
 
-  const codeSnippet =
-    selected.status === 'base'
+  const codeSnippet = selectedCustom
+    ? buildCompositeSnippet(selectedCustom)
+    : selected.status === 'base'
       ? `import { ${selected.name} } from '${selected.importPath}';\n// Or via unified Praxis barrel:\nimport { ${selected.name} } from '@praxis/core/astryx-all';`
       : `import { ${selected.name}, PraxisProvider } from '@praxis/core';\n\n// Renders standalone (no header/panel required)\n<PraxisProvider platform="${platform}" colorMode="${colorMode}">\n  {/* <${selected.name} /> */}\n</PraxisProvider>`;
 
-  const showPanelToggle = PANEL_CONTROLLABLE.has(selected.name);
+  const showPanelToggle = !selectedCustom && PANEL_CONTROLLABLE.has(selected.name);
+
+  const customMoleculesCount = savedComposites.filter((c) => c.atomicLevel === 'molecule').length;
+  const customOrganismsCount = savedComposites.filter((c) => c.atomicLevel === 'organism').length;
 
   return (
     <div {...stylex.props(styles.page)}>
       <div {...stylex.props(styles.progressCard)}>
         <div>
           <div style={{ fontSize: 15, fontWeight: 700 }}>
-            Praxis Component Catalog ({stats.total} components)
+            Praxis Atomic Component System ({stats.total + savedComposites.length} items)
           </div>
           <div style={{ fontSize: 12.5, color: 'var(--praxis-text-secondary)' }}>
-            All {stats.astryxTotal} Astryx components imported + {stats.newCount} Toolcraft &amp; studio primitives. Every control renders standalone or inside an optional InspectorPanel.
+            Organized by Atomic Design (Atoms → Molecules → Organisms → Templates → Pages) across {stats.astryxTotal} Astryx
+            imports + {stats.newCount} studio primitives + custom saved composites.
           </div>
         </div>
         <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center', fontSize: 12, fontFamily: 'var(--praxis-font-mono)' }}>
           <span style={{ color: '#22c55e', fontWeight: 700 }}>● {stats.ready} Ready</span>
           <span style={{ color: 'var(--praxis-accent-primary)', fontWeight: 700 }}>● {stats.newCount} NEW</span>
           <span style={{ color: 'var(--praxis-text-muted)' }}>● {stats.base} Base</span>
-          <PraxisButton
-            label={viewMode === 'library' ? 'Workbench View' : 'Browse Library Grid'}
-            variant="secondary"
-            icon={<LayoutGrid size={13} />}
-            onClick={() => setViewMode((v) => (v === 'library' ? 'workbench' : 'library'))}
-          />
+          {activeAtomicTab !== 'compose' && (
+            <PraxisButton
+              label={viewMode === 'library' ? 'Workbench View' : 'Browse Tier Grid'}
+              variant="secondary"
+              icon={<LayoutGrid size={13} />}
+              onClick={() => setViewMode((v) => (v === 'library' ? 'workbench' : 'library'))}
+            />
+          )}
         </div>
       </div>
 
-      <div {...stylex.props(styles.layout)}>
-        <aside {...stylex.props(styles.sidebar)}>
-          <div {...stylex.props(styles.searchBox)}>
-            <Search size={13} color="var(--praxis-text-muted)" />
-            <input
-              type="search"
-              value={query}
-              placeholder={`Search ${stats.total} components...`}
-              onChange={(e) => setQuery(e.target.value)}
-              {...stylex.props(styles.searchInput)}
-            />
-          </div>
-
-          <div {...stylex.props(styles.filterRow)}>
-            {(
-              [
-                { id: 'all', label: `All (${stats.total})` },
-                { id: 'ready', label: `Ready (${stats.ready})` },
-                { id: 'new', label: `New (${stats.newCount})` },
-                { id: 'base', label: `Base (${stats.base})` },
-              ] as const
-            ).map((f) => (
+      {/* Atomic Design Hierarchy Mode Strip */}
+      <div {...stylex.props(styles.atomicStrip)}>
+        <div role="tablist" aria-label="Atomic Design Hierarchy" {...stylex.props(styles.atomicTabs)}>
+          {(
+            [
+              { id: 'atom', label: 'Atoms', count: atomicStats.atom, Icon: Atom },
+              {
+                id: 'molecule',
+                label: 'Molecules',
+                count: atomicStats.molecule + customMoleculesCount,
+                Icon: Blocks,
+              },
+              {
+                id: 'organism',
+                label: 'Organisms',
+                count: atomicStats.organism + customOrganismsCount,
+                Icon: Boxes,
+              },
+              { id: 'template', label: 'Templates', count: atomicStats.template, Icon: Layers },
+              { id: 'page', label: 'Pages', count: atomicStats.page, Icon: LayoutTemplate },
+            ] as const
+          ).map(({ id, label, count, Icon }) => {
+            const active = activeAtomicTab === id;
+            return (
               <button
-                key={f.id}
+                key={id}
                 type="button"
-                onClick={() => setStatusFilter(f.id)}
-                {...stylex.props(styles.filterPill, statusFilter === f.id && styles.filterPillActive)}
+                role="tab"
+                aria-selected={active}
+                onClick={() => switchAtomicTab(id)}
+                {...stylex.props(styles.atomicTab, active && styles.atomicTabActive)}
               >
-                {f.label}
+                <Icon size={13} />
+                <span>{label}</span>
+                <span {...stylex.props(styles.atomicCount)}>{count}</span>
               </button>
-            ))}
-          </div>
+            );
+          })}
+        </div>
 
-          <PraxisSelect
-            size="sm"
-            fullWidth
-            ariaLabel="Filter by category"
-            value={categoryFilter}
-            onChange={setCategoryFilter}
-            options={categories.map((cat) => ({ value: cat, label: cat }))}
-          />
+        <button
+          type="button"
+          role="tab"
+          aria-selected={activeAtomicTab === 'compose'}
+          onClick={() => switchAtomicTab('compose')}
+          {...stylex.props(
+            styles.atomicTab,
+            activeAtomicTab === 'compose' && styles.atomicTabCompose,
+          )}
+        >
+          <Wand2 size={13} />
+          <span>Compose (Builder)</span>
+        </button>
+      </div>
 
-          <div {...stylex.props(styles.listScroll)}>
-            {filtered.map((item) => {
-              const active = viewMode === 'workbench' && item.name === selected.name;
-              return (
+      {activeAtomicTab === 'compose' ? (
+        <AtomicComposer onSaveComposite={handleSaveComposite} />
+      ) : (
+        <div {...stylex.props(styles.layout)}>
+          <aside {...stylex.props(styles.sidebar)}>
+            <div {...stylex.props(styles.searchBox)}>
+              <Search size={13} color="var(--praxis-text-muted)" />
+              <input
+                type="search"
+                value={query}
+                placeholder={`Search ${tierStats.total} ${activeAtomicTab}s...`}
+                onChange={(e) => setQuery(e.target.value)}
+                {...stylex.props(styles.searchInput)}
+              />
+            </div>
+
+            <div {...stylex.props(styles.filterRow)}>
+              {(
+                [
+                  { id: 'all', label: `All (${tierStats.total})` },
+                  { id: 'ready', label: `Ready (${tierStats.ready})` },
+                  { id: 'new', label: `New (${tierStats.newCount})` },
+                  { id: 'base', label: `Base (${tierStats.base})` },
+                ] as const
+              ).map((f) => (
                 <button
-                  key={item.name}
+                  key={f.id}
                   type="button"
-                  onClick={() => selectComponent(item.name)}
-                  {...stylex.props(styles.listItem, active && styles.listItemActive)}
+                  onClick={() => setStatusFilter(f.id)}
+                  {...stylex.props(styles.filterPill, statusFilter === f.id && styles.filterPillActive)}
                 >
-                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8, minWidth: 0 }}>
-                    <span
-                      {...stylex.props(
-                        item.status === 'ready'
-                          ? styles.dotReady
-                          : item.status === 'new'
-                            ? styles.dotNew
-                            : styles.dotBase,
-                      )}
-                    />
-                    <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                      {item.name}
-                    </span>
-                  </span>
-                  <span style={{ fontSize: 10, fontFamily: 'var(--praxis-font-mono)', opacity: 0.7 }}>
-                    {item.status === 'new' ? 'NEW' : item.status === 'ready' ? 'RDY' : 'BASE'}
-                  </span>
+                  {f.label}
                 </button>
-              );
-            })}
-          </div>
-        </aside>
+              ))}
+            </div>
 
-        <main {...stylex.props(styles.workbench)}>
-          {viewMode === 'library' ? (
-            <>
-              <div {...stylex.props(styles.libraryHeader)}>
-                <h1 style={{ margin: 0, fontSize: 30, fontWeight: 700, letterSpacing: '-0.025em' }}>
-                  Browse the library
-                </h1>
-                <p style={{ margin: 0, fontSize: 13.5, color: 'var(--praxis-text-secondary)' }}>
-                  Every Praxis Ready &amp; NEW component on clean surfaces. Click any tile to inspect variants,
-                  standalone usage, behavioral diffs, and relationships.
-                </p>
-              </div>
+            <PraxisSelect
+              size="sm"
+              fullWidth
+              ariaLabel="Filter by category"
+              value={categoryFilter}
+              onChange={setCategoryFilter}
+              options={categories.map((cat) => ({ value: cat, label: cat }))}
+            />
 
-              <div {...stylex.props(styles.libraryGrid)}>
-                {libraryItems.map((item) => (
-                  <div
-                    key={item.name}
-                    role="button"
-                    tabIndex={0}
-                    onClick={() => selectComponent(item.name)}
-                    onKeyDown={(e) => {
-                      if (e.key === 'Enter' || e.key === ' ') {
-                        e.preventDefault();
-                        selectComponent(item.name);
-                      }
-                    }}
-                    {...stylex.props(styles.libraryTile)}
+            <div {...stylex.props(styles.listScroll)}>
+              {filtered.map((entry) => {
+                const active = viewMode === 'workbench' && entry.key === selectedEntry.key;
+                const item = entry.record;
+                return (
+                  <button
+                    key={entry.key}
+                    type="button"
+                    onClick={() => selectEntry(entry.key)}
+                    {...stylex.props(styles.listItem, active && styles.listItemActive)}
                   >
-                    <div {...stylex.props(styles.libraryPreview)}>
-                      <div style={{ width: '100%', pointerEvents: 'none' }}>
+                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8, minWidth: 0 }}>
+                      <span
+                        {...stylex.props(
+                          item.status === 'ready'
+                            ? styles.dotReady
+                            : item.status === 'new'
+                              ? styles.dotNew
+                              : styles.dotBase,
+                        )}
+                      />
+                      <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                        {item.name}
+                      </span>
+                    </span>
+                    <span style={{ fontSize: 10, fontFamily: 'var(--praxis-font-mono)', opacity: 0.7 }}>
+                      {entry.customComposite
+                        ? 'CUSTOM'
+                        : item.status === 'new'
+                          ? 'NEW'
+                          : item.status === 'ready'
+                            ? 'RDY'
+                            : 'BASE'}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          </aside>
+
+          <main {...stylex.props(styles.workbench)}>
+            {viewMode === 'library' ? (
+              <>
+                <div {...stylex.props(styles.libraryHeader)}>
+                  <h1 style={{ margin: 0, fontSize: 30, fontWeight: 700, letterSpacing: '-0.025em', textTransform: 'capitalize' }}>
+                    {activeAtomicTab}s Library ({filtered.length})
+                  </h1>
+                  <p style={{ margin: 0, fontSize: 13.5, color: 'var(--praxis-text-secondary)' }}>
+                    Scoped strictly to the {activeAtomicTab} tier. Click any tile to inspect variants, atomic
+                    progression, and behavioral logic.
+                  </p>
+                </div>
+
+                <div {...stylex.props(styles.libraryGrid)}>
+                  {libraryItems.map(({ key, record: item, customComposite }) => (
+                    <div
+                      key={key}
+                      role="button"
+                      tabIndex={0}
+                      onClick={() => selectEntry(key)}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter' || e.key === ' ') {
+                          e.preventDefault();
+                          selectEntry(key);
+                        }
+                      }}
+                      {...stylex.props(styles.libraryTile)}
+                    >
+                      <div {...stylex.props(styles.libraryPreview)}>
+                        <div style={{ width: '100%', pointerEvents: 'none' }}>
+                          {customComposite && (
+                            <div style={{ fontSize: 11.5, fontFamily: 'var(--praxis-font-mono)', textAlign: 'center', color: 'var(--praxis-text-secondary)' }}>
+                              {customComposite.blocks.map((b) => b.type).join(' + ')}
+                            </div>
+                          )}
                         {item.name === 'Button' && (
                           <div style={{ display: 'flex', justifyContent: 'center', gap: 6 }}>
                             <PraxisButton label="Primary" variant="primary" />
@@ -1143,6 +1570,11 @@ export function ComponentsPage() {
                             Modal ↔ BottomSheet
                           </div>
                         )}
+                        {!customComposite && item.status === 'base' && (
+                          <div style={{ fontSize: 11, fontFamily: 'var(--praxis-font-mono)', textAlign: 'center', color: 'var(--praxis-text-muted)' }}>
+                            {item.atomicLevel.toUpperCase()} · {item.category}
+                          </div>
+                        )}
                       </div>
                     </div>
                     <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', width: '100%' }}>
@@ -1164,10 +1596,36 @@ export function ComponentsPage() {
                       {selected.name}
                     </h1>
                     <StatusPill status={selected.status} />
+                    <span
+                      style={{
+                        fontSize: 10.5,
+                        fontFamily: 'var(--praxis-font-mono)',
+                        padding: '2px 7px',
+                        borderRadius: 9999,
+                        border: '1px solid var(--praxis-border-subtle)',
+                        color: 'var(--praxis-text-secondary)',
+                        textTransform: 'uppercase',
+                      }}
+                    >
+                      {selected.atomicLevel}
+                    </span>
                   </div>
-                  <span style={{ fontSize: 11.5, fontFamily: 'var(--praxis-font-mono)', color: 'var(--praxis-text-muted)' }}>
-                    {selected.category} · {selected.importPath}
-                  </span>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                    <span style={{ fontSize: 11.5, fontFamily: 'var(--praxis-font-mono)', color: 'var(--praxis-text-muted)' }}>
+                      {selected.category} · {selected.importPath}
+                    </span>
+                    {selectedCustom && (
+                      <button
+                        type="button"
+                        onClick={() => handleDeleteComposite(selectedCustom.id)}
+                        title="Delete saved composite"
+                        {...stylex.props(styles.tierChip)}
+                      >
+                        <Trash2 size={12} />
+                        <span>Delete</span>
+                      </button>
+                    )}
+                  </div>
                 </div>
                 <p style={{ margin: 0, fontSize: 14, lineHeight: 1.55, color: 'var(--praxis-text-secondary)' }}>
                   {selected.summary}
@@ -1214,10 +1672,83 @@ export function ComponentsPage() {
                   touchCapable={touchCapable}
                   title={`${selected.name} · ${activeTab}`}
                 >
-                  <ErrorBoundary resetKey={`${selected.name}-${activeTab}-${platform}-${colorMode}-${wrapInPanel}`}>
-                    <ComponentLiveDemo record={selected} variantTab={activeTab} wrapInPanel={wrapInPanel} />
+                  <ErrorBoundary resetKey={`${selectedEntry.key}-${activeTab}-${platform}-${colorMode}-${wrapInPanel}`}>
+                    {selectedCustom ? (
+                      <div style={{ maxWidth: 420, marginInline: 'auto' }}>
+                        <SavedCompositeStage composite={selectedCustom} />
+                      </div>
+                    ) : (
+                      <ComponentLiveDemo
+                        record={selected}
+                        variantTab={activeTab}
+                        wrapInPanel={wrapInPanel}
+                        onNavigate={onNavigate}
+                      />
+                    )}
                   </ErrorBoundary>
                 </DeviceFrame>
+              </div>
+
+              {/* Atomic Hierarchy Progression Strip */}
+              <div {...stylex.props(styles.progressionCard)}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+                  <span style={{ fontSize: 11.5, fontFamily: 'var(--praxis-font-mono)', color: 'var(--praxis-text-muted)' }}>
+                    ATOMIC FLOW:
+                  </span>
+                  {selected.relationships.composedOf && selected.relationships.composedOf.length > 0 ? (
+                    selected.relationships.composedOf.slice(0, 4).map((dep) => (
+                      <button
+                        key={dep}
+                        type="button"
+                        onClick={() => selectEntry(dep, true)}
+                        {...stylex.props(styles.tierChip)}
+                      >
+                        <span>{dep}</span>
+                      </button>
+                    ))
+                  ) : (
+                    <span style={{ fontSize: 11.5, color: 'var(--praxis-text-muted)' }}>Base Primitive</span>
+                  )}
+                  <span style={{ color: 'var(--praxis-text-muted)', fontSize: 12 }}>→</span>
+                  <span
+                    style={{
+                      fontSize: 11.5,
+                      fontWeight: 700,
+                      paddingInline: 8,
+                      paddingBlock: 4,
+                      borderRadius: 6,
+                      background: 'var(--praxis-accent-soft)',
+                      color: 'var(--praxis-accent-primary)',
+                      fontFamily: 'var(--praxis-font-mono)',
+                    }}
+                  >
+                    {selected.name} ({selected.atomicLevel})
+                  </span>
+                  {selected.relationships.usedIn && selected.relationships.usedIn.length > 0 && (
+                    <>
+                      <span style={{ color: 'var(--praxis-text-muted)', fontSize: 12 }}>→</span>
+                      {selected.relationships.usedIn.slice(0, 4).map((parent) => (
+                        <button
+                          key={parent}
+                          type="button"
+                          onClick={() => selectEntry(parent, true)}
+                          {...stylex.props(styles.tierChip)}
+                        >
+                          <span>{parent}</span>
+                        </button>
+                      ))}
+                    </>
+                  )}
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => switchAtomicTab('compose')}
+                  {...stylex.props(styles.tierChip)}
+                >
+                  <Wand2 size={12} />
+                  <span>Compose in Builder</span>
+                </button>
               </div>
 
               <div {...stylex.props(styles.behaviorGrid)}>
@@ -1237,10 +1768,7 @@ export function ComponentsPage() {
 
               <RelationshipGraph
                 component={selected}
-                onSelectComponent={(targetName) => {
-                  const found = PRAXIS_COMPONENT_REGISTRY.find((c) => c.name === targetName);
-                  if (found) selectComponent(found.name);
-                }}
+                onSelectComponent={(targetName) => selectEntry(targetName, true)}
               />
 
               <div {...stylex.props(styles.codeBox)}>
@@ -1276,6 +1804,7 @@ export function ComponentsPage() {
           )}
         </main>
       </div>
+      )}
     </div>
   );
 }

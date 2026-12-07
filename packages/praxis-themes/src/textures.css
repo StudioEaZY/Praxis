@@ -26,7 +26,7 @@
   --praxis-grid-major: rgba(15, 23, 42, 0.16);
   --praxis-checker-a: #e2e5ec;
   --praxis-checker-b: #f8f9fc;
-  --praxis-noise-opacity: 0.16;
+  --praxis-noise-opacity: 0.07;
   color-scheme: light;
 }
 
@@ -51,7 +51,7 @@
   --praxis-grid-major: rgba(255, 255, 255, 0.13);
   --praxis-checker-a: #222630;
   --praxis-checker-b: #16181f;
-  --praxis-noise-opacity: 0.22;
+  --praxis-noise-opacity: 0.09;
   color-scheme: dark;
 }
 
@@ -76,7 +76,7 @@
   --praxis-grid-major: rgba(73, 69, 79, 0.16);
   --praxis-checker-a: #e3dce9;
   --praxis-checker-b: #f7f2fa;
-  --praxis-noise-opacity: 0.16;
+  --praxis-noise-opacity: 0.07;
   color-scheme: light;
 }
 
@@ -101,7 +101,7 @@
   --praxis-grid-major: rgba(230, 224, 233, 0.14);
   --praxis-checker-a: #292531;
   --praxis-checker-b: #19171e;
-  --praxis-noise-opacity: 0.22;
+  --praxis-noise-opacity: 0.09;
   color-scheme: dark;
 }
 
@@ -126,7 +126,7 @@
   --praxis-grid-major: rgba(9, 9, 11, 0.15);
   --praxis-checker-a: #e4e4e9;
   --praxis-checker-b: #fafafa;
-  --praxis-noise-opacity: 0.16;
+  --praxis-noise-opacity: 0.07;
   color-scheme: light;
 }
 
@@ -151,7 +151,7 @@
   --praxis-grid-major: rgba(255, 255, 255, 0.13);
   --praxis-checker-a: #24242b;
   --praxis-checker-b: #121216;
-  --praxis-noise-opacity: 0.22;
+  --praxis-noise-opacity: 0.09;
   color-scheme: dark;
 }
 
@@ -168,7 +168,7 @@
   inset: 0;
   pointer-events: none;
   border-radius: inherit;
-  opacity: var(--praxis-noise-opacity, 0.22);
+  opacity: calc(var(--praxis-noise-opacity, 0.09) * var(--praxis-noise-scale, 1));
   background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 160 160' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='nd'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0.33 0.33 0.33 0 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23nd)'/%3E%3C/svg%3E");
   background-size: 160px 160px;
   background-repeat: repeat;
@@ -176,7 +176,7 @@
 }
 
 [data-praxis-mode='light'] .praxis-noise-subtle::after {
-  opacity: var(--praxis-noise-opacity, 0.16);
+  opacity: calc(var(--praxis-noise-opacity, 0.07) * var(--praxis-noise-scale, 1));
   background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 160 160' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='nl'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 0.05  0 0 0 0 0.06  0 0 0 0 0.09  0.33 0.33 0.33 0 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23nl)'/%3E%3C/svg%3E");
 }
 

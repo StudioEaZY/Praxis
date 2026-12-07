@@ -1,5 +1,26 @@
 // Behavioral engine
 export {
+  BUILT_IN_PLATFORMS,
+  SAMPLE_CUSTOM_PLATFORM_PRESETS,
+  definePraxisPlatform,
+  type PraxisBehaviorTraits,
+  type PraxisBuiltInPlatform,
+  type PraxisButtonStyle,
+  type PraxisColorPickerLayout,
+  type PraxisCommandPresentation,
+  type PraxisDensity,
+  type PraxisDialogPresentation,
+  type PraxisFineScrubModifier,
+  type PraxisInputModality,
+  type PraxisPlatformDefinition,
+  type PraxisPlatformId,
+  type PraxisPlatformInput,
+  type PraxisPlatformTokenOverrides,
+  type PraxisResetGesture,
+  type PraxisSliderStyle,
+  type PraxisSwitchStyle,
+} from './behavior/platformRegistry.ts';
+export {
   PraxisProvider,
   usePraxisContext,
   type PraxisBehaviorProfile,
@@ -96,7 +117,9 @@ export {
 // Component registry & 174+ Astryx catalog
 export {
   PRAXIS_COMPONENT_REGISTRY,
+  getAtomicStats,
   getComponentStats,
+  type AtomicLevel,
   type BehavioralNotes,
   type ComponentCategory,
   type ComponentRelationships,

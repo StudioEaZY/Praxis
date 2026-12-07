@@ -1,7 +1,12 @@
 import React from 'react';
 import * as stylex from '@stylexjs/stylex';
 import { Monitor, Smartphone, Globe, Sun, Moon, Columns2, Hand } from 'lucide-react';
-import type { PraxisColorMode, PraxisPlatform, PraxisPosture } from '@praxis/themes';
+import {
+  PraxisSelect,
+  type PraxisPlatformDefinition,
+  type PraxisPlatformId,
+} from '@praxis/core';
+import type { PraxisColorMode, PraxisPosture } from '@praxis/themes';
 import { praxisVars } from '@praxis/themes/tokens.stylex';
 
 export type PreviewRoute = 'home' | 'docs' | 'components' | 'templates' | 'themes' | 'playground';
@@ -182,8 +187,9 @@ const NAV_ITEMS: Array<{ id: PreviewRoute; label: string; badge?: string }> = [
 export interface TopBarProps {
   route: PreviewRoute;
   onNavigate: (route: PreviewRoute) => void;
-  platform: PraxisPlatform;
-  onPlatformChange: (p: PraxisPlatform) => void;
+  platform: PraxisPlatformId;
+  onPlatformChange: (p: PraxisPlatformId) => void;
+  customPlatforms?: Record<string, PraxisPlatformDefinition>;
   colorMode: PraxisColorMode;
   onColorModeChange: (m: PraxisColorMode) => void;
   posture: PraxisPosture;
@@ -197,6 +203,7 @@ export function TopBar({
   onNavigate,
   platform,
   onPlatformChange,
+  customPlatforms,
   colorMode,
   onColorModeChange,
   posture,
@@ -204,6 +211,8 @@ export function TopBar({
   touchCapable,
   onTouchCapableChange,
 }: TopBarProps) {
+  const customList = Object.values(customPlatforms ?? {});
+  const isCustomActive = Boolean(customPlatforms && customPlatforms[platform]);
   return (
     <header {...stylex.props(styles.header)}>
       <div {...stylex.props(styles.inner)}>
@@ -252,6 +261,23 @@ export function TopBar({
               </button>
             ))}
           </div>
+
+          {customList.length > 0 && (
+            <PraxisSelect
+              size="sm"
+              ariaLabel="Custom Target Platforms"
+              value={isCustomActive ? platform : '__custom_hint__'}
+              options={[
+                { value: '__custom_hint__', label: `Custom (${customList.length})` },
+                ...customList.map((c) => ({ value: c.id, label: c.label })),
+              ]}
+              onChange={(next) => {
+                if (next !== '__custom_hint__') {
+                  onPlatformChange(next);
+                }
+              }}
+            />
+          )}
 
           <button
             type="button"

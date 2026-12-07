@@ -4,12 +4,18 @@ import { Theme } from '@astryxdesign/core/theme';
 import {
   praxisThemes,
   type PraxisColorMode,
-  type PraxisPlatform,
   type PraxisPosture,
 } from '@praxis/themes';
 import { praxisStylexThemes } from '@praxis/themes/stylexThemes';
 import { praxisVars } from '@praxis/themes/tokens.stylex';
 import { mergeSx } from '../utils/mergeSx.ts';
+import {
+  BUILT_IN_PLATFORMS,
+  type PraxisBehaviorTraits,
+  type PraxisBuiltInPlatform,
+  type PraxisPlatformDefinition,
+  type PraxisPlatformId,
+} from './platformRegistry.ts';
 
 const providerBaseStyles = stylex.create({
   root: {
@@ -20,58 +26,77 @@ const providerBaseStyles = stylex.create({
 
 export type PraxisViewportClass = 'compact' | 'medium' | 'expanded';
 
-export interface PraxisBehaviorProfile {
-  platform: PraxisPlatform;
+export interface PraxisBehaviorProfile extends PraxisBehaviorTraits {
+  platform: PraxisPlatformId;
+  basePlatform: PraxisBuiltInPlatform;
   effectiveBehaviorPlatform: 'desktop' | 'mobile';
   colorMode: PraxisColorMode;
   posture: PraxisPosture;
   touchCapable: boolean;
   viewportClass: PraxisViewportClass;
-  density: 'compact' | 'comfortable' | 'spacious';
-  controlHeightPx: number;
-  touchTargetMinPx: number;
-  showKeyboardHints: boolean;
-  fineScrubModifier: 'Shift';
   resetGestureLabel: string;
-  commandPresentation: 'docked-script' | 'ai-quarter-sheet' | 'split-foldable';
-  dialogPresentation: 'modal' | 'bottom-sheet';
-  sliderStyle: 'precision' | 'wave' | 'studio';
-  colorPickerLayout: 'inspector-sliders' | 'dot-carousel' | 'hex-pills';
 }
 
 export interface PraxisContextValue extends PraxisBehaviorProfile {
-  setPlatform?: (p: PraxisPlatform) => void;
+  activePlatformDef: PraxisPlatformDefinition;
+  availablePlatforms: Record<string, PraxisPlatformDefinition>;
+  setPlatform?: (p: PraxisPlatformId) => void;
   setColorMode?: (m: PraxisColorMode) => void;
   setPosture?: (posture: PraxisPosture) => void;
   setTouchCapable?: (t: boolean) => void;
 }
 
+const DEFAULT_WEB_DEF = BUILT_IN_PLATFORMS.web;
+
 const PraxisContext = createContext<PraxisContextValue>({
   platform: 'web',
+  basePlatform: 'web',
   effectiveBehaviorPlatform: 'desktop',
   colorMode: 'dark',
   posture: 'flat',
   touchCapable: false,
   viewportClass: 'expanded',
-  density: 'comfortable',
-  controlHeightPx: 34,
-  touchTargetMinPx: 36,
-  showKeyboardHints: true,
-  fineScrubModifier: 'Shift',
+  ...DEFAULT_WEB_DEF.behaviors,
   resetGestureLabel: 'Double-click or Alt+Click to reset · Hold Shift for 10× fine scrub',
-  commandPresentation: 'docked-script',
-  dialogPresentation: 'modal',
-  sliderStyle: 'studio',
-  colorPickerLayout: 'hex-pills',
+  activePlatformDef: DEFAULT_WEB_DEF,
+  availablePlatforms: BUILT_IN_PLATFORMS,
 });
 
+function formatResetLabel(
+  gesture: PraxisBehaviorTraits['resetGesture'],
+  modifier: PraxisBehaviorTraits['fineScrubModifier'],
+  touch: boolean,
+): string {
+  const parts: string[] = [];
+  if (gesture === 'both') {
+    parts.push(touch ? 'Double-click/tap or Alt+Click to reset' : 'Double-click or Alt+Click to reset');
+  } else if (gesture === 'double-click') {
+    parts.push('Double-click to reset');
+  } else if (gesture === 'double-tap') {
+    parts.push('Double-tap control to reset');
+  } else if (gesture === 'alt-click') {
+    parts.push('Alt+Click to reset');
+  } else {
+    parts.push('Reset gesture disabled');
+  }
+
+  if (modifier !== 'None') {
+    parts.push(`Hold ${modifier} for 10× fine scrub`);
+  } else if (touch) {
+    parts.push('Multi-touch capture ready');
+  }
+  return parts.join(' · ');
+}
+
 export interface PraxisProviderProps {
-  platform?: PraxisPlatform;
+  platform?: PraxisPlatformId;
   colorMode?: PraxisColorMode;
   posture?: PraxisPosture;
   touchCapable?: boolean;
   viewportClass?: PraxisViewportClass;
-  onPlatformChange?: (p: PraxisPlatform) => void;
+  customPlatforms?: Record<string, PraxisPlatformDefinition>;
+  behaviorOverrides?: Partial<PraxisBehaviorTraits>;
+  onPlatformChange?: (p: PraxisPlatformId) => void;
   onColorModeChange?: (m: PraxisColorMode) => void;
   onPostureChange?: (posture: PraxisPosture) => void;
   onTouchCapableChange?: (touch: boolean) => void;
@@ -88,6 +113,8 @@ export function PraxisProvider({
   posture = 'flat',
   touchCapable,
   viewportClass = 'expanded',
+  customPlatforms,
+  behaviorOverrides,
   onPlatformChange,
   onColorModeChange,
   onPostureChange,
@@ -97,64 +124,62 @@ export function PraxisProvider({
   style,
   children,
 }: PraxisProviderProps) {
-  const resolvedTouch = touchCapable ?? platform === 'mobile';
+  const availablePlatforms = useMemo<Record<string, PraxisPlatformDefinition>>(
+    () => ({ ...BUILT_IN_PLATFORMS, ...(customPlatforms ?? {}) }),
+    [customPlatforms],
+  );
+
+  const platformDef = availablePlatforms[platform] ?? BUILT_IN_PLATFORMS.web;
+  const basePlatform: PraxisBuiltInPlatform = platformDef.extends;
+  const resolvedTouch =
+    touchCapable ?? (platformDef.behaviors.inputModality === 'touch');
 
   const value = useMemo<PraxisContextValue>(() => {
     const isWebMobileInherited =
       platform === 'web' && (viewportClass === 'compact' || (resolvedTouch && viewportClass !== 'expanded'));
+
     const effectiveBehaviorPlatform: 'desktop' | 'mobile' =
-      platform === 'mobile' || isWebMobileInherited ? 'mobile' : 'desktop';
+      basePlatform === 'mobile' || isWebMobileInherited ? 'mobile' : 'desktop';
 
-    const commandPresentation: PraxisBehaviorProfile['commandPresentation'] =
-      posture === 'foldable'
-        ? 'split-foldable'
-        : effectiveBehaviorPlatform === 'mobile'
-          ? 'ai-quarter-sheet'
-          : 'docked-script';
+    const baseTraits = platformDef.behaviors;
 
-    const density: PraxisBehaviorProfile['density'] =
-      platform === 'desktop' ? 'compact' : platform === 'mobile' ? 'spacious' : 'comfortable';
+    // Inherit mobile ergonomics on compact/touch Web automatically unless user explicitly overrode traits
+    const adaptedForWebTouch: Partial<PraxisBehaviorTraits> = isWebMobileInherited
+      ? {
+          dialogPresentation: 'bottom-sheet',
+          showKeyboardHints: false,
+          touchTargetMinPx: Math.max(44, baseTraits.touchTargetMinPx),
+        }
+      : {};
 
-    const controlHeightPx = platform === 'desktop' ? 26 : platform === 'mobile' ? 44 : 34;
-    const touchTargetMinPx =
-      platform === 'mobile' || resolvedTouch ? 44 : platform === 'desktop' ? 26 : 36;
+    const postureTrait: Partial<PraxisBehaviorTraits> =
+      posture === 'foldable' ? { commandPresentation: 'split-foldable' } : {};
 
-    const showKeyboardHints = effectiveBehaviorPlatform === 'desktop' && !isWebMobileInherited;
+    const mergedTraits: PraxisBehaviorTraits = {
+      ...baseTraits,
+      ...adaptedForWebTouch,
+      ...postureTrait,
+      ...(behaviorOverrides ?? {}),
+    };
 
-    const resetGestureLabel =
-      effectiveBehaviorPlatform === 'mobile'
-        ? 'Double-tap control to reset · Multi-touch ready'
-        : resolvedTouch
-          ? 'Double-click/tap or Alt+Click to reset · Shift fine scrub + Multi-touch'
-          : 'Double-click or Alt+Click to reset · Hold Shift for 10× fine scrub';
-
-    const sliderStyle: PraxisBehaviorProfile['sliderStyle'] =
-      platform === 'mobile' ? 'wave' : platform === 'desktop' ? 'precision' : 'studio';
-
-    const colorPickerLayout: PraxisBehaviorProfile['colorPickerLayout'] =
-      platform === 'mobile'
-        ? 'dot-carousel'
-        : platform === 'desktop'
-          ? 'inspector-sliders'
-          : 'hex-pills';
+    const resetGestureLabel = formatResetLabel(
+      mergedTraits.resetGesture,
+      mergedTraits.fineScrubModifier,
+      resolvedTouch,
+    );
 
     return {
-      platform,
+      platform: platformDef.id,
+      basePlatform,
       effectiveBehaviorPlatform,
       colorMode,
       posture,
       touchCapable: resolvedTouch,
       viewportClass,
-      density,
-      controlHeightPx,
-      touchTargetMinPx,
-      showKeyboardHints,
-      fineScrubModifier: 'Shift',
+      ...mergedTraits,
       resetGestureLabel,
-      commandPresentation,
-      dialogPresentation: effectiveBehaviorPlatform === 'mobile' ? 'bottom-sheet' : 'modal',
-      sliderStyle,
-      colorPickerLayout,
+      activePlatformDef: platformDef,
+      availablePlatforms,
       setPlatform: onPlatformChange,
       setColorMode: onColorModeChange,
       setPosture: onPostureChange,
@@ -162,28 +187,59 @@ export function PraxisProvider({
     };
   }, [
     platform,
+    platformDef,
+    basePlatform,
     colorMode,
     posture,
     resolvedTouch,
     viewportClass,
+    behaviorOverrides,
+    availablePlatforms,
     onPlatformChange,
     onColorModeChange,
     onPostureChange,
     onTouchCapableChange,
   ]);
 
-  const activeTheme = praxisStylexThemes[platform][colorMode];
+  const activeTheme = praxisStylexThemes[basePlatform][colorMode];
+
+  const customTokenStyle: Record<string, string | number> = {
+    '--praxis-noise-scale': String(value.noiseIntensity),
+  };
+  if (platformDef.tokenOverrides?.accentPrimary) {
+    customTokenStyle['--praxis-accent-primary'] = platformDef.tokenOverrides.accentPrimary;
+    customTokenStyle['--praxis-slider-fill-bg'] = platformDef.tokenOverrides.accentPrimary;
+  }
+  if (platformDef.tokenOverrides?.accentSoft) {
+    customTokenStyle['--praxis-accent-soft'] = platformDef.tokenOverrides.accentSoft;
+  }
+  if (platformDef.tokenOverrides?.buttonPrimaryBg) {
+    customTokenStyle['--praxis-button-primary-bg'] = platformDef.tokenOverrides.buttonPrimaryBg;
+  }
+  if (platformDef.tokenOverrides?.buttonPrimaryText) {
+    customTokenStyle['--praxis-button-primary-text'] = platformDef.tokenOverrides.buttonPrimaryText;
+  }
+  if (platformDef.tokenOverrides?.radiusControl) {
+    customTokenStyle['--praxis-radius-control'] = platformDef.tokenOverrides.radiusControl;
+  }
+  if (platformDef.tokenOverrides?.radiusPanel) {
+    customTokenStyle['--praxis-radius-panel'] = platformDef.tokenOverrides.radiusPanel;
+  }
+  if (platformDef.tokenOverrides?.controlHeight) {
+    customTokenStyle['--praxis-control-height'] = platformDef.tokenOverrides.controlHeight;
+  }
 
   const inner = (
     <div
-      data-praxis-platform={platform}
+      data-praxis-platform={basePlatform}
+      data-praxis-platform-id={platformDef.id}
       data-praxis-mode={colorMode}
       data-praxis-posture={posture}
       data-praxis-touch={resolvedTouch ? 'true' : 'false'}
       {...mergeSx(
         stylex.props(activeTheme, providerBaseStyles.root),
         className,
-        style,
+        { ...(customTokenStyle as React.CSSProperties), ...style },
       )}
     >
       {children}
@@ -193,7 +249,7 @@ export function PraxisProvider({
   return (
     <PraxisContext.Provider value={value}>
       {withAstryxTheme ? (
-        <Theme theme={praxisThemes[platform]} mode={colorMode}>
+        <Theme theme={praxisThemes[basePlatform]} mode={colorMode}>
           {inner}
         </Theme>
       ) : (

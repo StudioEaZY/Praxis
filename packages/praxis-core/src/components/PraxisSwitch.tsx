@@ -95,9 +95,9 @@ export interface PraxisSwitchProps {
  * - Web: Toolcraft × shadcn/ui 36×20 crisp switch
  */
 export function PraxisSwitch({ label, checked, onChange }: PraxisSwitchProps) {
-  const { platform, touchCapable } = usePraxisBehavior();
-  const isMobile = platform === 'mobile' || touchCapable;
-  const isDesktop = platform === 'desktop' && !touchCapable;
+  const { switchStyle } = usePraxisBehavior();
+  const isMobile = switchStyle === 'm3-expressive';
+  const isDesktop = switchStyle === 'rectangular';
 
   const translateX = isDesktop ? (checked ? 18 : 0) : isMobile ? (checked ? 20 : 0) : checked ? 16 : 0;
 

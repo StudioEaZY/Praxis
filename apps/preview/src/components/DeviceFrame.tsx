@@ -1,8 +1,15 @@
 import React from 'react';
 import * as stylex from '@stylexjs/stylex';
 import { Monitor, Smartphone, Globe, Columns2 } from 'lucide-react';
-import { PraxisProvider, mergeSx } from '@praxis/core';
-import type { PraxisColorMode, PraxisPlatform, PraxisPosture } from '@praxis/themes';
+import {
+  PraxisProvider,
+  mergeSx,
+  usePraxisBehavior,
+  type PraxisBehaviorTraits,
+  type PraxisPlatformDefinition,
+  type PraxisPlatformId,
+} from '@praxis/core';
+import type { PraxisColorMode, PraxisPosture } from '@praxis/themes';
 import { praxisVars } from '@praxis/themes/tokens.stylex';
 
 const styles = stylex.create({
@@ -80,10 +87,12 @@ const styles = stylex.create({
 });
 
 export interface DeviceFrameProps {
-  platform: PraxisPlatform;
+  platform: PraxisPlatformId;
   colorMode: PraxisColorMode;
   posture: PraxisPosture;
   touchCapable?: boolean;
+  customPlatforms?: Record<string, PraxisPlatformDefinition>;
+  behaviorOverrides?: Partial<PraxisBehaviorTraits>;
   title?: string;
   stagePattern?: 'none' | 'dots' | 'grid';
   headerRight?: React.ReactNode;
@@ -95,21 +104,31 @@ export function DeviceFrame({
   colorMode,
   posture,
   touchCapable,
+  customPlatforms,
+  behaviorOverrides,
   title,
   stagePattern = 'none',
   headerRight,
   children,
 }: DeviceFrameProps) {
+  const parentBehavior = usePraxisBehavior();
+  const mergedPlatforms = customPlatforms
+    ? { ...parentBehavior.availablePlatforms, ...customPlatforms }
+    : parentBehavior.availablePlatforms;
+
+  const platformDef = mergedPlatforms[platform] ?? mergedPlatforms.web;
+  const basePlatform = platformDef.extends;
+
   const Icon =
     posture === 'foldable'
       ? Columns2
-      : platform === 'desktop'
+      : basePlatform === 'desktop'
         ? Monitor
-        : platform === 'mobile'
+        : basePlatform === 'mobile'
           ? Smartphone
           : Globe;
 
-  const isMobileBezel = platform === 'mobile' && posture !== 'foldable';
+  const isMobileBezel = basePlatform === 'mobile' && posture !== 'foldable';
   const isFoldableBezel = posture === 'foldable';
 
   return (
@@ -118,6 +137,8 @@ export function DeviceFrame({
       colorMode={colorMode}
       posture={posture}
       touchCapable={touchCapable}
+      customPlatforms={mergedPlatforms}
+      behaviorOverrides={behaviorOverrides}
       viewportClass={isMobileBezel ? 'compact' : isFoldableBezel ? 'medium' : 'expanded'}
     >
       <div {...stylex.props(styles.outer)}>
@@ -130,13 +151,13 @@ export function DeviceFrame({
           <span {...stylex.props(styles.chromeTitle)}>
             <Icon size={13} />
             <span>
-              {title ?? `praxis-${platform}`} · {colorMode}
+              {title ?? `praxis-${platformDef.id}`} · {colorMode}
               {posture === 'foldable' ? ' · foldable' : ''}
             </span>
           </span>
           {headerRight ?? (
             <span style={{ fontSize: 10.5, fontFamily: 'var(--praxis-font-mono)', color: 'var(--praxis-text-muted)' }}>
-              {platform === 'mobile' ? 'M3 Expressive' : platform === 'desktop' ? 'Fluent 2 × Glass' : 'Toolcraft Web'}
+              {platformDef.designLanguage}
             </span>
           )}
         </div>

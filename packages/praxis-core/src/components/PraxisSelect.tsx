@@ -156,7 +156,7 @@ export function PraxisSelect<T extends string = string>({
   fullWidth = false,
   disabled = false,
 }: PraxisSelectProps<T>) {
-  const { platform, colorMode } = usePraxisBehavior();
+  const { basePlatform, colorMode } = usePraxisBehavior();
   const [open, setOpen] = useState(false);
   const [coords, setCoords] = useState<{ top: number; left: number; minWidth: number }>({
     top: 0,
@@ -208,7 +208,7 @@ export function PraxisSelect<T extends string = string>({
     setOpen((o) => !o);
   };
 
-  const activeTheme = praxisStylexThemes[platform][colorMode];
+  const activeTheme = praxisStylexThemes[basePlatform][colorMode];
 
   return (
     <>
@@ -260,7 +260,7 @@ export function PraxisSelect<T extends string = string>({
             ref={menuRef}
             role="listbox"
             aria-label={ariaLabel}
-            data-praxis-platform={platform}
+            data-praxis-platform={basePlatform}
             data-praxis-mode={colorMode}
             onClick={(e) => e.stopPropagation()}
             {...mergeSx(stylex.props(activeTheme, styles.menu), undefined, {

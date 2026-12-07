@@ -69,8 +69,8 @@ export function PraxisSegmented<T extends string>({
   onChange,
   ariaLabel = 'Segmented choice',
 }: PraxisSegmentedProps<T>) {
-  const { platform, touchCapable } = usePraxisBehavior();
-  const isTouch = platform === 'mobile' || touchCapable;
+  const { density, touchCapable } = usePraxisBehavior();
+  const isTouch = density === 'spacious' || touchCapable;
 
   return (
     <div role="radiogroup" aria-label={ariaLabel} {...stylex.props(styles.group)}>

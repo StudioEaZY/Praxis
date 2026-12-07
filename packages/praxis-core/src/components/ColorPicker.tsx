@@ -965,7 +965,7 @@ export function ColorSwatchTrigger({
   ariaLabel = 'Open color wheel picker',
   onChange,
 }: ColorSwatchTriggerProps) {
-  const { platform, colorMode, dialogPresentation } = usePraxisBehavior();
+  const { basePlatform, colorMode, dialogPresentation } = usePraxisBehavior();
   const [open, setOpen] = useState(false);
   const [coords, setCoords] = useState<{ top: number; left: number }>({ top: 100, left: 100 });
   const btnRef = useRef<HTMLButtonElement>(null);
@@ -1009,7 +1009,7 @@ export function ColorSwatchTrigger({
     setOpen((o) => !o);
   };
 
-  const activeTheme = praxisStylexThemes[platform][colorMode];
+  const activeTheme = praxisStylexThemes[basePlatform][colorMode];
 
   return (
     <>
@@ -1055,7 +1055,7 @@ export function ColorSwatchTrigger({
             ref={popRef}
             role="dialog"
             aria-label="Color wheel picker"
-            data-praxis-platform={platform}
+            data-praxis-platform={basePlatform}
             data-praxis-mode={colorMode}
             onClick={(e) => e.stopPropagation()}
             {...mergeSx(
