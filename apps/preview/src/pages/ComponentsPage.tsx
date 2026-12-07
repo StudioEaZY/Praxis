@@ -13,7 +13,6 @@ import {
   LayoutTemplate,
   PanelTop,
   Search,
-  Sparkles,
   Trash2,
   Wand2,
 } from 'lucide-react';
@@ -66,6 +65,7 @@ import {
   AtomInteractivePreview,
   AtomReviewMatrix,
   BATCH_1_ATOM_NAMES,
+  BATCH_2_ATOM_NAMES,
 } from '../components/AtomReviewMatrix.tsx';
 import { DeviceFrame } from '../components/DeviceFrame.tsx';
 import { ErrorBoundary } from '../components/ErrorBoundary.tsx';
@@ -965,7 +965,7 @@ function ComponentLiveDemo({
     }
 
     default:
-      if (BATCH_1_ATOM_NAMES.has(record.name)) {
+      if (BATCH_1_ATOM_NAMES.has(record.name) || BATCH_2_ATOM_NAMES.has(record.name)) {
         return maybeWrap(<AtomInteractivePreview record={record} variantTab={variantTab} />, 360);
       }
       break;
@@ -998,7 +998,7 @@ function ComponentLiveDemo({
       }}
     >
       <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 13, fontWeight: 600 }}>
-        <Sparkles size={14} />
+        <Boxes size={14} />
         <span>Imported Astryx Base Component: {record.name}</span>
       </div>
       <div style={{ fontSize: 12.5, color: 'var(--praxis-text-secondary)' }}>
@@ -1604,7 +1604,7 @@ export function ComponentsPage({ onNavigate }: { onNavigate?: (route: PreviewRou
                             Modal ↔ BottomSheet
                           </div>
                         )}
-                        {!customComposite && BATCH_1_ATOM_NAMES.has(item.name) && (
+                        {!customComposite && (BATCH_1_ATOM_NAMES.has(item.name) || BATCH_2_ATOM_NAMES.has(item.name)) && (
                           <AtomInteractivePreview record={item} />
                         )}
                         {!customComposite && item.status === 'base' && (

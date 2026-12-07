@@ -3,7 +3,6 @@ import * as stylex from '@stylexjs/stylex';
 import { ChevronRight, ExternalLink } from 'lucide-react';
 import { praxisVars } from '@praxis/themes/tokens.stylex';
 import { usePraxisBehavior } from '../../behavior/usePraxisBehavior.ts';
-import { mergeSx } from '../../utils/mergeSx.ts';
 
 const styles = stylex.create({
   linkBase: {
@@ -14,24 +13,28 @@ const styles = stylex.create({
     fontWeight: 500,
     cursor: 'pointer',
     textDecoration: 'none',
-    transitionProperty: 'color, background-color, opacity',
+    transitionProperty: 'color, opacity',
     transitionDuration: '120ms',
   },
   linkDesktop: {
-    fontSize: '12.5px',
+    fontSize: '13px',
+    fontWeight: 400,
     color: praxisVars.accentPrimary,
     ':hover': {
       textDecoration: 'underline',
+      textUnderlineOffset: '3px',
     },
   },
   linkMobile: {
     fontSize: '14px',
-    fontWeight: 600,
+    fontWeight: 500,
     color: praxisVars.accentPrimary,
-    paddingInline: '10px',
-    paddingBlock: '7px',
-    borderRadius: '9999px',
-    backgroundColor: praxisVars.accentSoft,
+    textDecoration: 'underline',
+    textUnderlineOffset: '3px',
+    paddingBlock: '4px',
+    ':active': {
+      opacity: 0.7,
+    },
   },
   linkWeb: {
     fontSize: '13px',
@@ -49,26 +52,32 @@ const styles = stylex.create({
   linkNoUnderline: {
     textDecoration: 'none',
   },
-  tabBase: {
+  tabBarWrap: {
+    position: 'relative',
     display: 'inline-flex',
     alignItems: 'center',
+  },
+  tabBase: {
+    position: 'relative',
+    display: 'inline-flex',
+    alignItems: 'center',
+    justifyContent: 'center',
     gap: '6px',
     borderWidth: 0,
+    backgroundColor: 'transparent',
     fontFamily: praxisVars.fontUi,
-    fontWeight: 600,
     cursor: 'pointer',
     whiteSpace: 'nowrap',
-    position: 'relative',
-    transitionProperty: 'background-color, color, border-radius, box-shadow',
-    transitionDuration: '140ms',
+    transitionProperty: 'background-color, color',
+    transitionDuration: '130ms',
   },
   tabDesktop: {
-    height: '30px',
+    height: '32px',
     paddingInline: '10px',
     borderRadius: '4px',
-    backgroundColor: 'transparent',
     color: praxisVars.textSecondary,
-    fontSize: '12px',
+    fontSize: '13px',
+    fontWeight: 400,
     ':hover': {
       backgroundColor: praxisVars.surfaceInset,
       color: praxisVars.textPrimary,
@@ -76,34 +85,66 @@ const styles = stylex.create({
   },
   tabDesktopActive: {
     color: praxisVars.textPrimary,
-    boxShadow: `inset 0 -2px 0 ${praxisVars.accentPrimary}`,
+    fontWeight: 500,
   },
   tabMobile: {
-    height: '40px',
-    paddingInline: '16px',
-    borderRadius: '9999px',
-    backgroundColor: praxisVars.surfaceTonal,
+    height: '42px',
+    paddingInline: '12px',
+    borderRadius: '8px',
     color: praxisVars.textSecondary,
-    fontSize: '13.5px',
+    fontSize: '14px',
+    fontWeight: 500,
+    ':hover': {
+      backgroundColor: praxisVars.surfaceInset,
+    },
   },
   tabMobileActive: {
-    backgroundColor: praxisVars.buttonPrimaryBg,
-    color: praxisVars.buttonPrimaryText,
+    color: praxisVars.accentPrimary,
+    fontWeight: 600,
   },
   tabWeb: {
     height: '32px',
     paddingInline: '10px',
-    borderRadius: 0,
-    backgroundColor: 'transparent',
     color: praxisVars.textSecondary,
     fontSize: '12.5px',
+    fontWeight: 500,
     ':hover': {
       color: praxisVars.textPrimary,
     },
   },
   tabWebActive: {
     color: praxisVars.textPrimary,
-    boxShadow: `inset 0 -2px 0 ${praxisVars.textPrimary}`,
+    fontWeight: 600,
+  },
+  indicatorDesktop: {
+    position: 'absolute',
+    bottom: '1px',
+    left: '10px',
+    right: '10px',
+    height: '2px',
+    borderRadius: '9999px',
+    backgroundColor: praxisVars.accentPrimary,
+    pointerEvents: 'none',
+  },
+  indicatorMobile: {
+    position: 'absolute',
+    bottom: 0,
+    left: '14px',
+    right: '14px',
+    height: '3px',
+    borderTopLeftRadius: '3px',
+    borderTopRightRadius: '3px',
+    backgroundColor: praxisVars.accentPrimary,
+    pointerEvents: 'none',
+  },
+  indicatorWeb: {
+    position: 'absolute',
+    bottom: 0,
+    left: 0,
+    right: 0,
+    height: '2px',
+    backgroundColor: praxisVars.textPrimary,
+    pointerEvents: 'none',
   },
   tabBadge: {
     fontSize: '10px',
@@ -131,9 +172,10 @@ const styles = stylex.create({
     whiteSpace: 'nowrap',
   },
   crumbDesktop: {
-    fontSize: '12px',
+    fontSize: '12.5px',
+    fontWeight: 400,
     paddingInline: '5px',
-    paddingBlock: '2px',
+    paddingBlock: '3px',
     borderRadius: '4px',
     ':hover': {
       backgroundColor: praxisVars.surfaceInset,
@@ -141,16 +183,19 @@ const styles = stylex.create({
     },
   },
   crumbMobile: {
-    fontSize: '12.5px',
-    fontWeight: 600,
-    height: '32px',
-    paddingInline: '12px',
-    borderRadius: '9999px',
-    backgroundColor: praxisVars.surfaceTonal,
+    fontSize: '13.5px',
+    fontWeight: 400,
+    minHeight: '34px',
+    paddingInline: '6px',
+    borderRadius: '6px',
+    ':active': {
+      backgroundColor: praxisVars.surfaceInset,
+    },
   },
   crumbWeb: {
     fontSize: '12.5px',
-    paddingInline: '2px',
+    paddingInline: '3px',
+    paddingBlock: '2px',
     ':hover': {
       color: praxisVars.textPrimary,
     },
@@ -158,7 +203,6 @@ const styles = stylex.create({
   crumbCurrent: {
     color: praxisVars.textPrimary,
     fontWeight: 600,
-    cursor: 'default',
   },
   segItemBase: {
     display: 'inline-flex',
@@ -169,7 +213,7 @@ const styles = stylex.create({
     backgroundColor: 'transparent',
     color: praxisVars.textSecondary,
     fontFamily: praxisVars.fontUi,
-    fontWeight: 600,
+    fontWeight: 500,
     cursor: 'pointer',
     whiteSpace: 'nowrap',
     transitionProperty: 'background-color, color, border-radius',
@@ -180,6 +224,7 @@ const styles = stylex.create({
     paddingInline: '9px',
     borderRadius: '4px',
     fontSize: '11.5px',
+    fontWeight: 400,
   },
   segItemMobile: {
     height: '36px',
@@ -196,10 +241,12 @@ const styles = stylex.create({
   segItemActive: {
     backgroundColor: praxisVars.surfaceElevated,
     color: praxisVars.textPrimary,
+    fontWeight: 500,
   },
   segItemMobileActive: {
     backgroundColor: praxisVars.buttonPrimaryBg,
     color: praxisVars.buttonPrimaryText,
+    fontWeight: 600,
   },
   disabled: {
     opacity: 0.45,
@@ -217,9 +264,9 @@ export interface PraxisLinkProps {
 
 /**
  * Adaptive Link Atom:
- * - Desktop: Fluent accent blue link
- * - Mobile: M3 Expressive pill touch chip
- * - Web: High-contrast shadcn underlined link
+ * - Desktop: Fluent accent blue link revealing underline on hover
+ * - Mobile: clean inline accented text link with generous vertical tap area (no pill wrapper)
+ * - Web: crisp high-contrast shadcn underlined link
  */
 export function PraxisLink({
   children,
@@ -267,9 +314,9 @@ export interface PraxisTabProps {
 
 /**
  * Adaptive Tab Atom:
- * - Desktop: 30px Fluent tab with bottom accent bar
- * - Mobile: 40px M3 Expressive pill tab
- * - Web: 32px Toolcraft bottom hairline active tab
+ * - Desktop: Fluent 2 clean flat tab with centered 2px accent pill indicator
+ * - Mobile: M3 Primary Tab (clean flat text + centered 3px top-rounded bottom bar, zero pill wrap)
+ * - Web: Crisp bottom hairline active tab
  */
 export function PraxisTab({
   label,
@@ -290,24 +337,33 @@ export function PraxisTab({
       aria-selected={isActive}
       disabled={isDisabled}
       onClick={onClick}
-      {...mergeSx(
-        stylex.props(
-          styles.tabBase,
-          isMobile ? styles.tabMobile : isDesktop ? styles.tabDesktop : styles.tabWeb,
-          isActive &&
-            (isMobile
-              ? styles.tabMobileActive
-              : isDesktop
-                ? styles.tabDesktopActive
-                : styles.tabWebActive),
-          isDisabled && styles.disabled,
-        ),
-        isMobile ? 'praxis-noise-subtle' : undefined,
+      {...stylex.props(
+        styles.tabBase,
+        isMobile ? styles.tabMobile : isDesktop ? styles.tabDesktop : styles.tabWeb,
+        isActive &&
+          (isMobile
+            ? styles.tabMobileActive
+            : isDesktop
+              ? styles.tabDesktopActive
+              : styles.tabWebActive),
+        isDisabled && styles.disabled,
       )}
     >
       {icon}
       <span>{label}</span>
       {badge !== undefined && <span {...stylex.props(styles.tabBadge)}>{badge}</span>}
+      {isActive && (
+        <span
+          aria-hidden="true"
+          {...stylex.props(
+            isMobile
+              ? styles.indicatorMobile
+              : isDesktop
+                ? styles.indicatorDesktop
+                : styles.indicatorWeb,
+          )}
+        />
+      )}
     </button>
   );
 }
@@ -322,9 +378,7 @@ export interface PraxisBreadcrumbItemProps {
 
 /**
  * Adaptive BreadcrumbItem Atom:
- * - Desktop: compact crumb + chevron separator
- * - Mobile: 32px M3 touch pill chip
- * - Web: crisp `/` slash crumb
+ * Preserves separators (`>` / `/`) across navigation history and highlights only the active crumb.
  */
 export function PraxisBreadcrumbItem({
   label,
@@ -342,7 +396,7 @@ export function PraxisBreadcrumbItem({
       <button
         type="button"
         aria-current={isCurrent ? 'page' : undefined}
-        onClick={isCurrent ? undefined : onClick}
+        onClick={onClick}
         {...stylex.props(
           styles.crumbBtn,
           isMobile ? styles.crumbMobile : isDesktop ? styles.crumbDesktop : styles.crumbWeb,
@@ -352,9 +406,9 @@ export function PraxisBreadcrumbItem({
         {icon}
         <span>{label}</span>
       </button>
-      {showSeparator && !isCurrent && (
+      {showSeparator && (
         <span style={{ color: 'var(--praxis-text-muted)', display: 'inline-flex', fontSize: 11 }}>
-          {isDesktop ? <ChevronRight size={12} /> : '/'}
+          {isDesktop || isMobile ? <ChevronRight size={13} /> : '/'}
         </span>
       )}
     </span>
@@ -370,7 +424,7 @@ export interface PraxisSegmentedControlItemProps {
 }
 
 /**
- * Adaptive SegmentedControlItem Atom matching PraxisSegmented density across platforms.
+ * Adaptive SegmentedControlItem Atom matching PraxisSegmented density and platform pill/radius geometry.
  */
 export function PraxisSegmentedControlItem({
   label,

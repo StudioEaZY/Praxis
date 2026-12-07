@@ -1,6 +1,6 @@
 import React from 'react';
 import * as stylex from '@stylexjs/stylex';
-import { Code2, Cpu, Columns2, Sparkles } from 'lucide-react';
+import { Code2, Cpu, Columns2, Terminal } from 'lucide-react';
 import { praxisVars } from '@praxis/themes/tokens.stylex';
 import { PraxisButton, mergeSx } from '@praxis/core';
 import type { PreviewRoute } from '../components/TopBar.tsx';
@@ -70,7 +70,7 @@ export function PlaygroundPage({ onNavigate }: { onNavigate: (r: PreviewRoute) =
   return (
     <div {...stylex.props(styles.page)}>
       <span {...stylex.props(styles.badge)}>
-        <Sparkles size={13} />
+        <Terminal size={13} />
         <span>PLAYGROUND · COMING SOON</span>
       </span>
 

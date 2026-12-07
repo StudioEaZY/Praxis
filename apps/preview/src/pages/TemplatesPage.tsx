@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import * as stylex from '@stylexjs/stylex';
-import { Box, Layers, Sliders, Play, Sparkles } from 'lucide-react';
+import { Box, Layers, Sliders, Play } from 'lucide-react';
 import {
   AdaptiveCommandSurface,
   AnchorGrid,
@@ -447,7 +447,7 @@ export function TemplatesPage() {
                   <PraxisButton
                     label="Launch Adaptive Inspector Sheet"
                     variant="primary"
-                    icon={<Sparkles size={14} />}
+                    icon={<Play size={14} />}
                     shortcut={['mod', 'i']}
                     touchHint="Sheet"
                     onClick={() => setSheetOpen(true)}

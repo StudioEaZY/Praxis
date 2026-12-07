@@ -47,7 +47,7 @@ const styles = stylex.create({
   desktopFlatPrimary: {
     boxShadow: 'none',
     fontSize: '13px',
-    fontWeight: 600,
+    fontWeight: 500,
     paddingInline: '14px',
     height: '32px',
     borderRadius: praxisVars.radiusControl,
@@ -65,7 +65,7 @@ const styles = stylex.create({
   desktopFlatSecondary: {
     boxShadow: 'none',
     fontSize: '13px',
-    fontWeight: 600,
+    fontWeight: 400,
     paddingInline: '14px',
     height: '32px',
     borderRadius: praxisVars.radiusControl,
@@ -82,7 +82,7 @@ const styles = stylex.create({
   },
   desktopSize: {
     fontSize: '13px',
-    fontWeight: 600,
+    fontWeight: 400,
     paddingInline: '14px',
     height: '32px',
   },

@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import * as stylex from '@stylexjs/stylex';
-import { Bot, Code2, Play, Sparkles, Terminal, ChevronUp, ChevronDown } from 'lucide-react';
+import { Bot, Code2, Command, Play, Terminal, ChevronUp, ChevronDown } from 'lucide-react';
 import { praxisVars } from '@praxis/themes/tokens.stylex';
 import { usePraxisBehavior } from '../behavior/usePraxisBehavior.ts';
 import { PraxisKbd } from './PraxisKbd.tsx';
@@ -279,7 +279,7 @@ export function AdaptiveCommandSurface({ onApplyCommand }: AdaptiveCommandSurfac
                 }}
                 {...stylex.props(styles.chip)}
               >
-                <Sparkles size={12} />
+                <Terminal size={12} />
                 <span>{intent.label}</span>
               </button>
             ))}
@@ -301,7 +301,7 @@ export function AdaptiveCommandSurface({ onApplyCommand }: AdaptiveCommandSurfac
               onClick={() => runPrompt(prompt || 'Optimize mesh bevel')}
               {...stylex.props(styles.runBtn)}
             >
-              <Sparkles size={12} />
+              <Play size={12} />
               <span>Apply</span>
             </button>
           </div>
@@ -395,7 +395,7 @@ export function AdaptiveCommandSurface({ onApplyCommand }: AdaptiveCommandSurfac
                   }}
                   {...stylex.props(styles.chip)}
                 >
-                  <Sparkles size={11} />
+                  <Command size={11} />
                   <span>{intent.label}</span>
                 </button>
               ))}

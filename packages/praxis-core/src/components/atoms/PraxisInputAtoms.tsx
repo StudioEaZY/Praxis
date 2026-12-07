@@ -138,27 +138,85 @@ const styles = stylex.create({
     fontFamily: praxisVars.fontMono,
     color: praxisVars.textMuted,
   },
+  labelGroup: {
+    display: 'flex',
+    flexDirection: 'column',
+    gap: '3px',
+    width: '100%',
+  },
   labelRow: {
     display: 'flex',
-    alignItems: 'baseline',
+    alignItems: 'center',
     justifyContent: 'space-between',
     gap: '8px',
     width: '100%',
   },
+  labelMain: {
+    display: 'inline-flex',
+    alignItems: 'center',
+    gap: '5px',
+    minWidth: 0,
+  },
   labelDesktop: {
-    fontSize: '11.5px',
-    fontWeight: 600,
-    color: praxisVars.textSecondary,
+    fontSize: '12px',
+    fontWeight: 500,
+    color: praxisVars.textPrimary,
   },
   labelMobile: {
-    fontSize: '13.5px',
-    fontWeight: 600,
+    fontSize: '14px',
+    fontWeight: 500,
     color: praxisVars.textPrimary,
   },
   labelWeb: {
-    fontSize: '12px',
-    fontWeight: 600,
+    fontSize: '12.5px',
+    fontWeight: 500,
     color: praxisVars.textPrimary,
+  },
+  labelDescription: {
+    fontSize: '11.5px',
+    lineHeight: 1.4,
+    color: praxisVars.textMuted,
+  },
+  tooltipBtn: {
+    position: 'relative',
+    display: 'inline-flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    width: '18px',
+    height: '18px',
+    padding: 0,
+    borderWidth: 0,
+    borderRadius: '4px',
+    backgroundColor: 'transparent',
+    color: praxisVars.textMuted,
+    cursor: 'pointer',
+    ':hover': {
+      color: praxisVars.textPrimary,
+      backgroundColor: praxisVars.surfaceInset,
+    },
+  },
+  tooltipBox: {
+    position: 'absolute',
+    bottom: 'calc(100% + 6px)',
+    left: '50%',
+    transform: 'translateX(-50%)',
+    zIndex: 80,
+    minWidth: '180px',
+    maxWidth: '240px',
+    padding: '7px 9px',
+    borderRadius: praxisVars.radiusControl,
+    backgroundColor: praxisVars.surfaceElevated,
+    borderWidth: '1px',
+    borderStyle: 'solid',
+    borderColor: praxisVars.borderStrong,
+    boxShadow: '0 8px 24px rgba(0,0,0,0.38)',
+    color: praxisVars.textPrimary,
+    fontSize: '11.5px',
+    fontWeight: 400,
+    lineHeight: 1.4,
+    textAlign: 'left',
+    whiteSpace: 'normal',
+    pointerEvents: 'none',
   },
   statusRow: {
     display: 'inline-flex',
@@ -423,54 +481,148 @@ export function PraxisTextArea({
 
 export interface PraxisFieldLabelProps {
   label: string;
+  inputID?: string;
   htmlFor?: string;
+  labelID?: string;
+  isGroupLabel?: boolean;
+  isLabelHidden?: boolean;
+  isDisabled?: boolean;
   isRequired?: boolean;
+  isOptional?: boolean;
   optional?: boolean;
+  labelIcon?: React.ReactNode;
+  labelTooltip?: string;
+  description?: React.ReactNode;
+  descriptionID?: string;
   hint?: string;
 }
 
 /**
- * Adaptive FieldLabel Atom matching inspector density vs Mobile M3 readability.
+ * Adaptive FieldLabel Atom aligned with @astryxdesign/core/Field anatomy:
+ * Supports leading icon, required/optional indicator, interactive Info tooltip (`About {label}`),
+ * right-aligned parameter hint, and supporting description below.
  */
 export function PraxisFieldLabel({
   label,
+  inputID,
   htmlFor,
+  labelID,
+  isGroupLabel = false,
+  isLabelHidden = false,
+  isDisabled = false,
   isRequired = false,
+  isOptional = false,
   optional = false,
+  labelIcon,
+  labelTooltip,
+  description,
+  descriptionID,
   hint,
 }: PraxisFieldLabelProps) {
   const { buttonStyle, density } = usePraxisBehavior();
+  const [tipOpen, setTipOpen] = useState(false);
   const isMobile = buttonStyle === 'm3-pill' || density === 'spacious';
   const isDesktop = buttonStyle === 'fluent-flat';
 
-  return (
-    <div {...stylex.props(styles.labelRow)}>
-      <label
-        htmlFor={htmlFor}
-        {...stylex.props(
-          isMobile ? styles.labelMobile : isDesktop ? styles.labelDesktop : styles.labelWeb,
-        )}
+  const resolvedFor = inputID ?? htmlFor;
+  const showOptional = !isRequired && (isOptional || optional);
+
+  if (isLabelHidden) {
+    return (
+      <span
+        id={labelID}
+        style={{
+          position: 'absolute',
+          width: 1,
+          height: 1,
+          overflow: 'hidden',
+          clipPath: 'inset(50%)',
+        }}
       >
-        <span>{label}</span>
-        {isRequired && (
-          <span style={{ color: 'var(--praxis-accent-primary)', marginLeft: 3 }}>*</span>
-        )}
-        {!isRequired && optional && (
-          <span style={{ color: 'var(--praxis-text-muted)', fontWeight: 400, marginLeft: 5 }}>
-            (Optional)
+        {label}
+      </span>
+    );
+  }
+
+  const labelContent = (
+    <span {...stylex.props(styles.labelMain)}>
+      {labelIcon && (
+        <span style={{ display: 'inline-flex', color: 'var(--praxis-text-muted)' }}>
+          {labelIcon}
+        </span>
+      )}
+      <span>{label}</span>
+      {isRequired && (
+        <span aria-hidden="true" style={{ color: 'var(--praxis-accent-primary)' }}>
+          *
+        </span>
+      )}
+      {showOptional && (
+        <span style={{ color: 'var(--praxis-text-muted)', fontWeight: 400 }}>
+          (Optional)
+        </span>
+      )}
+    </span>
+  );
+
+  return (
+    <div {...stylex.props(styles.labelGroup, isDisabled && styles.disabled)}>
+      <div {...stylex.props(styles.labelRow)}>
+        <div style={{ display: 'inline-flex', alignItems: 'center', gap: 4, minWidth: 0 }}>
+          {isGroupLabel ? (
+            <span
+              id={labelID}
+              {...stylex.props(
+                isMobile ? styles.labelMobile : isDesktop ? styles.labelDesktop : styles.labelWeb,
+              )}
+            >
+              {labelContent}
+            </span>
+          ) : (
+            <label
+              id={labelID}
+              htmlFor={resolvedFor}
+              {...stylex.props(
+                isMobile ? styles.labelMobile : isDesktop ? styles.labelDesktop : styles.labelWeb,
+              )}
+            >
+              {labelContent}
+            </label>
+          )}
+          {labelTooltip && (
+            <button
+              type="button"
+              aria-label={`About ${label}`}
+              aria-expanded={tipOpen}
+              onMouseEnter={() => setTipOpen(true)}
+              onMouseLeave={() => setTipOpen(false)}
+              onFocus={() => setTipOpen(true)}
+              onBlur={() => setTipOpen(false)}
+              onClick={() => setTipOpen((o) => !o)}
+              {...stylex.props(styles.tooltipBtn)}
+            >
+              <Info size={isMobile ? 14 : 12} />
+              {tipOpen && <span {...stylex.props(styles.tooltipBox)}>{labelTooltip}</span>}
+            </button>
+          )}
+        </div>
+        {hint && (
+          <span
+            style={{
+              fontSize: isMobile ? 11.5 : 10.5,
+              fontFamily: 'var(--praxis-font-mono)',
+              color: 'var(--praxis-text-muted)',
+              flexShrink: 0,
+            }}
+          >
+            {hint}
           </span>
         )}
-      </label>
-      {hint && (
-        <span
-          style={{
-            fontSize: isMobile ? 11.5 : 10.5,
-            fontFamily: 'var(--praxis-font-mono)',
-            color: 'var(--praxis-text-muted)',
-          }}
-        >
-          {hint}
-        </span>
+      </div>
+      {description && (
+        <div id={descriptionID} {...stylex.props(styles.labelDescription)}>
+          {description}
+        </div>
       )}
     </div>
   );

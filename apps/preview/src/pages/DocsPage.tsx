@@ -4,8 +4,8 @@ import {
   ChevronDown,
   ChevronRight,
   ExternalLink,
+  Layers,
   Search,
-  Sparkles,
 } from 'lucide-react';
 import { praxisVars } from '@praxis/themes/tokens.stylex';
 import {
@@ -472,7 +472,7 @@ export function DocsPage() {
           <div {...stylex.props(styles.card)}>
             {loading ? (
               <div style={{ display: 'flex', alignItems: 'center', gap: 8, color: 'var(--praxis-text-muted)' }}>
-                <Sparkles size={14} />
+                <Layers size={14} />
                 <span>Loading upstream Astryx documentation ({selectedEntry.section})...</span>
               </div>
             ) : loadedDoc ? (

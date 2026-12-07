@@ -9,7 +9,6 @@ import {
   Layers,
   Plus,
   Save,
-  Sparkles,
   Trash2,
 } from 'lucide-react';
 import {
@@ -679,7 +678,7 @@ export function AtomicComposer({ onSaveComposite }: AtomicComposerProps) {
         }}
       >
         <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
-          <Sparkles size={14} color="var(--praxis-accent-primary)" />
+          <Layers size={14} color="var(--praxis-accent-primary)" />
           <span style={{ fontSize: 12.5, fontWeight: 700 }}>Atomic Composer</span>
           <PraxisButton
             label="Gradient Studio Recipe"

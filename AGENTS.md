@@ -48,4 +48,5 @@ To remove this block, run `astryx init --remove-agents`, which removes it from t
   - Hold `Shift` during pointer drag for 10× fine scrubbing on Desktop/Web; support multi-touch pointer capture on touchscreens and Mobile.
   - Complex desktop panes (like `AdaptiveCommandSurface` Script Editor) collapse behind secondary drawers on Mobile in favor of a 1/4-screen AI Command Bar, and split cleanly in `foldable` posture.
   - Run `pnpm sync-catalog` after upgrading `@astryxdesign/core` to refresh `astryxCatalog.generated.ts`.
+  - **Iconography rule**: NEVER use `Sparkles`, `Star`, or AI-cliché star/magic icons (`✨`, `★`, `✦`) anywhere in Praxis components, docs, templates, or demos. Always use concrete, domain-relevant icons (`Play`, `Plus`, `Layers`, `SlidersHorizontal`, `Terminal`, `Cpu`, `Command`, `Palette`, `Boxes`, `SunMedium`, `Contrast`, etc.).
 

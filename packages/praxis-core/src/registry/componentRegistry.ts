@@ -415,10 +415,10 @@ const PRAXIS_OVERRIDES: Record<string, PraxisOverrideMeta> = {
     status: 'ready',
     atomicLevel: 'atom',
     praxisExportName: 'PraxisLink',
-    summary: 'Navigational link adapting Fluent hover underline, M3 pill touch chip, and shadcn offset underline.',
+    summary: 'Navigational text link adapting Fluent hover underline, clean M3 accented touch links, and shadcn offset underline.',
     behavioralNotes: {
-      desktop: 'Fluent accent blue link revealing underline cleanly on pointer hover.',
-      mobile: 'M3 Expressive tinted pill link chip for reliable thumb tapping.',
+      desktop: 'Regular-weight Fluent accent link revealing underline cleanly on hover.',
+      mobile: 'Clean inline accented text link with generous vertical tap area (no pill wrapper).',
       web: 'High-contrast shadcn link with crisp 4px underline offset.',
     },
     relationships: {
@@ -429,10 +429,10 @@ const PRAXIS_OVERRIDES: Record<string, PraxisOverrideMeta> = {
     status: 'ready',
     atomicLevel: 'atom',
     praxisExportName: 'PraxisTab',
-    summary: 'Navigation tab atom flipping between Fluent bottom accent pill, M3 Expressive tonal pills, and Web hairline bars.',
+    summary: 'Navigation tab atom with clean Fluent centered indicator, M3 Primary bottom bar, and monochrome Web hairline.',
     behavioralNotes: {
-      desktop: '30px Fluent tab with 2px accent bottom indicator & optional badge.',
-      mobile: '40px M3 Expressive full-pill tab with high-contrast solid active fill.',
+      desktop: '32px regular/medium Fluent tab with centered 2px accent indicator bar.',
+      mobile: '42px clean M3 Primary tab with 3px centered bottom bar (no pill clutter).',
       web: '32px clean monochrome underline tab bar item.',
     },
     relationships: {
@@ -443,11 +443,11 @@ const PRAXIS_OVERRIDES: Record<string, PraxisOverrideMeta> = {
     status: 'ready',
     atomicLevel: 'atom',
     praxisExportName: 'PraxisBreadcrumbItem',
-    summary: 'Hierarchy crumb item using chevron vs `/` separators and M3 touch pill chips on mobile.',
+    summary: 'Hierarchy crumb item keeping separators intact across clicks and highlighting the active destination.',
     behavioralNotes: {
-      desktop: 'Compact 12px Fluent crumb with chevron separator & subtle hover rectangle.',
-      mobile: '32px M3 tonal rounded pill chips with `/` separators.',
-      web: 'Clean 12.5px inline monospace/UI breadcrumb trail.',
+      desktop: 'Compact 12.5px Fluent crumb with persistent `>` chevron separator.',
+      mobile: 'Clean inline flat crumb text (no pills) with `>` chevron & 34px touch target.',
+      web: 'Clean 12.5px inline `/` trail.',
     },
     relationships: {
       extendsAstryx: 'BreadcrumbItem',
@@ -466,6 +466,231 @@ const PRAXIS_OVERRIDES: Record<string, PraxisOverrideMeta> = {
     relationships: {
       extendsAstryx: 'SegmentedControlItem',
       usedIn: ['SegmentedControl'],
+    },
+  },
+  // Batch 2 Optimized Praxis Atoms (15)
+  DialogHeader: {
+    status: 'ready',
+    atomicLevel: 'atom',
+    praxisExportName: 'PraxisDialogHeader',
+    summary: 'Dialog title region with subtitle, start/end slots, and Esc shortcut vs 38px touch close control.',
+    behavioralNotes: {
+      desktop: 'Compact 14px medium title + Esc Kbd cap + 28px Fluent close square.',
+      mobile: 'Spacious 16.5px header with 38px accessible touch close target.',
+      web: '15px crisp hairline header aligned with modal spacing.',
+    },
+    relationships: {
+      extendsAstryx: 'DialogHeader',
+      composedOf: ['Kbd'],
+      usedIn: ['Dialog'],
+    },
+  },
+  DrawerHeader: {
+    status: 'ready',
+    atomicLevel: 'atom',
+    praxisExportName: 'PraxisDrawerHeader',
+    summary: 'Drawer/BottomSheet header inserting an M3 sheet grabber bar automatically on touch devices.',
+    behavioralNotes: {
+      desktop: 'Docked compact header without drag handle clutter.',
+      mobile: 'Centered 32×4px drag grabber above spacious M3 sheet header.',
+      web: 'Clean side-drawer header adapting to sheet posture.',
+    },
+    relationships: {
+      extendsAstryx: 'DrawerHeader',
+      usedIn: ['Drawer', 'BottomSheet'],
+    },
+  },
+  DropdownMenuItem: {
+    status: 'ready',
+    atomicLevel: 'atom',
+    praxisExportName: 'PraxisDropdownMenuItem',
+    summary: 'Menu action row scaling row density, destructive coloring, and trailing shortcut caps.',
+    behavioralNotes: {
+      desktop: '28px regular-weight Fluent menu item with trailing Kbd hint.',
+      mobile: '44px flat touch menu row (zero pill clutter).',
+      web: '32px crisp studio menu item.',
+    },
+    relationships: {
+      extendsAstryx: 'DropdownMenuItem',
+      composedOf: ['Kbd'],
+      usedIn: ['DropdownMenu'],
+    },
+  },
+  DropdownMenuCheckboxItem: {
+    status: 'ready',
+    atomicLevel: 'atom',
+    praxisExportName: 'PraxisDropdownMenuCheckboxItem',
+    summary: 'Toggleable menu row with leading check indicator and optional keyboard shortcut.',
+    behavioralNotes: {
+      desktop: '28px Fluent checkable row + Kbd hint.',
+      mobile: '44px touch checkable menu row with 15px check glyph.',
+      web: '32px crisp checkable studio menu item.',
+    },
+    relationships: {
+      extendsAstryx: 'DropdownMenuCheckboxItem',
+      composedOf: ['Kbd'],
+      usedIn: ['DropdownMenu'],
+    },
+  },
+  DropdownMenuRadioItem: {
+    status: 'ready',
+    atomicLevel: 'atom',
+    praxisExportName: 'PraxisDropdownMenuRadioItem',
+    summary: 'Exclusive menu choice row with leading selection dot and description support.',
+    behavioralNotes: {
+      desktop: '28px Fluent radio item with accent dot.',
+      mobile: '44px M3 touch radio item with 8px dot.',
+      web: '32px monochrome studio radio menu row.',
+    },
+    relationships: {
+      extendsAstryx: 'DropdownMenuRadioItem',
+      composedOf: ['Kbd'],
+      usedIn: ['DropdownMenu'],
+    },
+  },
+  DropdownMenuDivider: {
+    status: 'ready',
+    atomicLevel: 'atom',
+    praxisExportName: 'PraxisDropdownMenuDivider',
+    summary: 'Hairline menu separator with optional monospace group section caption.',
+    behavioralNotes: {
+      desktop: 'Compact 1px hairline + 10.5px uppercase section label.',
+      mobile: 'Clean group divider maintaining comfortable spacing.',
+      web: '1px crisp separator across dropdown lists.',
+    },
+    relationships: {
+      extendsAstryx: 'DropdownMenuDivider',
+      usedIn: ['DropdownMenu'],
+    },
+  },
+  Avatar: {
+    status: 'ready',
+    atomicLevel: 'atom',
+    praxisExportName: 'PraxisAvatar',
+    summary: 'User/agent identity avatar defaulting to rounded Fluent squircles on Desktop and circles on Mobile/Web.',
+    behavioralNotes: {
+      desktop: '8px squircle-rounded Fluent avatar with crisp 1px border & initials fallback.',
+      mobile: 'Larger circular M3 avatar with high-contrast initials.',
+      web: 'Clean circular studio avatar with status corner slot.',
+    },
+    relationships: {
+      extendsAstryx: 'Avatar',
+      composedOf: ['AvatarStatusDot'],
+    },
+  },
+  AvatarStatusDot: {
+    status: 'ready',
+    atomicLevel: 'atom',
+    praxisExportName: 'PraxisAvatarStatusDot',
+    summary: 'Semantic presence indicator (`online`, `busy`, `away`, `offline`) framed with surface cutout border.',
+    behavioralNotes: {
+      desktop: 'Crisp 11px dot with 2px panel cutout ring.',
+      mobile: 'High-contrast M3 presence badge for avatar corners.',
+      web: 'Clean surface-cut presence indicator.',
+    },
+    relationships: {
+      extendsAstryx: 'AvatarStatusDot',
+      usedIn: ['Avatar'],
+    },
+  },
+  Badge: {
+    status: 'ready',
+    atomicLevel: 'atom',
+    praxisExportName: 'PraxisBadge',
+    summary: 'Compact status indicator adapting corners cleanly (`4px` Desktop, `8px` M3, `6px` Web).',
+    behavioralNotes: {
+      desktop: '20px 4px Fluent status badge.',
+      mobile: '24px 8px M3 tonal state badge.',
+      web: '22px 6px studio hairline state badge.',
+    },
+    relationships: {
+      extendsAstryx: 'Badge',
+    },
+  },
+  StatusDot: {
+    status: 'ready',
+    atomicLevel: 'atom',
+    praxisExportName: 'PraxisStatusDot',
+    summary: 'Minimal status dot with optional inline text caption scaling from 7px Desktop to 9px Mobile.',
+    behavioralNotes: {
+      desktop: '7px sharp semantic dot + 12.5px status caption.',
+      mobile: '9px dot paired with 13.5px legible mobile status label.',
+      web: '7px dot + clean studio status label.',
+    },
+    relationships: {
+      extendsAstryx: 'StatusDot',
+    },
+  },
+  Spinner: {
+    status: 'ready',
+    atomicLevel: 'atom',
+    praxisExportName: 'PraxisSpinner',
+    summary: 'Animated progress ring adapting stroke weight (`1.75px` Fluent vs `2.75px` M3 Expressive vs `2px` Web).',
+    behavioralNotes: {
+      desktop: '1.75px hairline Fluent accent ring.',
+      mobile: '2.75px rounded M3 progress arc.',
+      web: '2px monochrome high-contrast loading ring.',
+    },
+    relationships: {
+      extendsAstryx: 'Spinner',
+    },
+  },
+  Skeleton: {
+    status: 'ready',
+    atomicLevel: 'atom',
+    praxisExportName: 'PraxisSkeleton',
+    summary: 'Shimmer loading placeholder matching each platform theme radius (`4px`, `10px`, `6px`).',
+    behavioralNotes: {
+      desktop: 'Sharp 4px Fluent content shimmer blocks.',
+      mobile: 'Soft 10px M3 rounded placeholder containers.',
+      web: '6px Toolcraft layout skeleton blocks.',
+    },
+    relationships: {
+      extendsAstryx: 'Skeleton',
+    },
+  },
+  Token: {
+    status: 'ready',
+    atomicLevel: 'atom',
+    praxisExportName: 'PraxisToken',
+    summary: 'Removable tag/attribute chip (`4px` Fluent, `8px` M3 input chip, `6px` Web chip).',
+    behavioralNotes: {
+      desktop: '24px compact 4px tag with hover reveal remove.',
+      mobile: '32px 8px M3 rectangular-rounded Input Chip with reliable × target.',
+      web: '26px hairline attribute token.',
+    },
+    relationships: {
+      extendsAstryx: 'Token',
+    },
+  },
+  InfoTip: {
+    status: 'ready',
+    atomicLevel: 'atom',
+    praxisExportName: 'PraxisInfoTip',
+    summary: 'Accessible Astryx toggletip (`About` disclosure): hover/focus preview on pointer + tap-to-pin on Mobile.',
+    behavioralNotes: {
+      desktop: '20px subtle `i` trigger opening hover/click popover; Escape closes.',
+      mobile: '34px touch target pinning rich contextual help on tap.',
+      web: '20px crisp hairline toggletip trigger.',
+    },
+    relationships: {
+      extendsAstryx: 'InfoTip',
+      usedIn: ['FieldLabel'],
+    },
+  },
+  Thumbnail: {
+    status: 'ready',
+    atomicLevel: 'atom',
+    praxisExportName: 'PraxisThumbnail',
+    summary: 'Compact square media preview with shimmer loading state and hover/touch remove trigger.',
+    behavioralNotes: {
+      desktop: '4px sharp media tile showing remove × cleanly on hover.',
+      mobile: '12px M3 rounded thumbnail keeping remove × visible for touch.',
+      web: '6px crisp attachment preview.',
+    },
+    relationships: {
+      extendsAstryx: 'Thumbnail',
+      composedOf: ['Skeleton'],
     },
   },
   Dialog: {

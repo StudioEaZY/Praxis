@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import * as stylex from '@stylexjs/stylex';
 import { Check } from 'lucide-react';
 import { praxisVars } from '@praxis/themes/tokens.stylex';
@@ -96,13 +96,19 @@ export interface PraxisSwitchProps {
  */
 export function PraxisSwitch({ label, checked, onChange }: PraxisSwitchProps) {
   const { switchStyle } = usePraxisBehavior();
+  const [hovered, setHovered] = useState(false);
   const isMobile = switchStyle === 'm3-expressive';
   const isDesktop = switchStyle === 'rectangular';
 
   const translateX = isDesktop ? (checked ? 18 : 0) : isMobile ? (checked ? 20 : 0) : checked ? 16 : 0;
+  const thumbScale = hovered ? (isMobile ? 1.09 : 1.15) : 1;
 
   return (
-    <label {...stylex.props(styles.row)}>
+    <label
+      {...stylex.props(styles.row)}
+      onMouseEnter={() => setHovered(true)}
+      onMouseLeave={() => setHovered(false)}
+    >
       <button
         type="button"
         role="switch"
@@ -122,7 +128,10 @@ export function PraxisSwitch({ label, checked, onChange }: PraxisSwitchProps) {
             isDesktop && styles.thumbDesktop,
             isMobile && (checked ? styles.thumbMobileOn : styles.thumbMobileOff),
           )}
-          style={{ transform: `translate(${translateX}px, -50%)` }}
+          style={{
+            transform: `translate(${translateX}px, -50%) scale(${thumbScale})`,
+            boxShadow: hovered && isMobile ? '0 0 0 6px var(--praxis-accent-soft)' : undefined,
+          }}
         >
           {isMobile && checked && <Check size={13} strokeWidth={3} />}
         </span>

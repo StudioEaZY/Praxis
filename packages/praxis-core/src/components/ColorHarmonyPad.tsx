@@ -1,6 +1,6 @@
 import React, { useRef, useState } from 'react';
 import * as stylex from '@stylexjs/stylex';
-import { ChevronLeft, ChevronRight, Minus, Moon, Plus, Sparkles, Sun } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Contrast, Minus, Moon, Plus, Sun } from 'lucide-react';
 import { praxisVars } from '@praxis/themes/tokens.stylex';
 import { usePraxisBehavior } from '../behavior/usePraxisBehavior.ts';
 import { mergeSx } from '../utils/mergeSx.ts';
@@ -406,7 +406,7 @@ export function ColorHarmonyPad({ value, onChange }: ColorHarmonyPadProps) {
         <div role="radiogroup" aria-label="Harmony brightness mode" {...stylex.props(styles.topModes)}>
           {(
             [
-              { id: 'auto', label: 'Auto mode', icon: Sparkles },
+              { id: 'auto', label: 'Auto mode', icon: Contrast },
               { id: 'light', label: 'Light harmony', icon: Sun },
               { id: 'dark', label: 'Dark harmony', icon: Moon },
             ] as const

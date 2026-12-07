@@ -103,34 +103,39 @@ const styles = stylex.create({
     justifyContent: 'center',
     gap: '7px',
     fontFamily: praxisVars.fontUi,
-    fontWeight: 600,
+    fontWeight: 500,
     lineHeight: 1,
     cursor: 'pointer',
     userSelect: 'none',
     borderWidth: '1px',
     borderStyle: 'solid',
-    transitionProperty: 'transform, background-color, border-color, border-radius, box-shadow, color',
-    transitionDuration: '150ms',
+    transitionProperty: 'transform, background-color, border-color, border-radius, color',
+    transitionDuration: '140ms',
     whiteSpace: 'nowrap',
   },
   toggleDesktop: {
     height: '32px',
     paddingInline: '12px',
     borderRadius: '4px',
-    fontSize: '12.5px',
+    fontSize: '13px',
+    fontWeight: 400,
     backgroundColor: praxisVars.buttonSecondaryBg,
-    color: praxisVars.textSecondary,
+    color: praxisVars.textPrimary,
     borderColor: praxisVars.borderSubtle,
     ':hover': {
       backgroundColor: praxisVars.surfaceElevated,
-      color: praxisVars.textPrimary,
+      borderColor: praxisVars.borderStrong,
     },
   },
   toggleDesktopPressed: {
-    backgroundColor: praxisVars.accentSoft,
-    color: praxisVars.textPrimary,
+    backgroundColor: praxisVars.accentPrimary,
+    color: praxisVars.accentContrast,
     borderColor: praxisVars.accentPrimary,
-    boxShadow: `inset 0 -2px 0 ${praxisVars.accentPrimary}`,
+    fontWeight: 500,
+    ':hover': {
+      backgroundColor: praxisVars.accentPrimary,
+      borderColor: praxisVars.accentPrimary,
+    },
   },
   toggleMobile: {
     height: '44px',
@@ -307,7 +312,7 @@ export function PraxisToggleButton({
       {icon}
       <span>{label}</span>
       {shortcut && showKeyboardHints && !isMobile && (
-        <PraxisKbd keys={shortcut} tone={isPressed && !isDesktop ? 'onPrimary' : 'neutral'} />
+        <PraxisKbd keys={shortcut} tone={isPressed ? 'onPrimary' : 'neutral'} />
       )}
     </button>
   );

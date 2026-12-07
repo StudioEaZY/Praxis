@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import * as stylex from '@stylexjs/stylex';
-import { Check, Copy, Layers, Plus, Sparkles, Trash2 } from 'lucide-react';
+import { Check, Copy, Layers, Palette, Plus, Trash2 } from 'lucide-react';
 import { PLATFORM_PROFILES, type PraxisPlatform } from '@praxis/themes';
 import { praxisVars } from '@praxis/themes/tokens.stylex';
 import {
@@ -326,7 +326,7 @@ export const ${draft.id.replace(/[^a-zA-Z0-9]/g, '_')}Platform = definePraxisPla
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: 12 }}>
           <div>
             <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-              <Sparkles size={16} color="var(--praxis-accent-primary)" />
+              <Palette size={16} color="var(--praxis-accent-primary)" />
               <h2 style={{ margin: 0, fontSize: 17, fontWeight: 700 }}>
                 Mix-and-Match Behavioral Platform Builder
               </h2>

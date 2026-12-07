@@ -154,6 +154,42 @@ export {
   type PraxisSegmentedControlItemProps,
 } from './components/atoms/PraxisNavAtoms.tsx';
 
+// Batch 2 Adaptive Atoms (15 Overlays, Menus, Feedback & Identity atoms)
+export {
+  PraxisDialogHeader,
+  PraxisDrawerHeader,
+  PraxisDropdownMenuItem,
+  PraxisDropdownMenuCheckboxItem,
+  PraxisDropdownMenuRadioItem,
+  PraxisDropdownMenuDivider,
+  type PraxisDialogHeaderProps,
+  type PraxisDrawerHeaderProps,
+  type PraxisDropdownMenuItemProps,
+  type PraxisDropdownMenuCheckboxItemProps,
+  type PraxisDropdownMenuRadioItemProps,
+  type PraxisDropdownMenuDividerProps,
+} from './components/atoms/PraxisOverlayMenuAtoms.tsx';
+export {
+  PraxisAvatar,
+  PraxisAvatarStatusDot,
+  PraxisBadge,
+  PraxisStatusDot,
+  PraxisSpinner,
+  PraxisSkeleton,
+  PraxisToken,
+  PraxisInfoTip,
+  PraxisThumbnail,
+  type PraxisAvatarProps,
+  type PraxisAvatarStatusDotProps,
+  type PraxisBadgeProps,
+  type PraxisStatusDotProps,
+  type PraxisSpinnerProps,
+  type PraxisSkeletonProps,
+  type PraxisTokenProps,
+  type PraxisInfoTipProps,
+  type PraxisThumbnailProps,
+} from './components/atoms/PraxisFeedbackAtoms.tsx';
+
 // Component registry & 174+ Astryx catalog
 export {
   PRAXIS_COMPONENT_REGISTRY,
