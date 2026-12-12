@@ -38,6 +38,8 @@ export const desktopLightStylex = stylex.createTheme(praxisVars, {
   radiusPanel: '10px',
   radiusPill: '9999px',
   panelShadow: '0 4px 18px rgba(15, 23, 42, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.92)',
+  panelGradient:
+    'linear-gradient(180deg, rgba(255, 255, 255, 0.9) 0%, rgba(238, 242, 248, 0.68) 100%)',
   fontUi: '"Inter", -apple-system, BlinkMacSystemFont, "Segoe UI Variable", system-ui, sans-serif',
   fontMono: '"JetBrains Mono", "SF Mono", ui-monospace, monospace',
   dotColor: 'rgba(15, 23, 42, 0.18)',
@@ -75,6 +77,8 @@ export const desktopDarkStylex = stylex.createTheme(praxisVars, {
   radiusPanel: '10px',
   radiusPill: '9999px',
   panelShadow: '0 10px 28px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.14)',
+  panelGradient:
+    'linear-gradient(180deg, rgba(255, 255, 255, 0.07) 0%, rgba(255, 255, 255, 0.015) 42%, rgba(0, 0, 0, 0.16) 100%)',
   fontUi: '"Inter", -apple-system, BlinkMacSystemFont, "Segoe UI Variable", system-ui, sans-serif',
   fontMono: '"JetBrains Mono", "SF Mono", ui-monospace, monospace',
   dotColor: 'rgba(255, 255, 255, 0.15)',
@@ -118,6 +122,8 @@ export const mobileLightStylex = stylex.createTheme(praxisVars, {
   radiusPanel: '24px',
   radiusPill: '9999px',
   panelShadow: '0 6px 20px rgba(29, 27, 32, 0.08)',
+  panelGradient:
+    'linear-gradient(160deg, rgba(255, 255, 255, 0.85) 0%, rgba(232, 222, 248, 0.42) 100%)',
   fontUi: '"Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, system-ui, sans-serif',
   fontMono: '"JetBrains Mono", "SF Mono", ui-monospace, monospace',
   dotColor: 'rgba(73, 69, 79, 0.22)',
@@ -155,6 +161,8 @@ export const mobileDarkStylex = stylex.createTheme(praxisVars, {
   radiusPanel: '24px',
   radiusPill: '9999px',
   panelShadow: '0 10px 28px rgba(0, 0, 0, 0.45)',
+  panelGradient:
+    'linear-gradient(160deg, rgba(208, 188, 255, 0.075) 0%, rgba(29, 27, 32, 0) 55%, rgba(0, 0, 0, 0.16) 100%)',
   fontUi: '"Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, system-ui, sans-serif',
   fontMono: '"JetBrains Mono", "SF Mono", ui-monospace, monospace',
   dotColor: 'rgba(230, 224, 233, 0.18)',
@@ -197,6 +205,8 @@ export const webLightStylex = stylex.createTheme(praxisVars, {
   radiusPanel: '10px',
   radiusPill: '9999px',
   panelShadow: '0 2px 10px rgba(9, 9, 11, 0.05)',
+  panelGradient:
+    'linear-gradient(180deg, rgba(255, 255, 255, 1) 0%, rgba(244, 244, 247, 0.9) 100%)',
   fontUi: '"Inter", -apple-system, BlinkMacSystemFont, system-ui, sans-serif',
   fontMono: '"JetBrains Mono", "SF Mono", ui-monospace, monospace',
   dotColor: 'rgba(9, 9, 11, 0.16)',
@@ -234,6 +244,8 @@ export const webDarkStylex = stylex.createTheme(praxisVars, {
   radiusPanel: '10px',
   radiusPill: '9999px',
   panelShadow: '0 10px 28px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.05)',
+  panelGradient:
+    'linear-gradient(180deg, rgba(255, 255, 255, 0.05) 0%, rgba(255, 255, 255, 0.01) 44%, rgba(0, 0, 0, 0.14) 100%)',
   fontUi: '"Inter", -apple-system, BlinkMacSystemFont, system-ui, sans-serif',
   fontMono: '"JetBrains Mono", "SF Mono", ui-monospace, monospace',
   dotColor: 'rgba(255, 255, 255, 0.18)',

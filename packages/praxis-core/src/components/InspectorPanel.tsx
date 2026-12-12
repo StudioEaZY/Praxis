@@ -8,6 +8,7 @@ import { mergeSx } from '../utils/mergeSx.ts';
 const styles = stylex.create({
   panel: {
     backgroundColor: praxisVars.surfacePanel,
+    backgroundImage: praxisVars.panelGradient,
     backdropFilter: praxisVars.backdropFilter,
     borderWidth: '1px',
     borderStyle: 'solid',
@@ -109,7 +110,7 @@ export function InspectorPanel({
   onReset,
   collapsible = true,
   defaultCollapsed = false,
-  pattern = 'none',
+  pattern = 'noise',
   headerExtra,
   children,
 }: InspectorPanelProps) {

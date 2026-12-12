@@ -36,6 +36,8 @@ export const praxisVars = stylex.defineVars({
   radiusPanel: '10px',
   radiusPill: '9999px',
   panelShadow: '0 8px 24px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.05)',
+  panelGradient:
+    'linear-gradient(180deg, rgba(255, 255, 255, 0.05) 0%, rgba(255, 255, 255, 0.01) 44%, rgba(0, 0, 0, 0.14) 100%)',
   fontUi: '"Inter", -apple-system, BlinkMacSystemFont, system-ui, sans-serif',
   fontMono: '"JetBrains Mono", "SF Mono", ui-monospace, monospace',
   dotColor: 'rgba(255, 255, 255, 0.17)',

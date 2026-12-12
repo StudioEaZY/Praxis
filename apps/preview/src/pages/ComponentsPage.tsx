@@ -565,11 +565,8 @@ function ComponentLiveDemo({
         <div
           style={{
             maxWidth: width,
+            width: '100%',
             marginInline: 'auto',
-            padding: 16,
-            borderRadius: 'var(--praxis-radius-panel)',
-            background: 'var(--praxis-surface-panel)',
-            border: '1px solid var(--praxis-border-subtle)',
           }}
         >
           {node}

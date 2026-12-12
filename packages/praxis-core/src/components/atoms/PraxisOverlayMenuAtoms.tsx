@@ -10,7 +10,7 @@ const styles = stylex.create({
     display: 'flex',
     flexDirection: 'column',
     width: '100%',
-    backgroundColor: praxisVars.surfacePanel,
+    backgroundColor: 'transparent',
   },
   headerDivider: {
     borderBottomWidth: '1px',

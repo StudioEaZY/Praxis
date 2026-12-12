@@ -179,6 +179,7 @@ const styles = stylex.create({
   card: {
     borderRadius: praxisVars.radiusPanel,
     backgroundColor: praxisVars.surfacePanel,
+    backgroundImage: praxisVars.panelGradient,
     borderWidth: '1px',
     borderStyle: 'solid',
     borderColor: praxisVars.borderSubtle,
@@ -247,6 +248,7 @@ const styles = stylex.create({
     borderStyle: 'solid',
     borderColor: praxisVars.borderSubtle,
     backgroundColor: praxisVars.surfaceStage,
+    backgroundImage: praxisVars.panelGradient,
     padding: '12px',
     display: 'flex',
     flexDirection: 'column',
@@ -597,7 +599,7 @@ export function AtomInteractivePreview({
     // --- BATCH 2: Overlays & Menus ---
     case 'DialogHeader':
       return (
-        <div style={{ border: '1px solid var(--praxis-border-subtle)', borderRadius: 6, overflow: 'hidden' }}>
+        <div style={{ display: 'flex', flexDirection: 'column', width: '100%' }}>
           <PraxisDialogHeader
             title="Export Material Bundle"
             subtitle="Choose StyleX tokens + shader preset"
@@ -613,7 +615,7 @@ export function AtomInteractivePreview({
 
     case 'DrawerHeader':
       return (
-        <div style={{ border: '1px solid var(--praxis-border-subtle)', borderRadius: 6, overflow: 'hidden' }}>
+        <div style={{ display: 'flex', flexDirection: 'column', width: '100%' }}>
           <PraxisDrawerHeader
             title="Layer Properties"
             subtitle="Scene Graph Inspector"
@@ -627,10 +629,10 @@ export function AtomInteractivePreview({
         <div
           role="menu"
           style={{
-            padding: 4,
-            borderRadius: 6,
-            border: '1px solid var(--praxis-border-subtle)',
-            background: 'var(--praxis-surface-panel)',
+            display: 'flex',
+            flexDirection: 'column',
+            gap: 2,
+            width: '100%',
           }}
         >
           <PraxisDropdownMenuItem
@@ -659,10 +661,10 @@ export function AtomInteractivePreview({
         <div
           role="menu"
           style={{
-            padding: 4,
-            borderRadius: 6,
-            border: '1px solid var(--praxis-border-subtle)',
-            background: 'var(--praxis-surface-panel)',
+            display: 'flex',
+            flexDirection: 'column',
+            gap: 2,
+            width: '100%',
           }}
         >
           <PraxisDropdownMenuCheckboxItem
@@ -685,10 +687,10 @@ export function AtomInteractivePreview({
         <div
           role="menu"
           style={{
-            padding: 4,
-            borderRadius: 6,
-            border: '1px solid var(--praxis-border-subtle)',
-            background: 'var(--praxis-surface-panel)',
+            display: 'flex',
+            flexDirection: 'column',
+            gap: 2,
+            width: '100%',
           }}
         >
           <PraxisDropdownMenuRadioItem
@@ -710,10 +712,10 @@ export function AtomInteractivePreview({
       return (
         <div
           style={{
-            padding: 6,
-            borderRadius: 6,
-            border: '1px solid var(--praxis-border-subtle)',
-            background: 'var(--praxis-surface-panel)',
+            display: 'flex',
+            flexDirection: 'column',
+            gap: 2,
+            width: '100%',
           }}
         >
           <PraxisDropdownMenuItem label="Rename Layer" onClick={() => {}} />
