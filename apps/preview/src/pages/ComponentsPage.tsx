@@ -38,6 +38,7 @@ import {
   PraxisSegmented,
   PraxisSelect,
   PraxisSlider,
+  PraxisSurface,
   PraxisSwitch,
   RangeInput,
   RotaryKnob,
@@ -561,6 +562,13 @@ function ComponentLiveDemo({
 
   const maybeWrap = (node: React.ReactNode, width = 320, onReset?: () => void) => {
     if (!wrapInPanel) {
+      if (PANEL_CONTROLLABLE.has(record.name)) {
+        return (
+          <PraxisSurface style={{ maxWidth: width, width: '100%', marginInline: 'auto' }}>
+            {node}
+          </PraxisSurface>
+        );
+      }
       return (
         <div
           style={{

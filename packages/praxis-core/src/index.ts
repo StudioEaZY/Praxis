@@ -40,6 +40,7 @@ export {
   type PraxisSelectProps,
 } from './components/PraxisSelect.tsx';
 export { InspectorPanel, type InspectorPanelProps } from './components/InspectorPanel.tsx';
+export { PraxisSurface, type PraxisSurfaceProps } from './components/PraxisSurface.tsx';
 export { PraxisSlider, type PraxisSliderProps } from './components/PraxisSlider.tsx';
 export { RotaryKnob, type RotaryKnobProps } from './components/RotaryKnob.tsx';
 export { VectorPad, type VectorPadProps, type VectorValue } from './components/VectorPad.tsx';
