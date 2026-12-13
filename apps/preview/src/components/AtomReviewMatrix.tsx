@@ -818,10 +818,26 @@ export function AtomInteractivePreview({
       );
 
     case 'Spinner':
+      if (variantTab === 'Path Trace') {
+        return (
+          <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
+            <PraxisSpinner variant="trace" size="sm" />
+            <PraxisSpinner variant="trace" size="md" label="Tracing geometry..." />
+          </div>
+        );
+      }
+      if (variantTab === 'Ring') {
+        return (
+          <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
+            <PraxisSpinner size="sm" />
+            <PraxisSpinner size="md" label="Compiling shaders..." />
+          </div>
+        );
+      }
       return (
-        <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
-          <PraxisSpinner size="sm" />
-          <PraxisSpinner size="md" label="Compiling shaders..." />
+        <div style={{ display: 'flex', alignItems: 'center', gap: 16, flexWrap: 'wrap' }}>
+          <PraxisSpinner size="md" label="Ring" />
+          <PraxisSpinner variant="trace" size="md" label="Path trace" />
         </div>
       );
 

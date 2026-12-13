@@ -9,6 +9,11 @@ const spin = stylex.keyframes({
   '100%': { transform: 'rotate(360deg)' },
 });
 
+const traceDash = stylex.keyframes({
+  '0%': { strokeDashoffset: '100' },
+  '100%': { strokeDashoffset: '0' },
+});
+
 const shimmer = stylex.keyframes({
   '0%': { opacity: 0.45 },
   '50%': { opacity: 0.85 },
@@ -82,6 +87,12 @@ const styles = stylex.create({
   spinnerSvg: {
     animationName: spin,
     animationDuration: '800ms',
+    animationTimingFunction: 'linear',
+    animationIterationCount: 'infinite',
+  },
+  spinnerTracePath: {
+    animationName: traceDash,
+    animationDuration: '1400ms',
     animationTimingFunction: 'linear',
     animationIterationCount: 'infinite',
   },
@@ -393,21 +404,39 @@ export function PraxisStatusDot({ status, tone, label }: PraxisStatusDotProps) {
   );
 }
 
+const DEFAULT_TRACE_PATH =
+  'M 12 12 C 15.4 6, 21.5 6, 21.5 12 C 21.5 18, 15.4 18, 12 12 C 8.6 6, 2.5 6, 2.5 12 C 2.5 18, 8.6 18, 12 12 Z';
+
 export interface PraxisSpinnerProps {
   size?: 'sm' | 'md' | 'lg';
   label?: string;
+  variant?: 'ring' | 'trace';
+  tracePath?: string;
+  traceViewBox?: string;
 }
 
 /**
- * Adaptive Spinner Atom: thin Fluent 1.75px ring, M3 rounded 2.75px indicator, or monochrome Web ring.
+ * Adaptive Spinner Atom:
+ * - `ring` (default): thin Fluent 1.75px ring, M3 rounded 2.75px indicator, or monochrome Web ring
+ * - `trace`: continuously traces a vector SVG path (default orbital loop or custom `tracePath`)
  */
-export function PraxisSpinner({ size = 'md', label }: PraxisSpinnerProps) {
+export function PraxisSpinner({
+  size = 'md',
+  label,
+  variant = 'ring',
+  tracePath,
+  traceViewBox = '0 0 24 24',
+}: PraxisSpinnerProps) {
   const { buttonStyle, density } = usePraxisBehavior();
   const isMobile = buttonStyle === 'm3-pill' || density === 'spacious';
   const isDesktop = buttonStyle === 'fluent-flat';
 
   const px = size === 'sm' ? 14 : size === 'lg' ? 28 : isMobile ? 22 : 18;
+  const tracePx = size === 'sm' ? 18 : size === 'lg' ? 34 : isMobile ? 26 : 22;
   const stroke = isMobile ? 2.75 : isDesktop ? 1.75 : 2;
+  const activeStrokeColor =
+    isDesktop || isMobile ? 'var(--praxis-accent-primary)' : 'var(--praxis-text-primary)';
+  const resolvedPath = tracePath ?? DEFAULT_TRACE_PATH;
 
   return (
     <span
@@ -415,27 +444,50 @@ export function PraxisSpinner({ size = 'md', label }: PraxisSpinnerProps) {
       aria-label={label ?? 'Loading'}
       style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}
     >
-      <svg
-        width={px}
-        height={px}
-        viewBox="0 0 24 24"
-        fill="none"
-        {...stylex.props(styles.spinnerSvg)}
-      >
-        <circle
-          cx="12"
-          cy="12"
-          r="9"
-          stroke="var(--praxis-border-subtle)"
-          strokeWidth={stroke}
-        />
-        <path
-          d="M12 3a9 9 0 0 1 9 9"
-          stroke={isDesktop || isMobile ? 'var(--praxis-accent-primary)' : 'var(--praxis-text-primary)'}
-          strokeWidth={stroke}
-          strokeLinecap="round"
-        />
-      </svg>
+      {variant === 'trace' ? (
+        <svg width={tracePx} height={tracePx} viewBox={traceViewBox} fill="none">
+          <path
+            d={resolvedPath}
+            pathLength={100}
+            stroke="var(--praxis-border-subtle)"
+            strokeWidth={stroke}
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+          <path
+            d={resolvedPath}
+            pathLength={100}
+            stroke={activeStrokeColor}
+            strokeWidth={stroke}
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeDasharray="34 66"
+            {...stylex.props(styles.spinnerTracePath)}
+          />
+        </svg>
+      ) : (
+        <svg
+          width={px}
+          height={px}
+          viewBox="0 0 24 24"
+          fill="none"
+          {...stylex.props(styles.spinnerSvg)}
+        >
+          <circle
+            cx="12"
+            cy="12"
+            r="9"
+            stroke="var(--praxis-border-subtle)"
+            strokeWidth={stroke}
+          />
+          <path
+            d="M12 3a9 9 0 0 1 9 9"
+            stroke={activeStrokeColor}
+            strokeWidth={stroke}
+            strokeLinecap="round"
+          />
+        </svg>
+      )}
       {label && (
         <span style={{ fontSize: isMobile ? 13.5 : 12, color: 'var(--praxis-text-secondary)' }}>
           {label}

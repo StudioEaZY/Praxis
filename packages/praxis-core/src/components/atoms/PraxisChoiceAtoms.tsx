@@ -5,6 +5,7 @@ import { praxisVars } from '@praxis/themes/tokens.stylex';
 import { usePraxisBehavior } from '../../behavior/usePraxisBehavior.ts';
 import { PraxisKbd } from '../PraxisKbd.tsx';
 import { mergeSx } from '../../utils/mergeSx.ts';
+import { FluentSelectionIndicator } from './FluentSelectionIndicator.tsx';
 
 const styles = stylex.create({
   checkRow: {
@@ -64,6 +65,7 @@ const styles = stylex.create({
     color: praxisVars.buttonPrimaryText,
   },
   listItemBase: {
+    position: 'relative',
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'space-between',
@@ -81,7 +83,7 @@ const styles = stylex.create({
   },
   listItemDesktop: {
     minHeight: '34px',
-    paddingInline: '10px',
+    paddingInline: '11px',
     paddingBlock: '5px',
     borderRadius: '4px',
     borderColor: 'transparent',
@@ -91,7 +93,6 @@ const styles = stylex.create({
   },
   listItemDesktopActive: {
     backgroundColor: praxisVars.surfaceElevated,
-    boxShadow: `inset 2px 0 0 ${praxisVars.accentPrimary}`,
   },
   listItemMobile: {
     minHeight: '54px',
@@ -153,7 +154,7 @@ const styles = stylex.create({
   },
   optionRowDesktop: {
     minHeight: '28px',
-    paddingInline: '9px',
+    paddingInline: '11px',
     paddingBlock: '4px',
     borderRadius: '4px',
     borderColor: 'transparent',
@@ -163,7 +164,6 @@ const styles = stylex.create({
   },
   optionRowDesktopSelected: {
     backgroundColor: praxisVars.surfaceElevated,
-    boxShadow: `inset 2.5px 0 0 ${praxisVars.accentPrimary}`,
   },
   optionRowMobile: {
     minHeight: '48px',
@@ -334,6 +334,7 @@ export function PraxisCheckboxListItem({
       )}
     >
       <span style={{ display: 'inline-flex', alignItems: 'center', gap: 10, minWidth: 0 }}>
+        {isDesktop && <FluentSelectionIndicator active={checked} />}
         <span
           {...stylex.props(
             styles.boxBase,
@@ -413,6 +414,7 @@ export function PraxisRadioListItem({
       )}
     >
       <span style={{ display: 'inline-flex', alignItems: 'center', gap: 10 }}>
+        {isDesktop && <FluentSelectionIndicator active={checked} />}
         <span
           {...stylex.props(styles.radioRing, isMobile ? styles.radioLarge : styles.radioSmall)}
           style={
@@ -511,6 +513,7 @@ export function PraxisSelectorOption({
       )}
     >
       <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8, minWidth: 0 }}>
+        {isDesktop && <FluentSelectionIndicator active={isSelected} />}
         {icon && <span style={{ display: 'inline-flex', opacity: 0.85 }}>{icon}</span>}
         <span style={{ display: 'flex', flexDirection: 'column', gap: 1, minWidth: 0 }}>
           <span style={{ fontSize: isMobile ? 14 : 12.5, fontWeight: isSelected ? 600 : 500 }}>

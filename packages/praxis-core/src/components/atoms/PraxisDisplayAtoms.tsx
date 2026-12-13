@@ -4,6 +4,7 @@ import { Check, Pause, Play, RotateCcw } from 'lucide-react';
 import { praxisVars } from '@praxis/themes/tokens.stylex';
 import { usePraxisBehavior } from '../../behavior/usePraxisBehavior.ts';
 import { useDoubleClickReset } from '../../behavior/useDoubleClickReset.ts';
+import { FluentSelectionIndicator } from './FluentSelectionIndicator.tsx';
 
 const styles = stylex.create({
   iconWrap: {
@@ -26,8 +27,8 @@ const styles = stylex.create({
     position: 'relative',
   },
   navIconDesktop: {
-    width: '40px',
-    height: '36px',
+    width: '36px',
+    height: '44px',
     borderRadius: '4px',
     ':hover': {
       backgroundColor: praxisVars.surfaceInset,
@@ -37,7 +38,6 @@ const styles = stylex.create({
   navIconDesktopActive: {
     backgroundColor: praxisVars.surfaceElevated,
     color: praxisVars.accentPrimary,
-    boxShadow: `inset 2px 0 0 ${praxisVars.accentPrimary}`,
   },
   navIconMobileWrap: {
     paddingInline: '14px',
@@ -69,6 +69,7 @@ const styles = stylex.create({
     color: praxisVars.textPrimary,
   },
   itemRow: {
+    position: 'relative',
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'space-between',
@@ -87,7 +88,7 @@ const styles = stylex.create({
   },
   itemDesktop: {
     minHeight: '32px',
-    paddingInline: '9px',
+    paddingInline: '11px',
     paddingBlock: '4px',
     borderRadius: '4px',
     ':hover': {
@@ -96,7 +97,6 @@ const styles = stylex.create({
   },
   itemDesktopSelected: {
     backgroundColor: praxisVars.surfaceElevated,
-    boxShadow: `inset 2px 0 0 ${praxisVars.accentPrimary}`,
   },
   itemMobile: {
     minHeight: '50px',
@@ -156,6 +156,35 @@ const styles = stylex.create({
     fontFamily: praxisVars.fontMono,
     fontVariantNumeric: 'tabular-nums',
     userSelect: 'none',
+  },
+  timerMobileCard: {
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: '12px',
+    width: '100%',
+    paddingInline: '14px',
+    paddingBlock: '10px',
+    borderRadius: '16px',
+    backgroundColor: praxisVars.surfaceTonal,
+    borderWidth: '1px',
+    borderStyle: 'solid',
+    borderColor: praxisVars.borderSubtle,
+    color: praxisVars.textPrimary,
+    userSelect: 'none',
+  },
+  timerMobileBtn: {
+    width: '38px',
+    height: '38px',
+    borderRadius: '12px',
+    borderWidth: 0,
+    display: 'inline-flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    cursor: 'pointer',
+    flexShrink: 0,
+    transitionProperty: 'background-color, color, transform',
+    transitionDuration: '120ms',
   },
   timerBtn: {
     display: 'inline-flex',
@@ -300,18 +329,40 @@ export function PraxisNavIcon({
         isActive && (isDesktop ? styles.navIconDesktopActive : styles.navIconWebActive),
       )}
     >
+      {isDesktop && <FluentSelectionIndicator active={isActive} />}
       {icon}
       {!isDesktop && <span style={{ fontSize: 12.5, fontWeight: isActive ? 600 : 400 }}>{label}</span>}
       {badge !== undefined && (
         <span
-          style={{
-            fontSize: 9.5,
-            fontFamily: 'var(--praxis-font-mono)',
-            paddingInline: 4,
-            borderRadius: 9999,
-            background: 'var(--praxis-accent-soft)',
-            color: 'var(--praxis-accent-primary)',
-          }}
+          style={
+            isDesktop
+              ? {
+                  position: 'absolute',
+                  top: 3,
+                  right: 3,
+                  minWidth: 14,
+                  height: 14,
+                  paddingInline: 3,
+                  borderRadius: 9999,
+                  fontSize: 9,
+                  fontFamily: 'var(--praxis-font-mono)',
+                  fontWeight: 600,
+                  lineHeight: 1,
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  background: 'var(--praxis-accent-soft)',
+                  color: 'var(--praxis-accent-primary)',
+                }
+              : {
+                  fontSize: 9.5,
+                  fontFamily: 'var(--praxis-font-mono)',
+                  paddingInline: 4,
+                  borderRadius: 9999,
+                  background: 'var(--praxis-accent-soft)',
+                  color: 'var(--praxis-accent-primary)',
+                }
+          }
         >
           {badge}
         </span>
@@ -363,6 +414,7 @@ export function PraxisItem({
       )}
       style={{ opacity: isDisabled ? 0.45 : 1 }}
     >
+      {isDesktop && <FluentSelectionIndicator active={isSelected} />}
       <span style={{ display: 'inline-flex', alignItems: 'center', gap: 9, minWidth: 0 }}>
         {leading}
         <span style={{ display: 'flex', flexDirection: 'column', gap: 1, minWidth: 0 }}>
@@ -486,16 +538,103 @@ export function PraxisTimer({
     return () => window.clearInterval(id);
   }, [running]);
 
+  if (isMobile) {
+    return (
+      <div
+        {...resetHandlers}
+        title="Double-tap to reset timer"
+        {...stylex.props(styles.timerMobileCard)}
+      >
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 2, minWidth: 0 }}>
+          {label && (
+            <span
+              style={{
+                fontSize: 10.5,
+                fontWeight: 600,
+                letterSpacing: '0.05em',
+                textTransform: 'uppercase',
+                color: 'var(--praxis-text-muted)',
+              }}
+            >
+              {label}
+            </span>
+          )}
+          <div style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
+            <span
+              style={{
+                width: 6,
+                height: 6,
+                borderRadius: 9999,
+                backgroundColor: running
+                  ? 'var(--praxis-accent-primary)'
+                  : 'var(--praxis-border-strong)',
+                flexShrink: 0,
+              }}
+            />
+            <span
+              style={{
+                fontSize: 20,
+                fontWeight: 600,
+                fontFamily: 'var(--praxis-font-mono)',
+                fontVariantNumeric: 'tabular-nums',
+                lineHeight: 1.15,
+              }}
+            >
+              {formatClock(seconds)}
+            </span>
+          </div>
+        </div>
+        <div style={{ display: 'inline-flex', alignItems: 'center', gap: 8, flexShrink: 0 }}>
+          <button
+            type="button"
+            aria-label={running ? 'Pause timer' : 'Start timer'}
+            onClick={(e) => {
+              e.stopPropagation();
+              setRunning((r) => !r);
+            }}
+            {...stylex.props(styles.timerMobileBtn)}
+            style={{
+              backgroundColor: running
+                ? 'var(--praxis-accent-primary)'
+                : 'var(--praxis-accent-soft)',
+              color: running
+                ? 'var(--praxis-accent-contrast)'
+                : 'var(--praxis-accent-primary)',
+            }}
+          >
+            {running ? <Pause size={16} /> : <Play size={16} />}
+          </button>
+          <button
+            type="button"
+            aria-label="Reset timer"
+            onClick={(e) => {
+              e.stopPropagation();
+              setRunning(false);
+              setSeconds(initialSeconds);
+            }}
+            {...stylex.props(styles.timerMobileBtn)}
+            style={{
+              backgroundColor: 'var(--praxis-surface-inset)',
+              color: 'var(--praxis-text-secondary)',
+            }}
+          >
+            <RotateCcw size={15} />
+          </button>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div
       {...resetHandlers}
       title="Double-click or Alt+Click to reset timer"
       {...stylex.props(styles.timerPill)}
       style={{
-        height: isMobile ? 38 : 30,
-        paddingInline: isMobile ? 12 : 9,
-        borderRadius: isMobile ? 10 : isDesktop ? 4 : 6,
-        fontSize: isMobile ? 13.5 : 12.5,
+        height: 30,
+        paddingInline: 9,
+        borderRadius: isDesktop ? 4 : 6,
+        fontSize: 12.5,
       }}
     >
       {label && <span style={{ color: 'var(--praxis-text-muted)', fontSize: 11 }}>{label}</span>}

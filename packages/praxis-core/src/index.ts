@@ -220,6 +220,10 @@ export {
   type PraxisTimestampProps,
 } from './components/atoms/PraxisDisplayAtoms.tsx';
 export {
+  FluentSelectionIndicator,
+  type FluentSelectionIndicatorProps,
+} from './components/atoms/FluentSelectionIndicator.tsx';
+export {
   PraxisDivider,
   PraxisAspectRatio,
   PraxisCenter,

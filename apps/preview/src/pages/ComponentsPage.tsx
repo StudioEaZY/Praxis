@@ -498,6 +498,7 @@ function StatusPill({ status }: { status: PraxisReadinessStatus }) {
 
 const COMPONENT_VARIANTS: Record<string, string[]> = {
   Slider: ['Default', 'Discrete', 'Input range', 'Band pass', 'Bipolar', 'Wave'],
+  Spinner: ['Ring', 'Path Trace'],
   ColorPicker: ['Color Wheel', 'SV Square'],
   CurveEditor: ['RGB Smooth', 'RGB Linear', 'Single'],
   GradientPicker: ['Linear', 'Radial', 'Conic'],
