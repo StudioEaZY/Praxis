@@ -113,7 +113,7 @@ const styles = stylex.create({
   },
   padCanvas: {
     position: 'relative',
-    height: '210px',
+    height: '296px',
     borderRadius: '18px',
     borderWidth: '1px',
     borderStyle: 'solid',
