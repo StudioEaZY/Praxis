@@ -314,16 +314,18 @@ export function PraxisAvatarStatusDot({
 export interface PraxisBadgeProps {
   label: React.ReactNode;
   variant?: 'neutral' | 'info' | 'success' | 'warning' | 'error' | 'blue';
+  tone?: 'neutral' | 'info' | 'success' | 'warning' | 'error' | 'blue';
   icon?: React.ReactNode;
 }
 
 /**
  * Adaptive Badge Atom: compact 4px Fluent badge, 8px M3 tonal badge, or 6px Web badge.
  */
-export function PraxisBadge({ label, variant = 'neutral', icon }: PraxisBadgeProps) {
+export function PraxisBadge({ label, variant, tone, icon }: PraxisBadgeProps) {
   const { buttonStyle, density } = usePraxisBehavior();
   const isMobile = buttonStyle === 'm3-pill' || density === 'spacious';
   const isDesktop = buttonStyle === 'fluent-flat';
+  const resolvedVariant = variant ?? tone ?? 'neutral';
 
   const toneMap: Record<NonNullable<PraxisBadgeProps['variant']>, { bg: string; fg: string }> = {
     neutral: { bg: 'var(--praxis-surface-inset)', fg: 'var(--praxis-text-secondary)' },
@@ -341,8 +343,8 @@ export function PraxisBadge({ label, variant = 'neutral', icon }: PraxisBadgePro
         isMobile ? styles.badgeMobile : isDesktop ? styles.badgeDesktop : styles.badgeWeb,
       )}
       style={{
-        background: toneMap[variant].bg,
-        color: toneMap[variant].fg,
+        background: toneMap[resolvedVariant].bg,
+        color: toneMap[resolvedVariant].fg,
         border: '1px solid var(--praxis-border-subtle)',
       }}
     >
@@ -354,15 +356,17 @@ export function PraxisBadge({ label, variant = 'neutral', icon }: PraxisBadgePro
 
 export interface PraxisStatusDotProps {
   status?: 'success' | 'warning' | 'error' | 'info' | 'neutral';
+  tone?: 'success' | 'warning' | 'error' | 'info' | 'neutral';
   label?: string;
 }
 
 /**
  * Adaptive StatusDot Atom displaying semantic state dot + optional caption.
  */
-export function PraxisStatusDot({ status = 'success', label }: PraxisStatusDotProps) {
+export function PraxisStatusDot({ status, tone, label }: PraxisStatusDotProps) {
   const { buttonStyle, density } = usePraxisBehavior();
   const isMobile = buttonStyle === 'm3-pill' || density === 'spacious';
+  const resolvedStatus = status ?? tone ?? 'success';
 
   const colorMap = {
     success: '#22c55e',
@@ -380,7 +384,7 @@ export function PraxisStatusDot({ status = 'success', label }: PraxisStatusDotPr
           width: dotPx,
           height: dotPx,
           borderRadius: 9999,
-          backgroundColor: colorMap[status],
+          backgroundColor: colorMap[resolvedStatus],
           flexShrink: 0,
         }}
       />

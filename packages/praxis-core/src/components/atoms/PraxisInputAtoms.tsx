@@ -270,9 +270,16 @@ const styles = stylex.create({
 });
 
 export interface PraxisTextInputProps {
+  id?: string;
+  name?: string;
   value?: string;
   defaultValue?: string;
   onChange?: (next: string) => void;
+  onKeyDown?: (e: React.KeyboardEvent<HTMLInputElement>) => void;
+  onKeyUp?: (e: React.KeyboardEvent<HTMLInputElement>) => void;
+  onFocus?: (e: React.FocusEvent<HTMLInputElement>) => void;
+  onBlur?: (e: React.FocusEvent<HTMLInputElement>) => void;
+  onEnter?: (value: string) => void;
   placeholder?: string;
   type?: 'text' | 'search' | 'email' | 'password';
   leadingIcon?: React.ReactNode;
@@ -281,6 +288,8 @@ export interface PraxisTextInputProps {
   shortcut?: string | string[];
   isInvalid?: boolean;
   isDisabled?: boolean;
+  autoFocus?: boolean;
+  readOnly?: boolean;
   ariaLabel?: string;
 }
 
@@ -291,17 +300,26 @@ export interface PraxisTextInputProps {
  * - Web: 32px crisp Toolcraft/shadcn hairline input
  */
 export function PraxisTextInput({
+  id,
+  name,
   value: controlledValue,
   defaultValue = '',
   onChange,
+  onKeyDown,
+  onKeyUp,
+  onFocus,
+  onBlur,
+  onEnter,
   placeholder = 'Enter value...',
   type = 'text',
   leadingIcon,
   trailingAddon,
-  clearable = true,
+  clearable,
   shortcut,
   isInvalid = false,
   isDisabled = false,
+  autoFocus = false,
+  readOnly = false,
   ariaLabel,
 }: PraxisTextInputProps) {
   const { buttonStyle, density, showKeyboardHints } = usePraxisBehavior();
@@ -309,6 +327,7 @@ export function PraxisTextInput({
   const [focused, setFocused] = useState(false);
 
   const val = controlledValue ?? internalVal;
+  const resolvedClearable = clearable ?? type === 'search';
   const isMobile = buttonStyle === 'm3-pill' || density === 'spacious';
   const isDesktop = buttonStyle === 'fluent-flat';
 
@@ -341,18 +360,35 @@ export function PraxisTextInput({
         </span>
       )}
       <input
+        id={id}
+        name={name}
         type={type}
         value={val}
         disabled={isDisabled}
+        readOnly={readOnly}
+        autoFocus={autoFocus}
         aria-label={ariaLabel}
         aria-invalid={isInvalid || undefined}
         placeholder={placeholder}
-        onFocus={() => setFocused(true)}
-        onBlur={() => setFocused(false)}
+        onFocus={(e) => {
+          setFocused(true);
+          onFocus?.(e);
+        }}
+        onBlur={(e) => {
+          setFocused(false);
+          onBlur?.(e);
+        }}
+        onKeyDown={(e) => {
+          onKeyDown?.(e);
+          if (e.key === 'Enter' && !e.nativeEvent.isComposing && !e.defaultPrevented) {
+            onEnter?.(val);
+          }
+        }}
+        onKeyUp={onKeyUp}
         onChange={(e) => commit(e.target.value)}
         {...stylex.props(styles.nativeInput)}
       />
-      {clearable && val.length > 0 && !isDisabled && (
+      {resolvedClearable && val.length > 0 && !isDisabled && !readOnly && (
         <button
           type="button"
           aria-label="Clear input"
@@ -371,9 +407,14 @@ export function PraxisTextInput({
 }
 
 export interface PraxisTextAreaProps {
+  id?: string;
+  name?: string;
   value?: string;
   defaultValue?: string;
   onChange?: (next: string) => void;
+  onKeyDown?: (e: React.KeyboardEvent<HTMLTextAreaElement>) => void;
+  onFocus?: (e: React.FocusEvent<HTMLTextAreaElement>) => void;
+  onBlur?: (e: React.FocusEvent<HTMLTextAreaElement>) => void;
   onSubmit?: (value: string) => void;
   placeholder?: string;
   rows?: number;
@@ -391,14 +432,19 @@ export interface PraxisTextAreaProps {
  * - Web: Crisp Toolcraft studio textarea with tabular character counter
  */
 export function PraxisTextArea({
+  id,
+  name,
   value: controlledValue,
   defaultValue = '',
   onChange,
+  onKeyDown,
+  onFocus,
+  onBlur,
   onSubmit,
   placeholder = 'Write notes or shader prompt...',
   rows = 3,
-  maxLength = 240,
-  showCount = true,
+  maxLength,
+  showCount,
   isInvalid = false,
   isDisabled = false,
   ariaLabel,
@@ -408,6 +454,7 @@ export function PraxisTextArea({
   const [focused, setFocused] = useState(false);
 
   const val = controlledValue ?? internalVal;
+  const resolvedShowCount = showCount ?? maxLength !== undefined;
   const isMobile = buttonStyle === 'm3-pill' || density === 'spacious';
   const isDesktop = buttonStyle === 'fluent-flat';
 
@@ -439,24 +486,33 @@ export function PraxisTextArea({
       )}
     >
       <textarea
+        id={id}
+        name={name}
         rows={rows}
         maxLength={maxLength}
         value={val}
         disabled={isDisabled}
         aria-label={ariaLabel}
         placeholder={placeholder}
-        onFocus={() => setFocused(true)}
-        onBlur={() => setFocused(false)}
+        onFocus={(e) => {
+          setFocused(true);
+          onFocus?.(e);
+        }}
+        onBlur={(e) => {
+          setFocused(false);
+          onBlur?.(e);
+        }}
         onChange={(e) => commit(e.target.value)}
         onKeyDown={(e) => {
-          if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') {
+          onKeyDown?.(e);
+          if ((e.metaKey || e.ctrlKey) && e.key === 'Enter' && !e.defaultPrevented) {
             e.preventDefault();
             onSubmit?.(val);
           }
         }}
         {...stylex.props(styles.nativeTextarea, isMobile && styles.nativeTextareaMobile)}
       />
-      {(showCount || (showKeyboardHints && !isMobile)) && (
+      {(resolvedShowCount || (showKeyboardHints && !isMobile)) && (
         <div {...stylex.props(styles.textareaFooter)}>
           <span>
             {showKeyboardHints && !isMobile ? (
@@ -468,9 +524,9 @@ export function PraxisTextArea({
               'Multiline'
             )}
           </span>
-          {showCount && (
+          {resolvedShowCount && (
             <span>
-              {val.length}/{maxLength}
+              {maxLength !== undefined ? `${val.length}/${maxLength}` : `${val.length} chars`}
             </span>
           )}
         </div>

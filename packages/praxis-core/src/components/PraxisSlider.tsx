@@ -1,4 +1,4 @@
-import React, { useCallback, useRef, useState } from 'react';
+import { useCallback, useId, useRef, useState } from 'react';
 import * as stylex from '@stylexjs/stylex';
 import { praxisVars } from '@praxis/themes/tokens.stylex';
 import { usePraxisBehavior } from '../behavior/usePraxisBehavior.ts';
@@ -220,7 +220,9 @@ const styles = stylex.create({
 });
 
 export interface PraxisSliderProps {
-  label: string;
+  label?: string;
+  ariaLabel?: string;
+  hideReadout?: boolean;
   value: number | [number, number];
   defaultValue?: number | [number, number];
   min?: number;
@@ -247,6 +249,8 @@ export interface PraxisSliderProps {
  */
 export function PraxisSlider({
   label,
+  ariaLabel,
+  hideReadout = false,
   value,
   defaultValue,
   min = 0,
@@ -264,6 +268,7 @@ export function PraxisSlider({
   onChange,
 }: PraxisSliderProps) {
   const { sliderStyle, fineScrubModifier, touchCapable, density } = usePraxisBehavior();
+  const uid = useId();
   const trackRef = useRef<HTMLDivElement>(null);
   const [activeThumb, setActiveThumb] = useState<0 | 1 | null>(null);
   const [shiftFine, setShiftFine] = useState(false);
@@ -420,42 +425,46 @@ export function PraxisSlider({
       ? styles.thumbDesktop
       : styles.thumbWeb;
 
-  const waveId = `wave-clip-${label.replace(/[^a-zA-Z0-9_-]/g, '-')}`;
+  const resolvedAriaLabel = ariaLabel ?? label ?? 'Slider';
+  const showHeader = Boolean(label) || !hideReadout;
+  const waveId = `wave-clip-${uid.replace(/[^a-zA-Z0-9_-]/g, '')}`;
   const wavePath =
     'M 0 12 Q 8 2 16 12 T 32 12 T 48 12 T 64 12 T 80 12 T 96 12 T 112 12 T 128 12 T 144 12 T 160 12 T 176 12 T 192 12 T 208 12 T 224 12 T 240 12';
 
   return (
     <div {...stylex.props(styles.root)} {...resetHandlers} title="Double-click to reset · Shift+Drag for fine scrub">
-      <div {...stylex.props(styles.header)}>
-        <span {...stylex.props(styles.label)}>
-          <span>{label}</span>
-          {justReset && <span {...stylex.props(styles.resetBadge)}>Reset</span>}
-          {activeThumb !== null && shiftFine && <span {...stylex.props(styles.fineBadge)}>0.1× Fine</span>}
-        </span>
-
-        {!isRange && !formatValue && typeof value === 'number' && typeof fallbackDefault === 'number' ? (
-          <ScrubNumberField
-            size="xs"
-            variant="inline"
-            ariaLabel={`${label} readout`}
-            value={value}
-            defaultValue={fallbackDefault}
-            min={min}
-            max={max}
-            step={step}
-            unit={unit}
-            onChange={onChange}
-          />
-        ) : (
-          <span
-            title={displayText}
-            {...stylex.props(styles.readoutBtn)}
-            style={{ cursor: 'default' }}
-          >
-            {displayText}
+      {showHeader && (
+        <div {...stylex.props(styles.header)}>
+          <span {...stylex.props(styles.label)}>
+            {label && <span>{label}</span>}
+            {justReset && <span {...stylex.props(styles.resetBadge)}>Reset</span>}
+            {activeThumb !== null && shiftFine && <span {...stylex.props(styles.fineBadge)}>0.1× Fine</span>}
           </span>
-        )}
-      </div>
+
+          {!hideReadout && (!isRange && !formatValue && typeof value === 'number' && typeof fallbackDefault === 'number' ? (
+            <ScrubNumberField
+              size="xs"
+              variant="inline"
+              ariaLabel={`${resolvedAriaLabel} readout`}
+              value={value}
+              defaultValue={fallbackDefault}
+              min={min}
+              max={max}
+              step={step}
+              unit={unit}
+              onChange={onChange}
+            />
+          ) : (
+            <span
+              title={displayText}
+              {...stylex.props(styles.readoutBtn)}
+              style={{ cursor: 'default' }}
+            >
+              {displayText}
+            </span>
+          ))}
+        </div>
+      )}
 
       <div
         ref={trackRef}
@@ -492,7 +501,7 @@ export function PraxisSlider({
             <div
               role="slider"
               tabIndex={0}
-              aria-label={label}
+              aria-label={resolvedAriaLabel}
               aria-valuemin={min}
               aria-valuemax={max}
               aria-valuenow={isRange ? value[0] : value}
@@ -529,7 +538,7 @@ export function PraxisSlider({
             <div
               role="slider"
               tabIndex={0}
-              aria-label={isRange ? `${label} minimum` : label}
+              aria-label={isRange ? `${resolvedAriaLabel} minimum` : resolvedAriaLabel}
               aria-valuemin={min}
               aria-valuemax={isRange ? value[1] : max}
               aria-valuenow={isRange ? value[0] : value}
@@ -541,7 +550,7 @@ export function PraxisSlider({
               <div
                 role="slider"
                 tabIndex={0}
-                aria-label={`${label} maximum`}
+                aria-label={`${resolvedAriaLabel} maximum`}
                 aria-valuemin={value[0]}
                 aria-valuemax={max}
                 aria-valuenow={value[1]}

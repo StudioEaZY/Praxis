@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import * as stylex from '@stylexjs/stylex';
 import { ChevronLeft, ChevronRight, Contrast, Minus, Moon, Plus, Sun } from 'lucide-react';
 import { praxisVars } from '@praxis/themes/tokens.stylex';

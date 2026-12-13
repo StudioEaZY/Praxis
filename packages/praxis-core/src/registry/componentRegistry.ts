@@ -693,6 +693,220 @@ const PRAXIS_OVERRIDES: Record<string, PraxisOverrideMeta> = {
       composedOf: ['Skeleton'],
     },
   },
+  // Batch 3 Optimized Praxis Atoms (15 — completes 54/54 Atoms Ready)
+  Heading: {
+    status: 'ready',
+    atomicLevel: 'atom',
+    praxisExportName: 'PraxisHeading',
+    summary: 'Semantic h1–h6 heading with display presets (`display-1..3`) and platform-calibrated optical weights.',
+    behavioralNotes: {
+      desktop: 'Restrained Fluent 2 / Apple HIG medium weights (`500`) and crisp -0.02em tracking.',
+      mobile: 'Slightly enlarged expressive mobile scale (+6%) for viewport hierarchy.',
+      web: 'Clean geometric semantic heading with optional line-clamp truncation.',
+    },
+    relationships: {
+      extendsAstryx: 'Heading',
+    },
+  },
+  Text: {
+    status: 'ready',
+    atomicLevel: 'atom',
+    praxisExportName: 'PraxisText',
+    summary: 'Semantic body, label, supporting, and code text explicitly supporting `xs` (`11px`) and `2xs` (`10px`) inspector scales.',
+    behavioralNotes: {
+      desktop: 'Supports ultra-compact `xs` (`11px`) & `tabularNums` for dense inspector docks.',
+      mobile: 'Automatically steps smaller body tokens up +1px for comfortable reading.',
+      web: 'Balanced studio typography across body, label, supporting, and monospace variants.',
+    },
+    relationships: {
+      extendsAstryx: 'Text',
+    },
+  },
+  Code: {
+    status: 'ready',
+    atomicLevel: 'atom',
+    praxisExportName: 'PraxisCode',
+    summary: 'Inline monospace code chip with optional 1-click copy micro-feedback and platform-native corners.',
+    behavioralNotes: {
+      desktop: '4px crisp inset code chip with inline copy trigger.',
+      mobile: '6px tonal surface code chip with comfortable tap padding.',
+      web: '5px hairline monospace token chip.',
+    },
+    relationships: {
+      extendsAstryx: 'Code',
+    },
+  },
+  Blockquote: {
+    status: 'ready',
+    atomicLevel: 'atom',
+    praxisExportName: 'PraxisBlockquote',
+    summary: 'Editorial quote callout with 3px accent bar, optional citation, and subtle Mobile tonal wash.',
+    behavioralNotes: {
+      desktop: 'Crisp 3px accent bar and restrained secondary copy.',
+      mobile: 'Subtle M3 tonal wash container with generous line height.',
+      web: 'Clean left-bordered documentation quote block.',
+    },
+    relationships: {
+      extendsAstryx: 'Blockquote',
+      composedOf: ['Citation'],
+    },
+  },
+  Citation: {
+    status: 'ready',
+    atomicLevel: 'atom',
+    praxisExportName: 'PraxisCitation',
+    summary: 'Inline reference marker (`[1]`) revealing full attribution and link on hover or tap.',
+    behavioralNotes: {
+      desktop: 'Hover/click `[1]` opens crisp source attribution card.',
+      mobile: 'Tap-friendly `[1]` source card with external link trigger.',
+      web: 'Accessible inline tooltip/toggletip source marker.',
+    },
+    relationships: {
+      extendsAstryx: 'Citation',
+      usedIn: ['Blockquote'],
+    },
+  },
+  Icon: {
+    status: 'ready',
+    atomicLevel: 'atom',
+    praxisExportName: 'PraxisIcon',
+    summary: 'Optical icon wrapper scaling container dimensions and semantic tones consistently across platforms.',
+    behavioralNotes: {
+      desktop: '18px crisp inspector icon sizing.',
+      mobile: '22px enlarged touch-legible icon framing.',
+      web: '18px clean studio icon alignment.',
+    },
+    relationships: {
+      extendsAstryx: 'Icon',
+    },
+  },
+  NavIcon: {
+    status: 'ready',
+    atomicLevel: 'atom',
+    praxisExportName: 'PraxisNavIcon',
+    summary: 'Navigation icon adapting Fluent left-accented rail buttons, M3 horizontal nav pills, and Web label chips.',
+    behavioralNotes: {
+      desktop: 'Compact 40×36px rail icon with Fluent 2px left accent bar when active.',
+      mobile: 'Authentic M3 Navigation Bar horizontal active pill around the icon + caption.',
+      web: 'Inline monochrome studio nav icon + label chip.',
+    },
+    relationships: {
+      extendsAstryx: 'NavIcon',
+      composedOf: ['Icon', 'Badge'],
+    },
+  },
+  Item: {
+    status: 'ready',
+    atomicLevel: 'atom',
+    praxisExportName: 'PraxisItem',
+    summary: 'Foundational row primitive with leading/trailing slots adapting density cleanly across docks and lists.',
+    behavioralNotes: {
+      desktop: '32px dense inspector row with left 2px Fluent selection indicator.',
+      mobile: '50px spacious touch row with tonal selection wash.',
+      web: '38px hairline studio list item.',
+    },
+    relationships: {
+      extendsAstryx: 'Item',
+    },
+  },
+  Step: {
+    status: 'ready',
+    atomicLevel: 'atom',
+    praxisExportName: 'PraxisStep',
+    summary: 'Progressive step indicator (`completed`, `active`, `upcoming`) scaling node target sizes.',
+    behavioralNotes: {
+      desktop: '22px compact step circle with crisp checkmark completion.',
+      mobile: '28px touch-friendly step circle and readable subtitle.',
+      web: 'Balanced studio workflow step node.',
+    },
+    relationships: {
+      extendsAstryx: 'Step',
+    },
+  },
+  Timer: {
+    status: 'ready',
+    atomicLevel: 'atom',
+    praxisExportName: 'PraxisTimer',
+    summary: 'Live `tabular-nums` stopwatch/timer honoring Praxis double-click/Alt+Click reset behavior.',
+    behavioralNotes: {
+      desktop: 'Compact 30px Fluent inset clock with Play/Pause & double-click reset.',
+      mobile: '38px touch clock with double-tap reset and large control spacing.',
+      web: 'Crisp monospace studio timer readout.',
+    },
+    relationships: {
+      extendsAstryx: 'Timer',
+    },
+  },
+  Timestamp: {
+    status: 'ready',
+    atomicLevel: 'atom',
+    praxisExportName: 'PraxisTimestamp',
+    summary: 'Interactive time atom toggling between concise relative (`2m ago`) and exact ISO timestamp on click/tap.',
+    behavioralNotes: {
+      desktop: 'Tabular monospace relative label toggling to exact ISO on click.',
+      mobile: 'Tap toggles relative vs exact timestamp cleanly.',
+      web: 'Inline studio timestamp with hover underline affordance.',
+    },
+    relationships: {
+      extendsAstryx: 'Timestamp',
+    },
+  },
+  Divider: {
+    status: 'ready',
+    atomicLevel: 'atom',
+    praxisExportName: 'PraxisDivider',
+    summary: 'Horizontal or vertical `1px` structural separator with optional centered caption.',
+    behavioralNotes: {
+      desktop: 'Hairline 1px Fluent separator.',
+      mobile: 'Clean subtle divider spacing across sections.',
+      web: 'Monochrome hairline separator with optional centered mono label.',
+    },
+    relationships: {
+      extendsAstryx: 'Divider',
+    },
+  },
+  AspectRatio: {
+    status: 'ready',
+    atomicLevel: 'atom',
+    praxisExportName: 'PraxisAspectRatio',
+    summary: 'Ratio-locked media/viewport frame inheriting platform corner geometry (`4px` / `12px` / `6px`).',
+    behavioralNotes: {
+      desktop: '4px sharp Fluent viewport frame.',
+      mobile: '12px M3 rounded media container.',
+      web: '6px Toolcraft aspect-locked container.',
+    },
+    relationships: {
+      extendsAstryx: 'AspectRatio',
+    },
+  },
+  Center: {
+    status: 'ready',
+    atomicLevel: 'atom',
+    praxisExportName: 'PraxisCenter',
+    summary: 'Flex centering layout primitive (`inline` or block) for stages, empty states, and previews.',
+    behavioralNotes: {
+      desktop: 'Zero-overhead flex centering utility.',
+      mobile: 'Centers touch controls cleanly inside cards/sheets.',
+      web: 'Deterministic CSS flexbox centering wrapper.',
+    },
+    relationships: {
+      extendsAstryx: 'Center',
+    },
+  },
+  VisuallyHidden: {
+    status: 'ready',
+    atomicLevel: 'atom',
+    praxisExportName: 'PraxisVisuallyHidden',
+    summary: 'Screen-reader-only wrapper preserving semantic labels with optional `debugReveal` preview mode.',
+    behavioralNotes: {
+      desktop: 'Standard 1px clip-path SR-only helper.',
+      mobile: 'Maintains TalkBack / VoiceOver focusable semantics without visual clutter.',
+      web: 'A11y-compliant offscreen label container.',
+    },
+    relationships: {
+      extendsAstryx: 'VisuallyHidden',
+    },
+  },
   Dialog: {
     status: 'ready',
     atomicLevel: 'organism',

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import * as stylex from '@stylexjs/stylex';
 import { Bot, Code2, Command, Play, Terminal, ChevronUp, ChevronDown } from 'lucide-react';
 import { praxisVars } from '@praxis/themes/tokens.stylex';

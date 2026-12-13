@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import * as stylex from '@stylexjs/stylex';
 import { Box, Layers, Sliders, Play } from 'lucide-react';
 import {

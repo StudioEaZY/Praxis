@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import * as stylex from '@stylexjs/stylex';
 import { Check, Copy, Layers, Palette, Plus, Trash2 } from 'lucide-react';
 import { PLATFORM_PROFILES, type PraxisPlatform } from '@praxis/themes';

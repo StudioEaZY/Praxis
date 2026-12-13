@@ -1,4 +1,3 @@
-import React from 'react';
 import * as stylex from '@stylexjs/stylex';
 import { Monitor, Smartphone, Globe, Sun, Moon, Columns2, Hand } from 'lucide-react';
 import {

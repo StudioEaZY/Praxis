@@ -67,6 +67,7 @@ import {
   AtomReviewMatrix,
   BATCH_1_ATOM_NAMES,
   BATCH_2_ATOM_NAMES,
+  BATCH_3_ATOM_NAMES,
 } from '../components/AtomReviewMatrix.tsx';
 import { DeviceFrame } from '../components/DeviceFrame.tsx';
 import { ErrorBoundary } from '../components/ErrorBoundary.tsx';
@@ -970,7 +971,11 @@ function ComponentLiveDemo({
     }
 
     default:
-      if (BATCH_1_ATOM_NAMES.has(record.name) || BATCH_2_ATOM_NAMES.has(record.name)) {
+      if (
+        BATCH_1_ATOM_NAMES.has(record.name) ||
+        BATCH_2_ATOM_NAMES.has(record.name) ||
+        BATCH_3_ATOM_NAMES.has(record.name)
+      ) {
         return maybeWrap(<AtomInteractivePreview record={record} variantTab={variantTab} />, 360);
       }
       break;
@@ -1609,7 +1614,10 @@ export function ComponentsPage({ onNavigate }: { onNavigate?: (route: PreviewRou
                             Modal ↔ BottomSheet
                           </div>
                         )}
-                        {!customComposite && (BATCH_1_ATOM_NAMES.has(item.name) || BATCH_2_ATOM_NAMES.has(item.name)) && (
+                        {!customComposite &&
+                          (BATCH_1_ATOM_NAMES.has(item.name) ||
+                            BATCH_2_ATOM_NAMES.has(item.name) ||
+                            BATCH_3_ATOM_NAMES.has(item.name)) && (
                           <AtomInteractivePreview record={item} />
                         )}
                         {!customComposite && item.status === 'base' && (

@@ -7,6 +7,7 @@ import { mergeSx } from '../utils/mergeSx.ts';
 
 const styles = stylex.create({
   panel: {
+    flexShrink: 0,
     backgroundColor: praxisVars.surfacePanel,
     backgroundImage: praxisVars.panelGradient,
     backdropFilter: praxisVars.backdropFilter,

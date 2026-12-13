@@ -191,6 +191,45 @@ export {
   type PraxisThumbnailProps,
 } from './components/atoms/PraxisFeedbackAtoms.tsx';
 
+// Batch 3 Adaptive Atoms (15 Typography, Display, and Layout atoms — completes 54/54 Atoms)
+export {
+  PraxisHeading,
+  PraxisText,
+  PraxisCode,
+  PraxisBlockquote,
+  PraxisCitation,
+  type PraxisHeadingProps,
+  type PraxisTextProps,
+  type PraxisTextSize,
+  type PraxisCodeProps,
+  type PraxisBlockquoteProps,
+  type PraxisCitationProps,
+} from './components/atoms/PraxisTypographyAtoms.tsx';
+export {
+  PraxisIcon,
+  PraxisNavIcon,
+  PraxisItem,
+  PraxisStep,
+  PraxisTimer,
+  PraxisTimestamp,
+  type PraxisIconProps,
+  type PraxisNavIconProps,
+  type PraxisItemProps,
+  type PraxisStepProps,
+  type PraxisTimerProps,
+  type PraxisTimestampProps,
+} from './components/atoms/PraxisDisplayAtoms.tsx';
+export {
+  PraxisDivider,
+  PraxisAspectRatio,
+  PraxisCenter,
+  PraxisVisuallyHidden,
+  type PraxisDividerProps,
+  type PraxisAspectRatioProps,
+  type PraxisCenterProps,
+  type PraxisVisuallyHiddenProps,
+} from './components/atoms/PraxisLayoutAtoms.tsx';
+
 // Component registry & 174+ Astryx catalog
 export {
   PRAXIS_COMPONENT_REGISTRY,

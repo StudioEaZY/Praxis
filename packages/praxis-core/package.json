@@ -8,7 +8,12 @@
   "exports": {
     ".": "./src/index.ts",
     "./astryx-all": "./src/astryx-all.ts",
-    "./registry": "./src/registry/componentRegistry.ts"
+    "./registry": "./src/registry/componentRegistry.ts",
+    "./dist": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.mjs"
+    },
+    "./dist/praxis-core.css": "./dist/praxis-core.css"
   },
   "scripts": {
     "typecheck": "tsc --noEmit"

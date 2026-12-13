@@ -1,4 +1,3 @@
-import React from 'react';
 import * as stylex from '@stylexjs/stylex';
 import { Code2, Cpu, Columns2, Terminal } from 'lucide-react';
 import { praxisVars } from '@praxis/themes/tokens.stylex';

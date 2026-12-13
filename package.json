@@ -7,6 +7,7 @@
   "scripts": {
     "dev": "pnpm --filter @praxis/preview dev",
     "build": "pnpm --filter @praxis/preview build",
+    "build:packages": "node scripts/build-packages.mjs",
     "preview": "pnpm --filter @praxis/preview preview",
     "typecheck": "pnpm -r typecheck",
     "sync-catalog": "node scripts/sync-astryx-catalog.mjs",

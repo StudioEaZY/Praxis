@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import * as stylex from '@stylexjs/stylex';
 import {
   ArrowUpRight,
@@ -8,24 +8,31 @@ import {
   Flag,
   FolderOpen,
   Grid3x3,
+  Home,
   Layers,
+  Palette,
   Plus,
   Search,
   SlidersHorizontal,
   Trash2,
 } from 'lucide-react';
-import * as AstryxCore from '@praxis/core';
 import {
   AnchorGrid,
   PRAXIS_COMPONENT_REGISTRY,
+  PraxisAspectRatio,
   PraxisAvatar,
   PraxisAvatarStatusDot,
   PraxisBadge,
+  PraxisBlockquote,
   PraxisBreadcrumbItem,
   PraxisButton,
+  PraxisCenter,
   PraxisCheckboxInput,
   PraxisCheckboxListItem,
+  PraxisCitation,
+  PraxisCode,
   PraxisDialogHeader,
+  PraxisDivider,
   PraxisDrawerHeader,
   PraxisDropdownMenuCheckboxItem,
   PraxisDropdownMenuDivider,
@@ -33,11 +40,15 @@ import {
   PraxisDropdownMenuRadioItem,
   PraxisFieldLabel,
   PraxisFieldStatus,
+  PraxisHeading,
+  PraxisIcon,
   PraxisIconButton,
   PraxisInfoTip,
   PraxisInputGroupText,
+  PraxisItem,
   PraxisKbd,
   PraxisLink,
+  PraxisNavIcon,
   PraxisProvider,
   PraxisRadioListItem,
   PraxisSegmentedControlItem,
@@ -47,13 +58,18 @@ import {
   PraxisSlider,
   PraxisSpinner,
   PraxisStatusDot,
+  PraxisStep,
   PraxisSwitch,
   PraxisTab,
+  PraxisText,
   PraxisTextArea,
   PraxisTextInput,
   PraxisThumbnail,
+  PraxisTimer,
+  PraxisTimestamp,
   PraxisToggleButton,
   PraxisToken,
+  PraxisVisuallyHidden,
   RotaryKnob,
   ScrubNumberField,
   usePraxisBehavior,
@@ -99,6 +115,24 @@ export const BATCH_2_ATOM_NAMES = new Set<string>([
   'Thumbnail',
 ]);
 
+export const BATCH_3_ATOM_NAMES = new Set<string>([
+  'Heading',
+  'Text',
+  'Code',
+  'Blockquote',
+  'Citation',
+  'Icon',
+  'NavIcon',
+  'Item',
+  'Step',
+  'Timer',
+  'Timestamp',
+  'Divider',
+  'AspectRatio',
+  'Center',
+  'VisuallyHidden',
+]);
+
 export const CORE_ATOM_NAMES = new Set<string>([
   'Button',
   'Slider',
@@ -112,7 +146,7 @@ export const CORE_ATOM_NAMES = new Set<string>([
 ]);
 
 type ReviewVerdict = 'unreviewed' | 'approved' | 'flagged';
-type ReviewBucket = 'batch2' | 'batch1' | 'core' | 'ready' | 'pending' | 'all';
+type ReviewBucket = 'batch3' | 'batch2' | 'batch1' | 'core' | 'all';
 
 interface AtomReviewEntry {
   verdict: ReviewVerdict;
@@ -387,13 +421,21 @@ export function AtomInteractivePreview({
       return (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
           <PraxisTextInput
+            type="search"
             value={textVal}
             onChange={setTextVal}
             leadingIcon={<Search size={13} />}
             shortcut={['mod', 'k']}
             isInvalid={variantTab === 'Invalid'}
-            placeholder="Layer or command..."
+            placeholder="Search layers (clearable)..."
             ariaLabel="Layer name"
+          />
+          <PraxisTextInput
+            value={textVal}
+            onChange={setTextVal}
+            onEnter={(v) => setTextVal(v.trim())}
+            placeholder="Narrow field (no forced clear ×)"
+            ariaLabel="Compact field"
           />
         </div>
       );
@@ -402,11 +444,11 @@ export function AtomInteractivePreview({
       return (
         <PraxisTextArea
           rows={2}
-          maxLength={140}
           value={areaVal}
+          showCount
           onChange={setAreaVal}
           onSubmit={() => setAppliedCount((c) => c + 1)}
-          placeholder="Enter material snippet..."
+          placeholder="Unlimited Markdown notes by default..."
           ariaLabel="Shader snippet"
         />
       );
@@ -893,14 +935,153 @@ export function AtomInteractivePreview({
     case 'AnchorGrid':
       return <AnchorGrid value={anchorVal} onChange={setAnchorVal} />;
 
-    default: {
-      const Exported = (AstryxCore as Record<string, unknown>)[record.name];
-      if (typeof Exported === 'function') {
-        const Comp = Exported as React.ComponentType<Record<string, unknown>>;
-        if (record.name === 'Divider') return <Comp />;
-        if (record.name === 'Heading') return <Comp level={4}>Heading</Comp>;
-        if (record.name === 'Text') return <Comp>Astryx Base Text</Comp>;
-      }
+    // --- BATCH 3: Typography, Display & Layout ---
+    case 'Heading':
+      return (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+          <PraxisHeading level={3}>Praxis Studio Header</PraxisHeading>
+          <PraxisHeading level={5} color="secondary">
+            Sub-section heading (h5)
+          </PraxisHeading>
+        </div>
+      );
+
+    case 'Text':
+      return (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+          <PraxisText size="sm">Standard inspector label text (sm)</PraxisText>
+          <PraxisText size="xs" color="muted" tabularNums>
+            Compact metadata &amp; hint caption (xs · 11px)
+          </PraxisText>
+          <PraxisText type="code" size="xs" color="accent">
+            praxisVars.panelGradient
+          </PraxisText>
+        </div>
+      );
+
+    case 'Code':
+      return (
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+          <PraxisCode copyable>pnpm build:packages</PraxisCode>
+          <PraxisCode>size="xs"</PraxisCode>
+        </div>
+      );
+
+    case 'Blockquote':
+      return (
+        <PraxisBlockquote cite="Praxis Behavioral Spec">
+          Controls enact native ergonomics—double-click to reset and Shift-drag for 10× precision.
+        </PraxisBlockquote>
+      );
+
+    case 'Citation':
+      return (
+        <div style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 12.5 }}>
+          <span>Meta Astryx atomic design foundation</span>
+          <PraxisCitation
+            index={1}
+            source="Meta Astryx Core v0.7.17 + StyleX 0.19"
+            href="https://github.com/facebook/astryx"
+          />
+        </div>
+      );
+
+    case 'Icon':
+      return (
+        <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+          <PraxisIcon icon={<Layers size={16} />} tone="primary" label="Layers" />
+          <PraxisIcon icon={<Palette size={16} />} tone="accent" label="Palette" />
+          <PraxisIcon icon={<Check size={16} />} tone="success" label="Verified" />
+        </div>
+      );
+
+    case 'NavIcon':
+      return (
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+          <PraxisNavIcon
+            icon={<Home size={16} />}
+            label="Library"
+            isActive={radioIdx === 0}
+            onClick={() => setRadioIdx(0)}
+          />
+          <PraxisNavIcon
+            icon={<Layers size={16} />}
+            label="Layers"
+            badge={4}
+            isActive={radioIdx === 1}
+            onClick={() => setRadioIdx(1)}
+          />
+        </div>
+      );
+
+    case 'Item':
+      return (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 2, width: '100%' }}>
+          <PraxisItem
+            leading={<Layers size={14} />}
+            title="Primary Albedo Pass"
+            subtitle="2048×2048 · RGBA16F"
+            trailing={<PraxisBadge label="Active" tone="success" />}
+            isSelected={radioIdx === 0}
+            onClick={() => setRadioIdx(0)}
+          />
+          <PraxisItem
+            leading={<Palette size={14} />}
+            title="Specular Lut Map"
+            subtitle="512×512 · sRGB"
+            isSelected={radioIdx === 1}
+            onClick={() => setRadioIdx(1)}
+          />
+        </div>
+      );
+
+    case 'Step':
+      return (
+        <div style={{ display: 'flex', alignItems: 'center', gap: 14, flexWrap: 'wrap' }}>
+          <PraxisStep index={1} label="Tokens" status="completed" />
+          <PraxisStep index={2} label="Atoms" status="active" />
+          <PraxisStep index={3} label="Publish" status="upcoming" />
+        </div>
+      );
+
+    case 'Timer':
+      return <PraxisTimer initialSeconds={42} label="Render" />;
+
+    case 'Timestamp':
+      return <PraxisTimestamp date="2026-12-13T13:30:00Z" relativeLabel="2m ago (click)" />;
+
+    case 'Divider':
+      return (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 10, width: '100%' }}>
+          <PraxisDivider />
+          <PraxisDivider label="Material Overrides" />
+        </div>
+      );
+
+    case 'AspectRatio':
+      return (
+        <div style={{ maxWidth: 160 }}>
+          <PraxisAspectRatio ratio={16 / 9}>
+            <span style={{ fontSize: 11, fontFamily: 'var(--praxis-font-mono)', color: 'var(--praxis-text-muted)' }}>
+              16 : 9 Viewport
+            </span>
+          </PraxisAspectRatio>
+        </div>
+      );
+
+    case 'Center':
+      return (
+        <div style={{ border: '1px dashed var(--praxis-border-subtle)', borderRadius: 6, width: '100%' }}>
+          <PraxisCenter minHeight={52}>
+            <PraxisBadge label="Centered Child" tone="info" />
+          </PraxisCenter>
+        </div>
+      );
+
+    case 'VisuallyHidden':
+      return <PraxisVisuallyHidden debugReveal>Jump to main inspector</PraxisVisuallyHidden>;
+
+    default:
       return (
         <div
           style={{
@@ -912,10 +1093,9 @@ export function AtomInteractivePreview({
             color: 'var(--praxis-text-muted)',
           }}
         >
-          Scheduled for Batch 3 · Astryx Base ({record.category})
+          {record.name} ({record.category})
         </div>
       );
-    }
   }
 }
 
@@ -943,7 +1123,7 @@ export interface AtomReviewMatrixProps {
  */
 export function AtomReviewMatrix({ onInspectInWorkbench }: AtomReviewMatrixProps) {
   const { colorMode } = usePraxisBehavior();
-  const [bucket, setBucket] = useState<ReviewBucket>('batch2');
+  const [bucket, setBucket] = useState<ReviewBucket>('batch3');
   const [verdictFilter, setVerdictFilter] = useState<'all' | ReviewVerdict>('all');
   const [query, setQuery] = useState('');
   const [copiedSummary, setCopiedSummary] = useState(false);
@@ -972,11 +1152,10 @@ export function AtomReviewMatrix({ onInspectInWorkbench }: AtomReviewMatrixProps
   const visibleAtoms = useMemo(() => {
     const q = query.trim().toLowerCase();
     return allAtoms.filter((a) => {
+      if (bucket === 'batch3' && !BATCH_3_ATOM_NAMES.has(a.name)) return false;
       if (bucket === 'batch2' && !BATCH_2_ATOM_NAMES.has(a.name)) return false;
       if (bucket === 'batch1' && !BATCH_1_ATOM_NAMES.has(a.name)) return false;
       if (bucket === 'core' && !CORE_ATOM_NAMES.has(a.name)) return false;
-      if (bucket === 'ready' && a.status === 'base') return false;
-      if (bucket === 'pending' && a.status !== 'base') return false;
       const verdict = reviews[a.name]?.verdict ?? 'unreviewed';
       if (verdictFilter !== 'all' && verdict !== verdictFilter) return false;
       if (q && !a.name.toLowerCase().includes(q) && !a.summary.toLowerCase().includes(q)) {
@@ -1034,12 +1213,11 @@ export function AtomReviewMatrix({ onInspectInWorkbench }: AtomReviewMatrixProps
         <div {...stylex.props(styles.tabsRow)}>
           {(
             [
+              { id: 'batch3', label: 'Batch 3: Typography, Display & Layout (15)' },
               { id: 'batch2', label: 'Batch 2: Overlays, Menus & Feedback (15)' },
               { id: 'batch1', label: 'Batch 1: Action, Input, Choice & Nav (15)' },
               { id: 'core', label: 'Core Studio Atoms (9)' },
-              { id: 'ready', label: 'All Ready Atoms (39)' },
-              { id: 'pending', label: 'Pending Batch 3 (15)' },
-              { id: 'all', label: `All (${allAtoms.length})` },
+              { id: 'all', label: `All 54 Ready Atoms (${allAtoms.length})` },
             ] as const
           ).map((b) => (
             <button
@@ -1097,15 +1275,16 @@ export function AtomReviewMatrix({ onInspectInWorkbench }: AtomReviewMatrixProps
 
       {visibleAtoms.map((atom, index) => {
         const entry = reviews[atom.name] ?? { verdict: 'unreviewed' as ReviewVerdict };
+        const isBatch3 = BATCH_3_ATOM_NAMES.has(atom.name);
         const isBatch2 = BATCH_2_ATOM_NAMES.has(atom.name);
         const isBatch1 = BATCH_1_ATOM_NAMES.has(atom.name);
-        const batchBadge = isBatch2
-          ? 'BATCH 2'
-          : isBatch1
-            ? 'BATCH 1'
-            : atom.status !== 'base'
-              ? 'CORE READY'
-              : 'PENDING BASE';
+        const batchBadge = isBatch3
+          ? 'BATCH 3'
+          : isBatch2
+            ? 'BATCH 2'
+            : isBatch1
+              ? 'BATCH 1'
+              : 'CORE READY';
 
         return (
           <section
@@ -1131,9 +1310,13 @@ export function AtomReviewMatrix({ onInspectInWorkbench }: AtomReviewMatrixProps
                       padding: '2px 7px',
                       borderRadius: 9999,
                       background:
-                        isBatch1 || isBatch2 ? 'var(--praxis-accent-soft)' : 'var(--praxis-surface-inset)',
+                        isBatch1 || isBatch2 || isBatch3
+                          ? 'var(--praxis-accent-soft)'
+                          : 'var(--praxis-surface-inset)',
                       color:
-                        isBatch1 || isBatch2 ? 'var(--praxis-accent-primary)' : 'var(--praxis-text-secondary)',
+                        isBatch1 || isBatch2 || isBatch3
+                          ? 'var(--praxis-accent-primary)'
+                          : 'var(--praxis-text-secondary)',
                     }}
                   >
                     {batchBadge}

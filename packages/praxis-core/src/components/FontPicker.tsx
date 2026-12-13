@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import * as stylex from '@stylexjs/stylex';
 import { praxisVars } from '@praxis/themes/tokens.stylex';
 import { ColorSwatchTrigger } from './ColorPicker.tsx';

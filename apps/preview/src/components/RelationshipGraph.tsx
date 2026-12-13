@@ -1,4 +1,3 @@
-import React from 'react';
 import * as stylex from '@stylexjs/stylex';
 import { ArrowRight, GitBranch, Layers } from 'lucide-react';
 import type { PraxisComponentRecord } from '@praxis/core';

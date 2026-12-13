@@ -1,4 +1,4 @@
-import React, { useMemo, useRef, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import * as stylex from '@stylexjs/stylex';
 import { RotateCcw } from 'lucide-react';
 import { praxisVars } from '@praxis/themes/tokens.stylex';

@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import * as stylex from '@stylexjs/stylex';
 import { Minus, Plus } from 'lucide-react';
 import { praxisVars } from '@praxis/themes/tokens.stylex';
