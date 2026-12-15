@@ -163,6 +163,7 @@ export function PraxisSelect<T extends string = string>({
     left: 0,
     minWidth: 120,
   });
+  const [portalHost, setPortalHost] = useState<HTMLElement | null>(null);
 
   const btnRef = useRef<HTMLButtonElement>(null);
   const menuRef = useRef<HTMLDivElement>(null);
@@ -204,6 +205,10 @@ export function PraxisSelect<T extends string = string>({
           ? rect.bottom + 4
           : Math.max(12, rect.top - estH - 4);
       setCoords({ top, left, minWidth });
+      // A modal <dialog> makes everything outside it inert. Port the menu into
+      // the nearest open dialog so its options remain mouse-clickable.
+      const dialogHost = btnRef.current.closest('dialog[open]');
+      setPortalHost(dialogHost instanceof HTMLElement ? dialogHost : document.body);
     }
     setOpen((o) => !o);
   };
@@ -289,7 +294,7 @@ export function PraxisSelect<T extends string = string>({
               );
             })}
           </div>,
-          document.body,
+          portalHost ?? document.body,
         )}
     </>
   );
